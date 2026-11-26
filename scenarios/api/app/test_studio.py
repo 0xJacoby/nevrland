@@ -7,7 +7,7 @@ sealed. The key in force is the first of the saved one, the environment's
 `LITELLM_API_KEY` and the checkout's `.env`'s — here a throwaway
 checkout's (`conftest.checkout`) — and no answer carries it. A value the
 studio cannot take is refused with nothing written. A reference photo is
-kept as a PNG under the images folder, at most fourteen; a story's images
+kept as a PNG under the gallery folder, at most fourteen; a story's images
 go with the story.
 """
 
@@ -201,7 +201,7 @@ class TestReferences:
             served = app.api.studio.references.get(each.id)
             assert served.media_type == "image/png"
             assert Image.open(io.BytesIO(served.data)).format == "PNG"
-            file = app.paths.root / "images" / "references" / f"{each.id}.png"
+            file = app.paths.root / "gallery" / "references" / f"{each.id}.png"
             assert file.read_bytes() == served.data
         app.api.studio.references.delete(first.id)
         assert app.api.studio.references.list() == (second,)
@@ -256,7 +256,7 @@ class TestGallery:
     def test_a_broken_version_is_passed_over(self, tmp_path: Path) -> None:
         image, whole = gallery.add_iteration(tmp_path, 1, None, b"png", {})
         broken = [gallery.add_iteration(tmp_path, 1, image, b"png", {})[1] for _ in range(4)]
-        folder = tmp_path / "1" / "generated-images" / str(image)
+        folder = tmp_path / "stories" / "1" / "generated-images" / str(image)
         (folder / f"{broken[0]}.png").unlink()
         (folder / f"{broken[1]}.json").unlink()
         (folder / f"{broken[2]}.json").write_bytes(b"{\xff")
@@ -269,7 +269,7 @@ class TestGallery:
     def test_the_last_version_takes_the_images_folder(self, tmp_path: Path) -> None:
         image, first = gallery.add_iteration(tmp_path, 1, None, b"png", {})
         _, second = gallery.add_iteration(tmp_path, 1, image, b"png", {}, uploads=[b"jpg"])
-        folder = tmp_path / "1" / "generated-images" / str(image)
+        folder = tmp_path / "stories" / "1" / "generated-images" / str(image)
         assert gallery.delete_iteration(tmp_path, 1, image, first)
         assert folder.is_dir()
         assert not gallery.delete_iteration(tmp_path, 1, image, first)
@@ -284,10 +284,10 @@ class TestStoryDeleted:
         gone = app.ensure_story()
         kept = gone + 1
         for story in (gone, kept):
-            gallery.add_iteration(app.paths.images_dir, story, None, b"png", {})
+            gallery.add_iteration(app.paths.gallery_dir, story, None, b"png", {})
         app.api.stories.delete(gone)
-        assert not (app.paths.root / "images" / str(gone)).exists()
-        assert (app.paths.root / "images" / str(kept)).is_dir()
+        assert not (app.paths.root / "gallery" / "stories" / str(gone)).exists()
+        assert (app.paths.root / "gallery" / "stories" / str(kept)).is_dir()
 
 
 def _stored(found: StudioSettings) -> tuple[object, ...]:

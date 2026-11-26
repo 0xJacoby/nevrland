@@ -128,7 +128,7 @@ class App:
         app._worker = worker
         # `on_status` read at each change: `start_worker` sets it later.
         app._image_queue = ImageQueue(
-            paths.images_dir / "queue.lock",
+            paths.image_queue_lock,
             lambda: worker.on_status() if worker.on_status is not None else None,
         )
         app._thread = AppThread()

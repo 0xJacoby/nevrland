@@ -172,14 +172,14 @@ def list_images(app: App, story_id: int) -> list[StoredImage]:
     Raises NotFound for a story that is not there."""
     if not app._store.stories.exists(story_id):
         raise NotFound(NO_SUCH_STORY)
-    return gallery.list_images(app._paths.images_dir, story_id)
+    return gallery.list_images(app._paths.gallery_dir, story_id)
 
 
 def get_iteration(app: App, story_id: int, image_id: int, iteration_id: int) -> bytes:
     """A version's PNG. Raises NotFound where the story, the image or the
     version is not there."""
     _need_iteration(_need_image(app, story_id, image_id), iteration_id)
-    found = gallery.read_iteration(app._paths.images_dir, story_id, image_id, iteration_id)
+    found = gallery.read_iteration(app._paths.gallery_dir, story_id, image_id, iteration_id)
     if found is None:
         raise NotFound(_NO_SUCH_VERSION)
     return found[0]
@@ -191,7 +191,7 @@ def delete_image(app: App, story_id: int, image_id: int) -> str:
     removed."""
     _need_image(app, story_id, image_id)
     try:
-        gallery.delete_image(app._paths.images_dir, story_id, image_id)
+        gallery.delete_image(app._paths.gallery_dir, story_id, image_id)
     except OSError as e:
         raise Unavailable(f"Not deleted — the image could not be removed: {e}") from e
     return "Image deleted."
@@ -202,7 +202,7 @@ def delete_iteration(app: App, story_id: int, image_id: int, iteration_id: int) 
     sentence. Raises as `delete_image` does."""
     _need_iteration(_need_image(app, story_id, image_id), iteration_id)
     try:
-        gallery.delete_iteration(app._paths.images_dir, story_id, image_id, iteration_id)
+        gallery.delete_iteration(app._paths.gallery_dir, story_id, image_id, iteration_id)
     except OSError as e:
         raise Unavailable(f"Not deleted — the version could not be removed: {e}") from e
     return "Version deleted."
@@ -435,7 +435,7 @@ def _references(
             card = app._store.cards.get(each.card_id) if each.card_id is not None else None
             if card is not None and card.portraits:
                 portraits[each.id] = (card.portraits[0].file, each.name)
-    images = gallery.list_images(app._paths.images_dir, request.story_id)
+    images = gallery.list_images(app._paths.gallery_dir, request.story_id)
     newest = (images[0].id, images[0].iterations[-1].id) if images else None
     return order_references(
         settings=settings,
@@ -473,7 +473,7 @@ def _load(
     uploads: Mapping[str, bytes],
 ) -> list[tuple[dict[str, object], bytes]]:
     """Each record's picture, in order; one that is gone is passed over."""
-    root, story_id = app._paths.images_dir, request.story_id
+    root, story_id = app._paths.gallery_dir, request.story_id
     found = []
     for record in records:
         data: bytes | None = None
@@ -524,7 +524,7 @@ def _save(app: App, request: _Request, png: bytes, meta: Mapping[str, object]) -
         raise NotFound(NO_SUCH_STORY)
     try:
         return gallery.add_iteration(
-            app._paths.images_dir,
+            app._paths.gallery_dir,
             request.story_id,
             request.image_id,
             png,

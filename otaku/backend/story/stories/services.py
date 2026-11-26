@@ -203,7 +203,7 @@ def delete_story(app: App, story_id: int) -> str:
         raise NotFound(NO_SUCH_STORY)
     app._store.stories.delete(story_id)
     app._store.sweep_files()
-    gallery.delete_story(app._paths.images_dir, story_id)
+    gallery.delete_story(app._paths.gallery_dir, story_id)
     app._search_index = None
     forget_discards(app, story_id)
     return "Story deleted."

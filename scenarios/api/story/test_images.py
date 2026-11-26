@@ -225,7 +225,7 @@ class TestFailures:
         job = _paint(app, source="custom", prompt="A kite.")
         assert job.status == "failed" and "no credit left" in job.error
         assert _images(app) == []
-        assert not (app.paths.images_dir / str(app.story_id)).exists()
+        assert not (app.paths.gallery_dir / "stories" / str(app.story_id)).exists()
         assert "no credit left" in app.api.studio.queue.get().text()
 
     @pytest.mark.parametrize("answer", [b"words", b""])
@@ -235,7 +235,7 @@ class TestFailures:
         server.image = answer
         job = _paint(app, source="custom", prompt="A kite.")
         assert job.status == "failed" and job.error
-        assert not (app.paths.images_dir / str(app.story_id)).exists()
+        assert not (app.paths.gallery_dir / "stories" / str(app.story_id)).exists()
 
     def test_an_empty_written_prompt_fails_the_job_before_painting(
         self, app: App, server: ModelServer
@@ -333,7 +333,7 @@ class TestQueue:
         self, app: App, server: ModelServer
     ) -> None:
         fcntl = pytest.importorskip("fcntl")
-        lock = app.paths.images_dir / "queue.lock"
+        lock = app.paths.image_queue_lock
         lock.parent.mkdir(parents=True, exist_ok=True)
         with lock.open("ab") as held:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -394,7 +394,7 @@ class TestQueue:
         app.api.stories.delete(story)
         server.image_gate.set()
         assert _idle(app).finished[0].status == "failed"
-        assert not (app.paths.images_dir / str(story)).exists()
+        assert not (app.paths.gallery_dir / "stories" / str(story)).exists()
 
     def test_a_story_deleted_while_waiting_asks_nothing(
         self, app: App, server: ModelServer
@@ -413,7 +413,7 @@ class TestQueue:
     def test_a_lock_file_that_cannot_be_used_fails_the_job_alone(
         self, app: App, server: ModelServer
     ) -> None:
-        lock = app.paths.images_dir / "queue.lock"
+        lock = app.paths.image_queue_lock
         lock.mkdir(parents=True)
         job = _paint(app, source="custom", prompt="One.")
         assert job.status == "failed" and job.error and server.studio_calls == []
@@ -597,7 +597,8 @@ def _images(app: App) -> list[StoryImage]:
 
 
 def _folder(app: App, image_id: int) -> Path:
-    return app.paths.images_dir / str(app.story_id) / "generated-images" / str(image_id)
+    story = app.paths.gallery_dir / "stories" / str(app.story_id)
+    return story / "generated-images" / str(image_id)
 
 
 def _sidecar(app: App, image_id: int, iteration_id: int) -> dict[str, Any]:

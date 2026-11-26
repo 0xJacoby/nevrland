@@ -1,8 +1,8 @@
-"""The image studio's files: plain files under the images folder, which
+"""The image studio's files: plain files under the gallery folder, which
 every function here takes — never an App.
 
     references/<reference_id>.png                       a reference photo
-    <story_id>/generated-images/<image_id>/             one image of a story
+    stories/<story_id>/generated-images/<image_id>/     one image of a story
         <iteration_id>.png + .json                      a version of it, and what made it
         uploads/<digest>.jpg                            the pictures uploaded for it
 
@@ -27,6 +27,7 @@ from pathlib import Path
 from otaku.store.files import digest
 
 _REFERENCES = "references"
+_STORIES = "stories"
 _IMAGES = "generated-images"
 _UPLOADS = "uploads"
 _UPLOAD_NAME = re.compile(r"[0-9a-f]{8}")  # what `upload_digest` makes
@@ -119,7 +120,7 @@ def list_images(root: Path, story_id: int) -> list[StoredImage]:
     first. A version whose PNG or JSON is missing or unreadable is passed
     over, and an image with none left."""
     found = []
-    for image_id in sorted(_ids_in(root / str(story_id) / _IMAGES), reverse=True):
+    for image_id in sorted(_ids_in(_story(root, story_id) / _IMAGES), reverse=True):
         folder = _image(root, story_id, image_id)
         iterations = []
         for iteration_id in sorted(_ids_in(folder, ".json")):
@@ -178,7 +179,7 @@ def delete_image(root: Path, story_id: int, image_id: int) -> bool:
 def delete_story(root: Path, story_id: int) -> None:
     """Drop everything painted for a story. Best effort: the story is gone
     already, and a file that will not go is no reason to say it is not."""
-    shutil.rmtree(root / str(story_id), ignore_errors=True)
+    shutil.rmtree(_story(root, story_id), ignore_errors=True)
 
 
 # ---------- the files ----------
@@ -188,8 +189,12 @@ def _reference(root: Path, reference_id: int) -> Path:
     return root / _REFERENCES / f"{reference_id}.png"
 
 
+def _story(root: Path, story_id: int) -> Path:
+    return root / _STORIES / str(story_id)
+
+
 def _image(root: Path, story_id: int, image_id: int) -> Path:
-    return root / str(story_id) / _IMAGES / str(image_id)
+    return _story(root, story_id) / _IMAGES / str(image_id)
 
 
 def _new_id(is_used: Callable[[int], bool]) -> int:

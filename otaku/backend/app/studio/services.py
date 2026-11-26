@@ -185,7 +185,7 @@ def parse_env(text: str) -> dict[str, str]:
 
 def list_references(app: App) -> list[int]:
     """The reference photos' ids, oldest first."""
-    return gallery.list_references(app._paths.images_dir)
+    return gallery.list_references(app._paths.gallery_dir)
 
 
 def create_reference(app: App, file: RawFile) -> tuple[int, str]:
@@ -198,7 +198,7 @@ def create_reference(app: App, file: RawFile) -> tuple[int, str]:
     picture = read_picture(file)
     data = picture.data if picture.media_type == "image/png" else as_png(picture.data)
     try:
-        reference_id = gallery.add_reference(app._paths.images_dir, data)
+        reference_id = gallery.add_reference(app._paths.gallery_dir, data)
     except OSError as e:
         raise Unavailable(f"Not saved — the reference photo could not be written: {e}") from e
     return reference_id, "Reference photo added."
@@ -206,7 +206,7 @@ def create_reference(app: App, file: RawFile) -> tuple[int, str]:
 
 def get_reference(app: App, reference_id: int) -> bytes:
     """A reference photo's PNG. Raises NotFound where there is none."""
-    data = gallery.read_reference(app._paths.images_dir, reference_id)
+    data = gallery.read_reference(app._paths.gallery_dir, reference_id)
     if data is None:
         raise NotFound(_NO_SUCH_REFERENCE)
     return data
@@ -216,7 +216,7 @@ def delete_reference(app: App, reference_id: int) -> str:
     """Drop a reference photo, and the sentence. Raises NotFound where
     there is none, Unavailable where it could not be removed."""
     try:
-        found = gallery.delete_reference(app._paths.images_dir, reference_id)
+        found = gallery.delete_reference(app._paths.gallery_dir, reference_id)
     except OSError as e:
         raise Unavailable(f"Not deleted — the reference photo could not be removed: {e}") from e
     if not found:
