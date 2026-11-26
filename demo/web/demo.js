@@ -70,6 +70,12 @@ const ROUTES = {
   "POST /api/studio/references": () => changed(store.addReference()),
   "GET /api/studio/references/{reference}": () => store.noReference(),
   "DELETE /api/studio/references/{reference}": () => store.noReference(),
+  "GET /api/studio/queue": () => store.imageQueue(),
+  "GET /api/stories/{story}/images": () => items([]),
+  "DELETE /api/stories/{story}/images/{image}": () => store.noImage(),
+  "GET /api/stories/{story}/images/{image}/iterations/{iteration}": () => store.noImage(),
+  "DELETE /api/stories/{story}/images/{image}/iterations/{iteration}": () => store.noImage(),
+  "POST /api/stories/{story}/image-jobs": () => changed(store.addImageJob()),
   // providers and models
   "GET /api/providers": (p, q) => store.providers(q.get("scope") ?? ""),
   "GET /api/providers/{provider}": (p) => store.provider(p.provider),

@@ -123,6 +123,28 @@ export const cards = {
   },
 };
 
+// ---------- images ----------
+
+/* A story's images: listed newest first and deleted, each version of one
+   served at an address an `img` asks and deleted, and a new one asked for
+   (`imageJobs`: `{source, prompt, image_id, iteration_id, files}`) — queued,
+   and watched at the studio's queue. */
+const iteration = (story, image, version) =>
+  `/api/stories/${story}/images/${image}/iterations/${version}`;
+
+export const images = {
+  list: (story) => get(`/api/stories/${story}/images`).then(items),
+  delete: (story, image) => remove(`/api/stories/${story}/images/${image}`),
+  iterations: {
+    url: iteration,
+    delete: (story, image, version) => remove(iteration(story, image, version)),
+  },
+};
+
+export const imageJobs = {
+  create: (story, fields) => post(`/api/stories/${story}/image-jobs`, fields),
+};
+
 // ---------- context ----------
 
 /* A story's next request: previewed whole, and how full it is (`fill`),

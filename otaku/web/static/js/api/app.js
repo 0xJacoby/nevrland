@@ -126,8 +126,9 @@ export const balance = {
 // ---------- studio ----------
 
 /* The image studio: its settings — saved with an `api_key` that never comes
-   back — and its reference photos, added from a file (`{file: {name,
-   data}}`, the bytes as base64), each served at an address an `img` asks. */
+   back — its reference photos, added from a file (`{file: {name, data}}`,
+   the bytes as base64), each served at an address an `img` asks, and the
+   queue of images being made. */
 export const studio = {
   get: () => get("/api/studio"),
   update: (fields) => patch("/api/studio", fields),
@@ -137,4 +138,5 @@ export const studio = {
     create: (fields) => post("/api/studio/references", fields),
     delete: (reference) => remove(`/api/studio/references/${segment(reference)}`),
   },
+  queue: { get: () => get("/api/studio/queue") },
 };

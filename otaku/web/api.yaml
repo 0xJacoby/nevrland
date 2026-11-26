@@ -170,7 +170,7 @@ tags:
   - name: Integrations
     description: Web search's key, and a request to otaku's author.
   - name: Studio
-    description: The image studio's settings and its reference photos.
+    description: The image studio's settings and its reference photos, the queue of images being made, and a story's images.
   - name: Reports
     description: The tokens spent, what otaku knows, what the accounts have left.
   - name: Settings
@@ -444,6 +444,121 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Changed"
                   - properties: { value: { $ref: "#/components/schemas/StorySetting" } }
+
+  /api/stories/{story}/images:
+    parameters:
+      - $ref: "#/components/parameters/Story"
+    get:
+      operationId: listImages
+      tags: [Studio]
+      summary: The story's images, newest first
+      description: Each with its versions, oldest first.
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The images.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Image" }
+
+  /api/stories/{story}/images/{image}:
+    parameters:
+      - $ref: "#/components/parameters/Story"
+      - $ref: "#/components/parameters/Image"
+    delete:
+      operationId: deleteImage
+      tags: [Studio]
+      summary: Delete an image and every version of it
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: Gone.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Changed" }
+
+  /api/stories/{story}/images/{image}/iterations/{iteration}:
+    parameters:
+      - $ref: "#/components/parameters/Story"
+      - $ref: "#/components/parameters/Image"
+      - $ref: "#/components/parameters/Iteration"
+    get:
+      operationId: getIteration
+      tags: [Studio]
+      summary: A version of an image
+      description: A file never changes once written, so a browser may keep it a year.
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The picture.
+          content:
+            image/png: {}
+    delete:
+      operationId: deleteIteration
+      tags: [Studio]
+      summary: Delete a version; the image goes with its last
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: Gone.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Changed" }
+
+  /api/stories/{story}/image-jobs:
+    parameters:
+      - $ref: "#/components/parameters/Story"
+    post:
+      operationId: createImageJob
+      tags: [Studio]
+      summary: Ask for an image
+      description: Checked and queued at once, painted in the background one image at a time, and polled where `Location` says. Refused (409) without a key, for a scene unchanged since the one being painted, and for an image being given a new version.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source]
+              properties:
+                source: { type: string, enum: [scene, custom, edit, regenerate] }
+                prompt: { type: string, description: "A custom image's prompt, or an edit's instruction." }
+                image_id: { type: [integer, "null"], description: "The image an edit or a regeneration makes a new version of." }
+                iteration_id: { type: [integer, "null"], description: "The version an edit changes; the newest where null." }
+                files:
+                  type: array
+                  maxItems: 14
+                  description: A custom image's reference pictures.
+                  items:
+                    type: object
+                    required: [data]
+                    properties:
+                      name: { type: string }
+                      data: { type: string, contentEncoding: base64 }
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "202":
+          description: The job, queued; `Location` is where the queue is polled.
+          headers:
+            Location: { $ref: "#/components/headers/Location" }
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Changed"
+                  - properties: { value: { $ref: "#/components/schemas/ImageJob" } }
 
   /api/stories/{story}/context:
     parameters:
@@ -1922,6 +2037,20 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Changed" }
 
+  /api/studio/queue:
+    get:
+      operationId: getImageQueue
+      tags: [Studio]
+      summary: The images being made, of every story
+      description: This otaku's own queue; neither lane.
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The queue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImageQueue" }
+
   # ---------- Providers ----------
 
   /api/providers:
@@ -2572,6 +2701,10 @@ components:
       { name: card, in: path, required: true, schema: { type: integer }, description: "A codex card's id." }
     Reference:
       { name: reference, in: path, required: true, schema: { type: integer }, description: "A reference photo's id." }
+    Image:
+      { name: image, in: path, required: true, schema: { type: integer }, description: "An image's id." }
+    Iteration:
+      { name: iteration, in: path, required: true, schema: { type: integer }, description: "The id of a version of an image." }
     Picture:
       { name: name, in: path, required: true, schema: { type: string }, description: "The picture's file name, as a message's attachments or a card's pictures carry it." }
     IfMatch:
@@ -2937,6 +3070,51 @@ components:
         story_id: { type: integer }
         status: { type: string, enum: [running, done, cancelled, failed] }
         report: { type: [string, "null"], description: "Once it is not running: scenes closed, journals written, too little new play yet, or what failed and why; null while it runs." }
+
+    Image:
+      type: object
+      properties:
+        id: { type: integer }
+        iterations:
+          type: array
+          description: Its versions, oldest first.
+          items: { $ref: "#/components/schemas/Iteration" }
+
+    ImageJob:
+      type: object
+      properties:
+        id: { type: integer }
+        story_id: { type: integer }
+        story_title: { type: string }
+        source: { type: string, enum: [scene, custom, edit, regenerate] }
+        status: { type: string, enum: [waiting, running, done, failed] }
+        stage: { type: string, description: What it is doing. }
+        error: { type: string, description: Why it failed. }
+        notice: { type: string, description: What it left out. }
+        image_id: { type: [integer, "null"], description: Null until a new image is saved. }
+        iteration_id: { type: [integer, "null"], description: Null until the version made is saved. }
+
+    ImageQueue:
+      type: object
+      properties:
+        running: { oneOf: [{ $ref: "#/components/schemas/ImageJob" }, { type: "null" }] }
+        waiting: { type: array, items: { $ref: "#/components/schemas/ImageJob" } }
+        finished:
+          type: array
+          description: The last ones finished, newest first.
+          items: { $ref: "#/components/schemas/ImageJob" }
+        badge: { type: string, description: 'The queue in a word or two; "" with nothing to tell.' }
+        text: { type: string, description: The queue as a report, shown as it is. }
+
+    Iteration:
+      type: object
+      properties:
+        id: { type: integer }
+        prompt: { type: string }
+        instruction: { type: string, description: What an edit was asked with. }
+        resolution: { type: string }
+        aspect_ratio: { type: string }
+        created_at: { type: string, format: date-time }
 
     Import:
       type: object

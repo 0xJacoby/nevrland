@@ -11,9 +11,11 @@ and rollups, so even the whole extraction pipeline plays end to end
 offline. Every request body is kept in `requests` for assertions, and
 every GET path in `gets` — the
 wire promise is checked against it — and its headers in
-`request_headers`, row for row.
+`request_headers`, row for row. The image studio's two asks, under
+`…/openrouter/v1`, are answered and recorded apart (`studio_calls`).
 """
 
+import base64
 import contextlib
 import email.parser
 import email.policy
@@ -151,6 +153,15 @@ class ModelServer:
         self.posts: list[str] = []  # every POST path, same order
         self.gets: list[str] = []  # every GET path, in order
         self.script: Callable[[dict[str, Any]], str | tuple[str, str]] = default_script
+        # The image studio's asks: each POST as (path, headers, body) —
+        # kept apart, so a chat request racing it moves none of them.
+        self.studio_calls: list[tuple[str, dict[str, str], dict[str, Any]]] = []
+        self.image = b""  # the bytes …/images answers with
+        self.image_error: str | None = None  # set → …/images answers 400 with this message
+        # set → …/images answers only once the event is set
+        self.image_gate: threading.Event | None = None
+        # What the prompt model's completion answers, as JSON.
+        self.scene_answer: dict[str, Any] = {"prompt": "A gate at dusk.", "characters": []}
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -439,9 +450,23 @@ class ModelServer:
                 time.sleep(outer.transcribe_delay)
                 self._json({"text": outer.transcript} if outer.transcript is not None else {})
 
-            def _json(self, payload: dict[str, Any]) -> None:
+            def _studio(self, posted: str, body: dict[str, Any]) -> None:
+                """The image studio's two asks, in OpenRouter's formats."""
+                outer.studio_calls.append((posted, dict(self.headers), body))
+                if posted.endswith("/chat/completions"):
+                    content = json.dumps(outer.scene_answer)
+                    self._json({"choices": [{"message": {"content": content}}]})
+                    return
+                if outer.image_gate is not None:
+                    outer.image_gate.wait(10)
+                if outer.image_error is not None:
+                    self._json({"error": {"code": 400, "message": outer.image_error}}, status=400)
+                    return
+                self._json({"data": [{"b64_json": base64.b64encode(outer.image).decode()}]})
+
+            def _json(self, payload: dict[str, Any], *, status: int = 200) -> None:
                 body = json.dumps(payload).encode()
-                self.send_response(200)
+                self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
@@ -453,6 +478,10 @@ class ModelServer:
                     self._transcribe(self.rfile.read(length))
                     return
                 body = json.loads(self.rfile.read(length) or b"{}")
+                posted = self.path.split("?", 1)[0].rstrip("/")
+                if posted.endswith(("/openrouter/v1/images", "/openrouter/v1/chat/completions")):
+                    self._studio(posted, body)
+                    return
                 outer.requests.append(body)
                 outer.request_headers.append(dict(self.headers))
                 outer.posts.append(self.path.split("?", 1)[0].rstrip("/"))
@@ -662,6 +691,9 @@ class ModelServer:
         self.request_headers.clear()
         self.posts.clear()
         self.gets.clear()
+        self.studio_calls.clear()
+        self.image_error = None
+        self.image_gate = None
 
     def close(self) -> None:
         # The socket too, so the port is really dead afterwards: a

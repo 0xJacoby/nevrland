@@ -38,6 +38,8 @@ export const api = {
     journals: story.journals,
     extraction: story.extraction,
     cards: story.cards,
+    images: story.images,
+    imageJobs: story.imageJobs,
     export: story.storyExport,
     context: story.context,
   },

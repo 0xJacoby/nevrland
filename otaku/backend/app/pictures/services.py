@@ -52,6 +52,9 @@ MAX_PIXELS = 100_000_000  # decoded, judged from the header; a 48 MP phone is we
 
 _JPEG_QUALITY = 85
 _THUMB_QUALITY = 80
+# What `reference_copy` makes: 14 of them have to fit one request.
+_REFERENCE_EDGE = 2048
+_REFERENCE_QUALITY = 90
 # Pillow's names for what is taken. MPO is a JPEG with more pictures
 # inside it — what an iPhone writes for an HDR gain map or portrait
 # depth — and the first of them is the photograph.
@@ -173,6 +176,17 @@ def read_picture(file: RawFile) -> IntakePicture:
         height=image.height,
         thumb=_encode(thumb, png=False, icc=icc, quality=_THUMB_QUALITY),
     )
+
+
+def reference_copy(data: bytes) -> bytes:
+    """A picture as it rides an image request: a JPEG, its long edge at
+    most `_REFERENCE_EDGE`, never upsized. Pure. Raises OSError or
+    ValueError for bytes that are no picture."""
+    with Image.open(io.BytesIO(data)) as opened:
+        icc = opened.info.get("icc_profile")
+        image: Image.Image = ImageOps.exif_transpose(opened) or opened
+        image.thumbnail((_REFERENCE_EDGE, _REFERENCE_EDGE), Image.Resampling.LANCZOS)
+        return _encode(image, png=False, icc=icc, quality=_REFERENCE_QUALITY)
 
 
 def _encode(image: Image.Image, *, png: bool, icc: bytes | None, quality: int) -> bytes:

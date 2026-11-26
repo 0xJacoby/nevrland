@@ -1,11 +1,11 @@
-"""What `app.studio.resources` answers: its schemas, and the file a
-reference photo comes in as."""
+"""What `app.studio.resources` answers: its schemas, the image queue's
+report, and the file a reference photo comes in as."""
 
 from __future__ import annotations
 
 from otaku.backend.app.pictures.services import RawFile as RawFile
 from otaku.backend.app.studio import services as domain_studio
-from otaku.backend.base import Schema
+from otaku.backend.base import Report, Schema
 from otaku.integrations import ASPECT_RATIOS, IMAGE_MODEL, PROMPT_MODEL, RESOLUTIONS
 
 
@@ -36,6 +36,76 @@ class Reference(Schema):
     """A reference photo, by its id."""
 
     id: int
+
+
+class ImageJob(Schema):
+    """One image asked for. `source` is what it is made from ("scene",
+    "custom", "edit", "regenerate"), `status` "waiting", "running",
+    "done" or "failed", `stage` what it is doing, `error` why it failed,
+    `notice` what it left out; `image_id` is None until a new image is
+    saved, `iteration_id` until the version made is."""
+
+    id: int
+    story_id: int
+    story_title: str
+    source: str
+    status: str
+    stage: str
+    error: str
+    notice: str
+    image_id: int | None
+    iteration_id: int | None
+
+
+class ImageQueueReport(Report):
+    """The images being made: the running job, the waiting ones in order,
+    the last ones finished, newest first, and the queue in a word or two
+    (`badge`, "" with nothing to tell)."""
+
+    running: ImageJob | None
+    waiting: tuple[ImageJob, ...]
+    finished: tuple[ImageJob, ...]
+    badge: str
+
+    def text(self) -> str:
+        """The running and waiting jobs, then the recent failures with
+        why."""
+        asked = (*((self.running,) if self.running else ()), *self.waiting)
+        lines = [f"{_job_line(job)}: {job.stage}" for job in asked]
+        lines += [
+            f"{_job_line(job)}: failed. {job.error}"
+            for job in self.finished
+            if job.status == "failed"
+        ]
+        return "\n".join(lines) or "No images are being made."
+
+
+def as_image_job(job: domain_studio.Job) -> ImageJob:
+    return ImageJob(
+        id=job.id,
+        story_id=job.story_id,
+        story_title=job.story_title,
+        source=job.source,
+        status=job.status,
+        stage=job.stage,
+        error=job.error,
+        notice=job.notice,
+        image_id=job.image_id,
+        iteration_id=job.iteration_id,
+    )
+
+
+def as_image_queue_report(held: domain_studio.Snapshot) -> ImageQueueReport:
+    return ImageQueueReport(
+        running=as_image_job(held.running) if held.running else None,
+        waiting=tuple(as_image_job(job) for job in held.waiting),
+        finished=tuple(as_image_job(job) for job in held.finished),
+        badge=held.badge,
+    )
+
+
+def _job_line(job: ImageJob) -> str:
+    return f"{job.story_title or f'Story {job.story_id}'} · {job.source}"
 
 
 def as_studio_settings(held: domain_studio.Studio) -> StudioSettings:

@@ -4,7 +4,7 @@ story (`StoriesResource`), and the actions on one: a copy continued
 its trailing exchange taken back (`UndosResource`), what its newest
 discard took put back (`RevertsResource`) — with every resource
 inside a story attached under it: its settings, its messages and the
-play, its memory, its cards, its export, its next request. Every call
+play, its memory, its cards, its images, its export, its next request. Every call
 names the story it acts on. The work is the domain's
 (`story.stories.services`); this answers what stands after it.
 """
@@ -19,6 +19,7 @@ from otaku.backend.base import UNCHANGED, Changed, Resource, Unchanged, streams
 from otaku.backend.errors import Invalid
 from otaku.backend.story.cards.resources import StoryCardsResource
 from otaku.backend.story.context.resources import ContextResource
+from otaku.backend.story.images.resources import ImageJobsResource, ImagesResource
 from otaku.backend.story.lore.resources import (
     CharactersResource,
     ExtractionResource,
@@ -57,6 +58,8 @@ class StoriesResource(Resource):
         self.journals = JournalsResource(app)
         self.extraction = ExtractionResource(app)
         self.cards = StoryCardsResource(app)
+        self.images = ImagesResource(app)
+        self.image_jobs = ImageJobsResource(app)
         self.export = ExportResource(app)
         self.context = ContextResource(app)
 

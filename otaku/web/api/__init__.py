@@ -17,8 +17,8 @@ twins: `app`, the installation (`core`, the app itself, `machine`,
 `settings`, `providers`, `models`, `integrations`, `history`, `pictures`,
 `reports`, `studio`), `codex`,
 what every story may draw on (`cards`), and `story`, a story and what it
-holds (`stories`, `settings`, `messages`, `lore`, `cards`, `context`,
-`transfer`, `prompts`, `language`) — each module translating its twin's
+holds (`stories`, `settings`, `messages`, `lore`, `cards`, `images`,
+`context`, `transfer`, `prompts`, `language`) — each module translating its twin's
 answers into the page's and holding its own rows — and `_request`, the
 layer's machinery: what every row is handed and hands back. A module
 calls its own twin's resources and nothing else of the interface; what
@@ -105,6 +105,7 @@ from otaku.web.api.codex import cards as codex_cards
 from otaku.web.api.story import (
     cards,
     context,
+    images,
     language,
     lore,
     messages,
@@ -160,6 +161,7 @@ __all__ = [
     "etag",
     "event",
     "history",
+    "images",
     "integrations",
     "is_unqueued",
     "language",
@@ -219,6 +221,7 @@ ROUTES: dict[tuple[str, str], Route] = _merged(
     messages.ROUTES,
     lore.ROUTES,
     cards.ROUTES,
+    images.ROUTES,
     context.ROUTES,
     transfer.ROUTES,
     prompts.ROUTES,

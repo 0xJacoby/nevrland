@@ -1,6 +1,7 @@
 """The image studio, as the page asks for it: its settings read and
-saved — the key goes in and never comes back — and its reference photos,
-listed, added from a file's bytes, served and dropped."""
+saved — the key goes in and never comes back — its reference photos,
+listed, added from a file's bytes, served and dropped, and the images
+being made."""
 
 import base64
 from collections.abc import Callable
@@ -8,7 +9,7 @@ from typing import Any, TypeVar
 
 from otaku.backend.api import UNCHANGED, Api, Unchanged
 from otaku.backend.app.studio.schemas import RawFile
-from otaku.web.api._request import Ask, Blob, Created, Route, changed, plain
+from otaku.web.api._request import Ask, Blob, Created, Route, changed, plain, unqueued
 
 T = TypeVar("T")
 
@@ -42,6 +43,13 @@ def _reference(api: Api, ask: Ask) -> Blob:
     return Blob(picture.data, picture.media_type)
 
 
+def _queue(api: Api, ask: Ask) -> dict[str, Any]:
+    """The images being made: the facts, and the report's text, which the
+    page shows as it is."""
+    report = api.studio.queue.get()
+    return {**plain(report), "text": report.text()}
+
+
 def _given(ask: Ask, name: str, read: Callable[[str], T]) -> T | Unchanged:
     """A body field read by `read` where the body names it."""
     return read(name) if name in ask.body else UNCHANGED
@@ -61,4 +69,5 @@ ROUTES: dict[tuple[str, str], Route] = {
     ("DELETE", "/api/studio/references/{reference}"): lambda api, ask: changed(
         api.studio.references.delete(ask.id("reference"))
     ),
+    ("GET", "/api/studio/queue"): unqueued(_queue),
 }

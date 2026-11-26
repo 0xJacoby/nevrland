@@ -70,14 +70,15 @@ holds:
       settings       the installation's       messages   its messages, a line played
       providers      the providers            lore       its memory
       models         a provider's models,     cards      a character card brought in
-                     a model's settings       context    its next request
-      integrations   web search, support      transfer   the story in and out as a document
-      history        the lines submitted      prompts    what its settings send
-      pictures       a picture in, and back   language   the story's language
-      reports        the tokens, the run,
+                     a model's settings       images     the pictures painted of it
+      integrations   web search, support      context    its next request
+      history        the lines submitted      transfer   the story in and out as a document
+      pictures       a picture in, and back   prompts    what its settings send
+      reports        the tokens, the run,     language   the story's language
                      the accounts
       studio         the image studio's settings,
-                     its reference photos
+                     its reference photos,
+                     the images being made
 
     codex/
       cards          a character card, kept across stories
@@ -106,6 +107,7 @@ its place says so — a module in a group beside the resource folders; in the we
 page's client, where every other module is named after a resource, the underscore in its name does:
 
     backend.app.gallery             the image studio's files
+    backend.app.image_queue         the images being made, one at a time across processes
     backend.app.paths               what one home folder holds
     backend.app.passwords           the web password's hash
     backend.app.runs                a forced extraction pass, as it runs

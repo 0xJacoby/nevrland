@@ -5,7 +5,8 @@ the images url and a saved key are `[image_generation]`'s in
 integrations.toml, the key sealed. The key in force (`get_key`) is the
 first of the saved one, the environment's and the `.env`'s in a git
 checkout — read at each use, never kept, logged or answered. The
-reference photos are the gallery's files (`app.gallery`)."""
+reference photos are the gallery's files (`app.gallery`), the images
+being made the image queue's (`app.image_queue`)."""
 
 import io
 import os
@@ -18,6 +19,8 @@ from PIL import Image
 from otaku import envvars
 from otaku.backend.app import gallery
 from otaku.backend.app.core.services import App
+from otaku.backend.app.image_queue import Job as Job
+from otaku.backend.app.image_queue import Snapshot as Snapshot
 from otaku.backend.app.integrations.services import write_section
 from otaku.backend.app.pictures.services import RawFile, read_picture
 from otaku.backend.errors import Invalid, NotFound, Unavailable
@@ -193,12 +196,7 @@ def create_reference(app: App, file: RawFile) -> tuple[int, str]:
     if len(list_references(app)) >= MAX_REFERENCES:
         raise Invalid(f"At most {MAX_REFERENCES} reference photos.")
     picture = read_picture(file)
-    data = picture.data
-    if picture.media_type != "image/png":
-        out = io.BytesIO()
-        with Image.open(io.BytesIO(data)) as image:
-            image.save(out, "PNG", icc_profile=image.info.get("icc_profile"))
-        data = out.getvalue()
+    data = picture.data if picture.media_type == "image/png" else as_png(picture.data)
     try:
         reference_id = gallery.add_reference(app._paths.images_dir, data)
     except OSError as e:
@@ -224,6 +222,25 @@ def delete_reference(app: App, reference_id: int) -> str:
     if not found:
         raise NotFound(_NO_SUCH_REFERENCE)
     return "Reference photo deleted."
+
+
+# ---------- the queue ----------
+
+
+def get_queue(app: App) -> Snapshot:
+    """The image queue as it stands. Safe from any thread: it reads the
+    lock-guarded queue alone, never the store."""
+    return app._image_queue.snapshot()
+
+
+def as_png(data: bytes) -> bytes:
+    """A picture's bytes as a PNG's, its colour profile kept. Raises
+    OSError or ValueError for bytes that are no picture."""
+    out = io.BytesIO()
+    with Image.open(io.BytesIO(data)) as opened:
+        image: Image.Image = opened if opened.mode != "CMYK" else opened.convert("RGB")
+        image.save(out, "PNG", icc_profile=opened.info.get("icc_profile"))
+    return out.getvalue()
 
 
 def _in_force(held: StudioState) -> StudioState:

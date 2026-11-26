@@ -86,7 +86,17 @@ _READING = "GET"
 # number that is not one. Every other parameter is a NAME — a provider, a
 # model, a setting, a picture — and names may be anything a segment can
 # hold.
-_NUMERIC = ("story", "message", "scene", "character", "journal", "card", "reference")
+_NUMERIC = (
+    "story",
+    "message",
+    "scene",
+    "character",
+    "journal",
+    "card",
+    "reference",
+    "image",
+    "iteration",
+)
 
 
 def _pattern(template: str) -> "re.Pattern[str]":
@@ -139,8 +149,11 @@ _HELD: dict[str, tuple[str, ...]] = {
 # What is never worth a line in the terminal: a page load is the
 # document and the twenty files that came with it, and only the document
 # is news — and neither is the page's own housekeeping, which is a beat
-# every few seconds and one stream that never ends.
+# every few seconds and one stream that never ends. Nor is what a page
+# polls — the settings, the image queue, a story's images — where the GET
+# succeeds (`_POLLED`): a failed one, and a write, is news.
 _QUIET = (set(ASSETS) | {"/custom.css", _STATUS, WATCH}) - {"/"}
+_POLLED = re.compile(r"/api/(settings|studio/queue|stories/\d+/images)")
 
 
 def bind(
@@ -335,7 +348,10 @@ class Handler(Guards, Streams):
         path = self._path()
         if path in _QUIET or path.startswith(CUSTOM_FONTS):
             return
-        self.server.hooks.show(f"{self._asked()} {getattr(code, 'value', code)}")
+        status = getattr(code, "value", code)
+        if status == 200 and self.command == _READING and _POLLED.fullmatch(path):
+            return
+        self.server.hooks.show(f"{self._asked()} {status}")
 
     def log_error(self, format: str, *args: Any) -> None:
         """What the stdlib reports without ever sending a status: a

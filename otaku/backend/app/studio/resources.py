@@ -1,8 +1,8 @@
 """The image studio as a frontend reaches it: its settings
 (`StudioResource`) — what it paints with, the images url, and a key that
-goes in and never comes back out — and its reference photos
-(`ReferencesResource`). The work is the domain's
-(`app.studio.services`)."""
+goes in and never comes back out — its reference photos
+(`ReferencesResource`), and the images being made (`QueueResource`). The
+work is the domain's (`app.studio.services`)."""
 
 from __future__ import annotations
 
@@ -12,12 +12,14 @@ from otaku.backend.app.core.services import App
 from otaku.backend.app.pictures.schemas import ServedPicture
 from otaku.backend.app.studio import services as domain_studio
 from otaku.backend.app.studio.schemas import (
+    ImageQueueReport,
     RawFile,
     Reference,
     StudioSettings,
+    as_image_queue_report,
     as_studio_settings,
 )
-from otaku.backend.base import UNCHANGED, Changed, Resource, Unchanged
+from otaku.backend.base import UNCHANGED, Changed, Resource, Unchanged, any_thread
 
 T = TypeVar("T")
 
@@ -28,6 +30,7 @@ class StudioResource(Resource):
     def __init__(self, app: App) -> None:
         super().__init__(app)
         self.references = ReferencesResource(app)
+        self.queue = QueueResource(app)
 
     def get(self) -> StudioSettings:
         """The settings as they stand — where the key comes from, never
@@ -90,6 +93,17 @@ class ReferencesResource(Resource):
     def delete(self, reference_id: int) -> Changed[None]:
         """Drop a reference photo. Raises NotFound where there is none."""
         return Changed(None, domain_studio.delete_reference(self._app, reference_id))
+
+
+class QueueResource(Resource):
+    """/studio/queue — the images being made, of every story."""
+
+    @any_thread
+    def get(self) -> ImageQueueReport:
+        """The queue as it stands. Safe from any thread: it reads the
+        lock-guarded queue alone, never the store, since the terminal's
+        status row asks while a reply holds the app's thread."""
+        return as_image_queue_report(domain_studio.get_queue(self._app))
 
 
 def _given(value: T | Unchanged) -> T | None:

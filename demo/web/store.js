@@ -568,6 +568,18 @@ export function noReference() {
   throw notFound("No such reference photo.");
 }
 
+export function imageQueue() {
+  return { running: null, waiting: [], finished: [], badge: "", text: "No images are being made." };
+}
+
+export function noImage() {
+  throw notFound("No such image.");
+}
+
+export function addImageJob() {
+  throw conflict(NOT_IN_DEMO("Painting an image"));
+}
+
 // ---------- providers and models ----------
 
 /* The panel: the demo's own provider, then the supported eight as a tab

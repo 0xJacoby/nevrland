@@ -1,6 +1,6 @@
 """The app: otaku opened over one home folder — what one launch is made of
 (the paths, the store, the providers, the integrations, the worker, the
-extraction runs asked for), the channels a frontend holds (the worker's,
+image queue, the extraction runs asked for), the channels a frontend holds (the worker's,
 the crash log, the idle hook), and the backend's own reads of the
 settings files and the model in use, and what the launch that opened
 it had to say (`LaunchFacts`). It holds no story, no setting and no
@@ -32,6 +32,7 @@ from typing import Any, Self, TypeVar, cast
 from otaku import prompts as prompts_file
 from otaku.agents import Worker
 from otaku.backend.app import passwords
+from otaku.backend.app.image_queue import ImageQueue
 from otaku.backend.app.models import services as models
 from otaku.backend.app.models.services import SavedModelSettings
 from otaku.backend.app.paths import Paths
@@ -80,6 +81,7 @@ class App:
     _providers: Registry
     _integrations: Integrations  # as bound
     _worker: Worker
+    _image_queue: ImageQueue  # the images being made, on a thread of its own
     # The app's own thread, and the queue every call goes through.
     _thread: AppThread
     # What its launch had to say — set by `open_app` once it is said.
@@ -124,6 +126,11 @@ class App:
         app._providers = providers
         app._integrations = integrations
         app._worker = worker
+        # `on_status` read at each change: `start_worker` sets it later.
+        app._image_queue = ImageQueue(
+            paths.images_dir / "queue.lock",
+            lambda: worker.on_status() if worker.on_status is not None else None,
+        )
         app._thread = AppThread()
         app._launch_facts = LaunchFacts()
         app._extraction_runs = {}
@@ -136,12 +143,14 @@ class App:
         return app
 
     def close(self) -> None:
-        """Stop the app's thread — the job in hand given up on and waited
-        out, every call still queued answered StoppingError — shut the
-        worker down (non-blocking) and close the store. Idempotent."""
+        """Stop the image queue (non-blocking) and the app's thread — the
+        job in hand given up on and waited out, every call still queued
+        answered StoppingError — shut the worker down (non-blocking) and
+        close the store. Idempotent."""
         if self._closed:
             return
         self._closed = True
+        self._image_queue.close()
         self._thread.close()
         self._worker.shutdown()
         self._store.close()

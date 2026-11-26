@@ -554,6 +554,7 @@ class TestInterface:
             "CardFetchesResource.create",
             "StoryCardsResource.create",
             "StoryCardFetchesResource.create",
+            "QueueResource.get",
         }
 
     def test_every_route_follows_its_call_path(self) -> None:
