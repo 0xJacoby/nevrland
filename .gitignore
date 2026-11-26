@@ -28,3 +28,9 @@ CLAUDE.local.md
 
 # Dependencies are pinned by range in pyproject.toml; no lock is kept.
 uv.lock
+
+# api keys
+.env
+
+# local git worktrees
+.worktrees/

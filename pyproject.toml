@@ -78,7 +78,7 @@ packages = ["otaku"]
 # The README's pictures are for GitHub and the container's files for a
 # checkout, not for the source tarball.
 [tool.hatch.build.targets.sdist]
-exclude = ["/images/", "/Dockerfile", "/compose.yaml", "/.dockerignore"]
+exclude = ["/docs/images/", "/Dockerfile", "/compose.yaml", "/.dockerignore"]
 
 [tool.ruff]
 line-length = 100

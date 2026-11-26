@@ -1,10 +1,9 @@
 # otaku — an LLM frontend for roleplay and creative writing
 
-[![CI](https://github.com/enclavum/otaku/actions/workflows/ci.yml/badge.svg)](https://github.com/enclavum/otaku/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/otaku.svg)](https://pypi.org/project/otaku/)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/enclavum/otaku/blob/main/LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://github.com/enclavum/otaku/blob/main/pyproject.toml)
-[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](https://github.com/enclavum/otaku#requirements)
+[![CI](https://github.com/0xJacoby/otaku/actions/workflows/ci.yml/badge.svg)](https://github.com/0xJacoby/otaku/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#requirements)
 
 Otaku is free and open source, runs on your own computer, needs no infrastructure, installs in one
 command, and requires minimal configuration. LLMs can be local (via llama.cpp, KoboldCpp, Ollama,
@@ -18,11 +17,11 @@ The three pillars of otaku:
 
 Web interface:
 
-![otaku web](https://raw.githubusercontent.com/enclavum/otaku/main/images/capture-web.png?v=0.10.0)
+![otaku web](docs/images/capture-web.png?v=0.10.0)
 
 Terminal interface:
 
-![otaku terminal](https://raw.githubusercontent.com/enclavum/otaku/main/images/capture-terminal.png?v=0.10.0)
+![otaku terminal](docs/images/capture-terminal.png?v=0.10.0)
 
 ## Demo
 
@@ -100,29 +99,15 @@ Planned (a release every one to two weeks):
 
 ## Installation
 
-The recommended way is the installation script, which first installs the `uv` package manager — if
-you don't have it yet — and then installs otaku with it. _To run otaku without installing from a git checkout, see [Launch without installation](#launch-without-installation)._
-
-```bash
-# macOS and Linux
-curl -LsSf https://otaku.sh/install.sh | sh
-
-# Windows
-irm https://otaku.sh/install.ps1 | iex
-```
-
-Other ways to install:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and git first. Then install
+otaku from this repository. _To run otaku without installing from a git checkout, see [Launch without installation](#launch-without-installation)._
 
 ```bash
 # directly with uv
-uv tool install otaku
-
-# with Homebrew
-brew trust enclavum/tap
-brew install enclavum/tap/otaku
+uv tool install git+https://github.com/0xJacoby/otaku
 
 # run in Docker (only the web interface accessible)
-docker compose -f https://github.com/enclavum/otaku.git up -d
+docker compose -f https://github.com/0xJacoby/otaku.git up -d
 # then open http://localhost:9600
 ```
 
@@ -153,7 +138,7 @@ You can run the app without installing it, from the checked-out repo.
 With Python 3.11+, `venv` and `pip`:
 
 ```bash
-git clone https://github.com/enclavum/otaku.git
+git clone https://github.com/0xJacoby/otaku.git
 cd otaku
 
 # macOS and Linux
@@ -279,7 +264,7 @@ summaries. Even though summaries may exist up to the latest message, only the ol
 actually used. Nothing is included in the context by a condition or a trigger word.
 
 The exact context composition, case by case, is described in
-[context_design.md](https://github.com/enclavum/otaku/blob/main/docs/context_design.md).
+[context_design.md](docs/context_design.md).
 You can use the `/context` command to see what exactly will be sent to the model.
 
 ## Configuration and environments
@@ -336,7 +321,7 @@ same config file.
 
 To restyle the web interface, create `~/.otaku/web/custom.css`; it overrides styles in the bundled
 design. The custom properties it can set are listed in
-[docs/web_tokens.md](https://github.com/enclavum/otaku/blob/main/docs/web_tokens.md).
+[docs/web_tokens.md](docs/web_tokens.md).
 
 ## Storage and privacy
 
@@ -354,13 +339,13 @@ and the pictures are sealed with the same cipher.
 
 Provider API keys are always stored sealed, their key in the OS keychain.
 
-Details in [SECURITY.md](https://github.com/enclavum/otaku/blob/main/SECURITY.md).
+Details in [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/enclavum/otaku/blob/main/CONTRIBUTING.md) — a small,
+See [CONTRIBUTING.md](CONTRIBUTING.md) — a small,
 focused project; contributions that keep it sharp are very welcome.
 
 ## License
 
-[AGPL-3.0-only](https://github.com/enclavum/otaku/blob/main/LICENSE).
+[AGPL-3.0-only](LICENSE).

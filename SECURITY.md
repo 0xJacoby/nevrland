@@ -9,7 +9,7 @@ privacy. Security reports are taken seriously.
 Please **do not open a public issue** for security vulnerabilities.
 
 Use GitHub's private vulnerability reporting instead — **Security → Report a vulnerability** on
-the repository: <https://github.com/enclavum/otaku/security/advisories/new>
+the repository: <https://github.com/0xJacoby/otaku/security/advisories/new>
 
 You'll get an acknowledgement, and any fix or mitigation will be coordinated before public
 disclosure.

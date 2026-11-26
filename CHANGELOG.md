@@ -1,6 +1,6 @@
 # Changelog
 
-See also the tentative roadmap: [ROADMAP.md](https://github.com/enclavum/otaku/blob/main/ROADMAP.md)
+See also the tentative roadmap: [ROADMAP.md](ROADMAP.md)
 
 ## [0.10.0] - 2026-11-11
 

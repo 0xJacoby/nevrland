@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The README's screenshot, taken the same way every release.
 
-`images/capture-web.png` is the web demo on a first launch: the river
+`docs/images/capture-web.png` is the web demo on a first launch: the river
 story open at its second chapter's start (its first `SHOWN_TURNS`), the
 attach button showing, the light theme, a 1400 by 865 viewport at twice the
 scale. The demo is the one deterministic source — built from this
@@ -9,7 +9,7 @@ checkout alone (`demo/build_web.sh` over the committed fixtures), served
 here, and shot by headless Chrome — so a capture made today matches one
 made at the last release, differing only where the page did.
 
-    python scripts/capture_readme.py            # writes images/capture-web.png
+    python scripts/capture_readme.py            # writes docs/images/capture-web.png
     python scripts/capture_readme.py --keep     # also leaves the built demo behind, says where
 
 Writes the picture, then bumps the `?v=` on the README's image link to
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-OUT = REPO / "images" / "capture-web.png"
+OUT = REPO / "docs" / "images" / "capture-web.png"
 README = REPO / "README.md"
 WIDTH, HEIGHT, SCALE = 1400, 865, 2
 SHOWN_TURNS = 14  # the river through its second chapter's first reply, the heading in view
