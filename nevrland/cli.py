@@ -203,8 +203,8 @@ def logs_error(day: str | None, list_days: bool) -> None:
 
 @main.command(short_help="Update nevrland to the latest release")
 def update() -> None:
-    """Update nevrland in place, using the tool that it was installed with.
-    The new version runs at the next launch."""
+    """Update nevrland in place, with pip; a git checkout is updated with
+    git. The new version runs at the next launch."""
     command = updater.upgrade_command()
     if command is None:
         click.echo("This nevrland runs from a source checkout — update it with git:")
@@ -218,16 +218,14 @@ def update() -> None:
         click.echo("Done — the new version runs at the next nevrland.")
         return
     backend_launch.system_log(root).record(f"app update failed ({' '.join(command)}, exit {code})")
-    click.echo("The update did not finish — run the one matching your install:", err=True)
-    for manual in updater.MANUAL_COMMANDS:
-        click.echo(f"  {manual}", err=True)
+    click.echo("The update did not finish — run it yourself:", err=True)
+    click.echo(f"  {updater.MANUAL_COMMAND}", err=True)
     click.get_current_context().exit(1)
 
 
 @main.command(short_help="Uninstall nevrland and, optionally, all its data")
 def uninstall() -> None:
-    """Uninstall nevrland, using the tool that it was installed with, and,
-    optionally, all its data."""
+    """Uninstall nevrland and, optionally, all its data."""
     ctx = click.get_current_context()
     if not sys.stdin.isatty():
         click.echo(

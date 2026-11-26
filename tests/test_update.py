@@ -1,9 +1,8 @@
-"""The update dispatcher — the install detection.
+"""The update dispatcher — what updates and uninstalls this nevrland.
 
-The contract: "source" wins over everything (a git checkout is updated
-by git, wherever its venv lives); otherwise the interpreter's prefix
-names the installer — uv's tools dir, pipx's venvs —
-and anything unrecognized falls back to pip.
+The contract: a git checkout is updated and removed by git, so there is no
+command for it; an install is updated and uninstalled by pip in the
+running interpreter.
 """
 
 import sys
@@ -12,31 +11,16 @@ from pathlib import Path
 import pytest
 
 from nevrland import update
-from nevrland.update import install_kind
 
 
-class TestInstallKind:
-    def test_a_source_checkout_wins(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        _runs_from(
-            monkeypatch, "/home/u/.local/share/uv/tools/nevrland", checkout=Path("/src/nevrland")
-        )
-        assert install_kind() == "source"
+class TestCommands:
+    def test_a_source_checkout_has_none(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(update, "checkout_folder", lambda: Path("/src/nevrland"))
+        assert update.upgrade_command() is None
+        assert update.uninstall_command() is None
 
-    def test_uv_by_its_tools_dir(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        _runs_from(monkeypatch, "/home/u/.local/share/uv/tools/nevrland")
-        assert install_kind() == "uv"
-
-    def test_pipx_by_its_venvs(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        _runs_from(monkeypatch, "/home/u/.local/pipx/venvs/nevrland")
-        assert install_kind() == "pipx"
-
-    def test_anything_else_is_pip(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        _runs_from(monkeypatch, "/opt/miniconda3/envs/play")
-        assert install_kind() == "pip"
-
-
-def _runs_from(monkeypatch: pytest.MonkeyPatch, prefix: str, checkout: Path | None = None) -> None:
-    """This nevrland as if run by the interpreter at `prefix`, from the git
-    checkout `checkout` or from an install."""
-    monkeypatch.setattr(sys, "prefix", prefix)
-    monkeypatch.setattr(update, "checkout_folder", lambda: checkout)
+    def test_an_install_goes_by_pip(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(update, "checkout_folder", lambda: None)
+        for command in (update.upgrade_command(), update.uninstall_command()):
+            assert command is not None
+            assert command[:3] == [sys.executable, "-m", "pip"]

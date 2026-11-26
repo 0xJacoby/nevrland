@@ -1,12 +1,11 @@
-"""This nevrland on the machine: where it runs from and how it got there
-(`checkout_folder`, `install_kind`), the commands that update and
-uninstall it — its own installer's, by how it was installed
-(`upgrade_command`, `uninstall_command`; None for a git checkout, which
-git updates and removes, not nevrland), run by `run` — and the update check
-(`fetch_latest_version`), the version announced as current, which the
-cli hands the app (`App.check_for_update`). The cli's `nevrland update` and
-`nevrland uninstall` narrate around these; the home folder's default goes by
-the checkout too (`backend.app.paths`).
+"""This nevrland on the machine: where it runs from (`checkout_folder`),
+the commands that update and uninstall it — pip's, for an install; None
+for a git checkout, which git updates and removes, not nevrland — run by
+`run` — and the update check (`fetch_latest_version`), the version
+announced as current, which the cli hands the app
+(`App.check_for_update`). The cli's `nevrland update` and `nevrland
+uninstall` narrate around these; the home folder's default goes by the
+checkout too (`backend.app.paths`).
 """
 
 import os
@@ -21,25 +20,8 @@ import httpx
 # pip is given the repository.
 _SOURCE = "git+https://github.com/0xJacoby/nevrland"
 
-# Each installer's own upgrade, by install kind; anything unrecognized
-# falls back to pip in the running interpreter.
-_UPGRADES = {
-    "uv": ["uv", "tool", "upgrade", "nevrland"],
-    "pipx": ["pipx", "upgrade", "nevrland"],
-}
-
-# Each installer's own uninstall, by install kind; anything unrecognized
-# falls back to pip in the running interpreter.
-_UNINSTALLS = {
-    "uv": ["uv", "tool", "uninstall", "nevrland"],
-    "pipx": ["pipx", "uninstall", "nevrland"],
-}
-
 # What to run by hand when the automatic path fails.
-MANUAL_COMMANDS = (
-    "uv tool upgrade nevrland",
-    f"pip install --upgrade {_SOURCE}",
-)
+MANUAL_COMMAND = f"pip install --upgrade {_SOURCE}"
 
 # The version announced as current: nevrland's own __init__.py at the tag the
 # maintainer moves to a release to announce it. Every installed nevrland reads
@@ -65,45 +47,28 @@ def checkout_folder() -> Path | None:
     return folder if (folder / ".git").exists() else None
 
 
-def install_kind() -> str:
-    """How this nevrland got onto the machine, read off where it runs:
-    "source" (a git checkout, updated by git wherever its venv lives),
-    "uv" (its tools dir), "pipx" (its venvs) — or "pip" for every other
-    environment."""
-    if checkout_folder() is not None:
-        return "source"
-    parts = Path(sys.prefix).parts
-    if "uv" in parts and "tools" in parts:
-        return "uv"
-    if "pipx" in parts:
-        return "pipx"
-    return "pip"
-
-
 # ---------- updating and uninstalling it ----------
 
 
 def upgrade_command() -> list[str] | None:
-    """The upgrade command for this very install — None for a source
-    checkout, which git updates, not nevrland."""
-    kind = install_kind()
-    if kind == "source":
+    """The upgrade command for an install, by pip in the running interpreter
+    — None for a source checkout, which git updates, not nevrland."""
+    if checkout_folder() is not None:
         return None
-    return _UPGRADES.get(kind) or [sys.executable, "-m", "pip", "install", "--upgrade", _SOURCE]
+    return [sys.executable, "-m", "pip", "install", "--upgrade", _SOURCE]
 
 
 def uninstall_command() -> list[str] | None:
-    """The uninstall command for this very install — None for a source
-    checkout, which git removes, not nevrland."""
-    kind = install_kind()
-    if kind == "source":
+    """The uninstall command for an install, by pip likewise — None for a
+    source checkout, which git removes, not nevrland."""
+    if checkout_folder() is not None:
         return None
-    return _UNINSTALLS.get(kind) or [sys.executable, "-m", "pip", "uninstall", "--yes", "nevrland"]
+    return [sys.executable, "-m", "pip", "uninstall", "--yes", "nevrland"]
 
 
 def run(command: list[str]) -> int:
-    """Run an installer's command, its output streaming straight through;
-    the exit code, a missing installer binary counting as failure."""
+    """Run an update or uninstall command, its output streaming straight
+    through; the exit code, a missing binary counting as failure."""
     try:
         return subprocess.run(command).returncode
     except FileNotFoundError:
