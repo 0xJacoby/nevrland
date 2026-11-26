@@ -4,14 +4,18 @@ An image is asked for on the app's thread (`create_job`): checked, what it
 is made from taken as it stands then — the scene's messages, the prompt,
 the uploads — and queued (`app.image_queue`). The job runs on the queue's
 thread and reaches the store through `App.run` alone: the settings, the
-cast, the key and the reference pictures are read when it starts, the
-models are asked off the app's thread, and the image is saved in one unit,
-only where its story — and for a new version its image — still stands.
+cast, the saved locations, the key and the reference pictures are read when
+it starts, the models are asked off the app's thread, and the image is
+saved in one unit, only where its story — and for a new version its image —
+still stands.
 
 Its sources: `scene`, the story's last messages turned into a prompt by
-the prompt model; `custom`, the reader's own prompt over the reader's own
-uploads; `edit`, a version of an image changed as an instruction says;
-`regenerate`, the newest version's prompt and references painted again."""
+the prompt model, which also names where the scene is — a place the story
+has no background of is painted first, empty of characters, saved, and sent
+along, as a saved one is; `custom`, the reader's own prompt over the
+reader's own uploads; `edit`, a version of an image changed as an
+instruction says; `regenerate`, the newest version's prompt and references
+painted again."""
 
 import datetime
 import hashlib
@@ -23,6 +27,7 @@ from nevrland.backend.app import gallery
 from nevrland.backend.app.core.services import App
 from nevrland.backend.app.gallery import StoredImage as StoredImage
 from nevrland.backend.app.gallery import StoredIteration as StoredIteration
+from nevrland.backend.app.gallery import StoredLocation
 from nevrland.backend.app.image_queue import Job, Report
 from nevrland.backend.app.pictures.services import RawFile, read_picture, reference_copy
 from nevrland.backend.app.studio import services as studio
@@ -46,15 +51,20 @@ _SCENE_SYSTEM = (
     "vivid, self-contained description of the current moment as an image prompt: who is there, "
     "what they look like, what they are doing, where they are, the light and the mood. The "
     "generator reads nothing but your prompt. List the names of the characters visible in the "
-    "picture, spelled as the cast spells them."
+    "picture, spelled as the cast spells them. Say where the scene happens: location_name, a "
+    "short name for the place, and location_description, what the place itself looks like, with "
+    "nobody in it. Reuse a saved location's name exactly when the scene is in one of them; give "
+    "a new name only for a place not listed; give an empty name when the place is unknown."
 )
 _SCENE_SCHEMA: dict[str, object] = {
     "type": "object",
     "properties": {
         "prompt": {"type": "string"},
         "characters": {"type": "array", "items": {"type": "string"}},
+        "location_name": {"type": "string"},
+        "location_description": {"type": "string"},
     },
-    "required": ["prompt", "characters"],
+    "required": ["prompt", "characters", "location_name", "location_description"],
     "additionalProperties": False,
 }
 # What each kind of reference is called in the prompt.
@@ -85,12 +95,32 @@ class _Request:
 
 @dataclass(frozen=True)
 class _Reads:
-    """What a job reads as it starts: the settings, the key and the
-    service to ask."""
+    """What a job reads as it starts: the settings, the key, the service to
+    ask and the story's saved locations."""
 
     held: studio.Studio
     key: str
     service: ImageGeneration
+    locations: tuple[StoredLocation, ...]
+
+
+@dataclass(frozen=True)
+class _Written:
+    """What the prompt model read in a scene: the prompt, the names of the
+    characters in it, and the place — "" where it knows none."""
+
+    prompt: str
+    names: tuple[str, ...]
+    location_name: str
+    location_description: str
+
+
+@dataclass(frozen=True)
+class _Location:
+    """The place a scene's image is painted in: its slug and its name."""
+
+    slug: str
+    name: str
 
 
 # ---------- asking for one ----------
@@ -242,12 +272,14 @@ def scene_text(
     cast: Sequence[Character],
     messages: Sequence[Message],
     *,
+    locations: Sequence[tuple[str, str]] = (),
     art_style: str,
     positive: str,
     negative: str,
 ) -> str:
-    """What the prompt model reads: the cast, the studio's texts, then the
-    messages, each as `role: text`; what is empty left out."""
+    """What the prompt model reads: the cast, the saved locations (name,
+    description), the studio's texts, then the messages, each as
+    `role: text`; what is empty left out."""
     parts = []
     if cast:
         lines = ["Cast:"]
@@ -255,6 +287,10 @@ def scene_text(
             aliases = f" (also {', '.join(each.aliases)})" if each.aliases else ""
             described = f": {each.description}" if each.description else ""
             lines.append(f"- {each.name}{aliases}{described}")
+        parts.append("\n".join(lines))
+    if locations:
+        lines = ["Saved locations:"]
+        lines += [f"- {name}: {text}" if text else f"- {name}" for name, text in locations]
         parts.append("\n".join(lines))
     parts += _texts(art_style, positive, negative)
     parts.append("\n\n".join(f"{row.role}: {row.body}" for row in messages))
@@ -279,25 +315,36 @@ def edit_prompt(instruction: str) -> str:
     )
 
 
+def location_prompt(description: str) -> str:
+    """A place's description as the base of its background's prompt."""
+    return (
+        f"A background of {description.rstrip('.')}. The empty place only: no people, "
+        "no characters, no creatures."
+    )
+
+
 def order_references(
     *,
     edited: tuple[int, int] | None = None,
     settings: Sequence[int] = (),
+    location: str = "",
     portraits: Sequence[tuple[str, str]] = (),
     previous: tuple[int, int] | None = None,
     uploads: Sequence[str] = (),
 ) -> tuple[list[dict[str, object]], int]:
     """The pictures to send, in their order, as an image's record names
     them: the version being edited (image id, version id), the settings'
-    references (their ids), the portraits (file, character's name), the
-    previous image, the uploads (their digests) — cut at the most one
-    request takes, and how many were left out."""
+    references (their ids), the scene's location (its slug), the portraits
+    (file, character's name), the previous image, the uploads (their
+    digests) — cut at the most one request takes, and how many were left
+    out."""
 
     def version(found: tuple[int, int]) -> dict[str, object]:
         return {"kind": "iteration", "image_id": found[0], "iteration_id": found[1]}
 
     records: list[dict[str, object]] = [version(edited)] if edited else []
     records += [{"kind": "setting", "id": each} for each in settings]
+    records += [{"kind": "location", "slug": location}] if location else []
     records += [{"kind": "portrait", "file": file, "name": name} for file, name in portraits]
     records += [version(previous)] if previous else []
     records += [{"kind": "upload", "file": each} for each in uploads]
@@ -334,19 +381,23 @@ def _paint(app: App, request: _Request, report: Report) -> None:
     uploads = {gallery.upload_digest(data): data for data in request.uploads}
     instruction = request.prompt if request.source == "edit" else ""
     left_out = 0
+    location = None
     if request.source == "regenerate":
         meta = app.run(lambda: _newest_meta(app, request))
         base, instruction, records = _stored_ask(meta)
     else:
-        names: list[str] = []
+        names: Sequence[str] = ()
         base = request.prompt
         if request.source == "scene":
             report(stage="Writing the prompt")
-            base, names = _written_prompt(app, request, reads)
+            written = _written_prompt(app, request, reads)
+            base, names = written.prompt, written.names
+            location = _location(app, request, reads, written, report)
         elif request.source == "edit":
             base = edit_prompt(request.prompt)
+        slug = location.slug if location else ""
         records, left_out = app.run(
-            lambda: _references(app, request, reads.held, names, tuple(uploads))
+            lambda: _references(app, request, reads.held, names, slug, tuple(uploads))
         )
     found = app.run(lambda: _load(app, request, records, uploads))
     if request.source == "edit" and (not found or found[0][0] != records[0]):
@@ -354,25 +405,9 @@ def _paint(app: App, request: _Request, report: Report) -> None:
     sent = [record for record, _ in found]
     prompt = base
     if request.source != "regenerate":
-        prompt = compose_prompt(
-            base,
-            art_style=reads.held.art_style,
-            positive=reads.held.positive,
-            negative=reads.held.negative,
-            labels=[_label(record) for record in sent],
-        )
+        prompt = _composed(base, reads, sent, location)
     report(stage="Painting the image", notice=_notice(left_out, len(records) - len(sent)))
-    answered = reads.service.generate(
-        prompt,
-        aspect_ratio=painting.aspect_ratio,
-        resolution=painting.resolution,
-        references=[(reference_copy(data), "image/jpeg") for _, data in found],
-        api_key=reads.key,
-    )
-    try:
-        png = studio.as_png(answered)
-    except (OSError, ValueError, SyntaxError) as e:
-        raise Unavailable("Not painted: the service answered with no readable picture.") from e
+    png = _generated(reads, prompt, found)
     meta = {
         "prompt": prompt,
         "instruction": instruction,
@@ -391,16 +426,24 @@ def _read(app: App, story_id: int) -> _Reads:
     key = studio.get_key(app)[0]
     if not key:
         raise Conflict(_NO_KEY)
-    return _Reads(studio.get_studio(app), key, app._integrations.get(ImageGeneration))
+    return _Reads(
+        studio.get_studio(app),
+        key,
+        app._integrations.get(ImageGeneration),
+        tuple(gallery.list_locations(app._paths.gallery_dir, story_id)),
+    )
 
 
-def _written_prompt(app: App, request: _Request, reads: _Reads) -> tuple[str, list[str]]:
-    """The scene's prompt as the prompt model writes it, and the names of
-    the characters it sees in it."""
+def _written_prompt(app: App, request: _Request, reads: _Reads) -> _Written:
+    """The scene as the prompt model reads it."""
     cast = app.run(lambda: list_characters(app, request.story_id))
     text = scene_text(
         cast,
         request.messages,
+        locations=[
+            (_said(each.meta, "name") or each.slug, _said(each.meta, "description"))
+            for each in reads.locations
+        ],
         art_style=reads.held.art_style,
         positive=reads.held.positive,
         negative=reads.held.negative,
@@ -411,7 +454,43 @@ def _written_prompt(app: App, request: _Request, reads: _Reads) -> tuple[str, li
         raise Unavailable("Not painted: the prompt model wrote no prompt.")
     if not isinstance(names, list):
         names = []
-    return prompt, [name for name in names if isinstance(name, str)]
+    return _Written(
+        prompt,
+        tuple(name for name in names if isinstance(name, str)),
+        _said(answer, "location_name").strip(),
+        _said(answer, "location_description").strip(),
+    )
+
+
+def _said(held: Mapping[str, object], name: str) -> str:
+    """The text held under `name`, "" where there is none."""
+    value = held.get(name)
+    return value if isinstance(value, str) else ""
+
+
+def _location(
+    app: App, request: _Request, reads: _Reads, written: _Written, report: Report
+) -> _Location | None:
+    """The place a scene is in: a saved one, or a new one, painted and saved
+    now; None where its name leaves no slug."""
+    slug = gallery.location_slug(written.location_name)
+    if not slug:
+        return None
+    for each in reads.locations:
+        if each.slug == slug:
+            return _Location(slug, _said(each.meta, "name") or written.location_name)
+    report(stage="Painting the location")
+    records = app.run(lambda: order_references(settings=studio.list_references(app))[0])
+    found = app.run(lambda: _load(app, request, records, {}))
+    description = written.location_description or written.location_name
+    prompt = _composed(location_prompt(description), reads, [record for record, _ in found])
+    png = _generated(reads, prompt, found)
+    app.run(
+        lambda: _save_location(
+            app, request.story_id, png, written.location_name, description, prompt
+        )
+    )
+    return _Location(slug, written.location_name)
 
 
 def _references(
@@ -419,6 +498,7 @@ def _references(
     request: _Request,
     held: studio.Studio,
     names: Sequence[str],
+    location: str,
     uploads: Sequence[str],
 ) -> tuple[list[dict[str, object]], int]:
     """The pictures a new prompt sends, and how many were left out
@@ -439,6 +519,7 @@ def _references(
     newest = (images[0].id, images[0].iterations[-1].id) if images else None
     return order_references(
         settings=settings,
+        location=location,
         portraits=tuple(portraits.values()),
         previous=newest if held.painting.with_last_image else None,
     )
@@ -480,6 +561,9 @@ def _load(
         match record:
             case {"kind": "setting", "id": int(reference_id)}:
                 data = gallery.read_reference(root, reference_id)
+            case {"kind": "location", "slug": str(slug)}:
+                place = gallery.read_location(root, story_id, slug)
+                data = place[0] if place is not None else None
             case {"kind": "portrait", "file": str(file)}:
                 picture = app._store.files.get_picture(file)
                 data = picture[0] if picture is not None else None
@@ -495,7 +579,46 @@ def _load(
     return found
 
 
-def _label(record: Mapping[str, object]) -> str:
+def _composed(
+    base: str,
+    reads: _Reads,
+    sent: Sequence[Mapping[str, object]],
+    location: _Location | None = None,
+) -> str:
+    """`base` finished with the studio's texts and the names of what is sent
+    (`compose_prompt`)."""
+    return compose_prompt(
+        base,
+        art_style=reads.held.art_style,
+        positive=reads.held.positive,
+        negative=reads.held.negative,
+        labels=[_label(record, location.name if location else "") for record in sent],
+    )
+
+
+def _generated(
+    reads: _Reads, prompt: str, found: Sequence[tuple[dict[str, object], bytes]]
+) -> bytes:
+    """One picture painted over `found`'s, in the settings' shape and size,
+    as a PNG."""
+    answered = reads.service.generate(
+        prompt,
+        aspect_ratio=reads.held.painting.aspect_ratio,
+        resolution=reads.held.painting.resolution,
+        references=[(reference_copy(data), "image/jpeg") for _, data in found],
+        api_key=reads.key,
+    )
+    try:
+        return studio.as_png(answered)
+    except (OSError, ValueError, SyntaxError) as e:
+        raise Unavailable("Not painted: the service answered with no readable picture.") from e
+
+
+def _label(record: Mapping[str, object], location: str) -> str:
+    """What a reference is called in the prompt; `location` is the name of
+    the scene's place."""
+    if record["kind"] == "location":
+        return f"the location, {location}"
     if record["kind"] == "portrait":
         return f"portrait of {record.get('name', '')}"
     return _LABELS[str(record["kind"])]
@@ -513,6 +636,25 @@ def _notice(left_out: int, gone: int) -> str:
 
 def _pictures(count: int) -> str:
     return f"{count} reference picture{'' if count == 1 else 's'}"
+
+
+def _save_location(
+    app: App, story_id: int, png: bytes, name: str, description: str, prompt: str
+) -> None:
+    """A place's background saved, where its story still stands."""
+    if not app._store.stories.exists(story_id):
+        raise NotFound(NO_SUCH_STORY)
+    try:
+        gallery.add_location(
+            app._paths.gallery_dir,
+            story_id,
+            png,
+            name=name,
+            description=description,
+            prompt=prompt,
+        )
+    except OSError as e:
+        raise Unavailable(f"Not saved — the location could not be written: {e}") from e
 
 
 def _save(app: App, request: _Request, png: bytes, meta: Mapping[str, object]) -> tuple[int, int]:

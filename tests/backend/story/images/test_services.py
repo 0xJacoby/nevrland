@@ -7,6 +7,7 @@ import pytest
 from nevrland.backend.story.images.services import (
     compose_prompt,
     edit_prompt,
+    location_prompt,
     order_references,
     scene_digest,
     scene_text,
@@ -68,6 +69,20 @@ class TestSceneText:
             "user: I knock.\n\nassistant: It opens."
         )
 
+    def test_the_saved_locations_follow_the_cast(self) -> None:
+        text = scene_text(
+            [Character(id=1, name="Keeper")],
+            [_message(1, "Hi.")],
+            locations=[("The Hall", "cold stone"), ("Attic", "")],
+            art_style="Ink.",
+            positive="",
+            negative="",
+        )
+        assert text == (
+            "Cast:\n- Keeper\n\nSaved locations:\n- The Hall: cold stone\n- Attic\n\n"
+            "Art style: Ink.\n\nuser: Hi."
+        )
+
     def test_with_no_cast_and_no_texts_the_messages_alone(self) -> None:
         text = scene_text([], [_message(1, "Hi.")], art_style="", positive=" ", negative="")
         assert text == "user: Hi."
@@ -99,11 +114,21 @@ class TestComposePrompt:
         )
 
 
+class TestLocationPrompt:
+    @pytest.mark.parametrize("description", ["a stone hall", "a stone hall."])
+    def test_the_place_is_asked_for_empty(self, description: str) -> None:
+        assert location_prompt(description) == (
+            "A background of a stone hall. The empty place only: no people, no characters, "
+            "no creatures."
+        )
+
+
 class TestOrderReferences:
     def test_each_kind_in_its_place(self) -> None:
         records, left_out = order_references(
             edited=(1, 2),
             settings=[3],
+            location="the-hall",
             portraits=[("pic-a", "Mira")],
             previous=(4, 5),
             uploads=["abc"],
@@ -111,6 +136,7 @@ class TestOrderReferences:
         assert records == [
             {"kind": "iteration", "image_id": 1, "iteration_id": 2},
             {"kind": "setting", "id": 3},
+            {"kind": "location", "slug": "the-hall"},
             {"kind": "portrait", "file": "pic-a", "name": "Mira"},
             {"kind": "iteration", "image_id": 4, "iteration_id": 5},
             {"kind": "upload", "file": "abc"},
@@ -119,6 +145,11 @@ class TestOrderReferences:
 
     def test_nothing_gives_nothing(self) -> None:
         assert order_references() == ([], 0)
+
+    def test_fourteen_settings_leave_the_location_out(self) -> None:
+        records, left_out = order_references(settings=list(range(14)), location="the-hall")
+        assert (len(records), left_out) == (14, 1)
+        assert all(record["kind"] == "setting" for record in records)
 
     @pytest.mark.parametrize(("portraits", "left_out"), [(1, 0), (2, 1), (5, 4)])
     def test_the_cut_is_at_fourteen_and_counted(self, portraits: int, left_out: int) -> None:

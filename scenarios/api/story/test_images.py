@@ -7,7 +7,8 @@ prompt model, from the story's last played messages and its cast; a custom
 prompt over the reader's own pictures alone; an edit over the version it
 changes; a regeneration the newest version's prompt and pictures again.
 Each is saved as a PNG with the record of what made it, and no message is
-added to the story. A job that fails writes nothing and stops nothing.
+added to the story. A scene's place the story has no background of is
+painted first and saved. A job that fails writes nothing and stops nothing.
 Every process over one home folder paints in turns, by a lock file.
 """
 
@@ -29,6 +30,7 @@ from nevrland.backend.api import Conflict, Invalid, NotFound
 from nevrland.backend.app.studio.schemas import ImageJob, ImageQueueReport
 from nevrland.backend.story.images.schemas import Image as StoryImage
 from nevrland.backend.story.images.schemas import RawFile
+from nevrland.integrations import ImageGeneration, IntegrationError
 from nevrland.web import api as web_api
 from nevrland.web.server import Hooks
 from scenarios.support.harness import App
@@ -61,7 +63,12 @@ class TestSources:
             assert headers["Authorization"] == f"Bearer {KEY}"
         asked = written[2]
         schema = asked["response_format"]["json_schema"]["schema"]
-        assert schema["required"] == ["prompt", "characters"]
+        assert schema["required"] == [
+            "prompt",
+            "characters",
+            "location_name",
+            "location_description",
+        ]
         assert schema["additionalProperties"] is False
         read = asked["messages"][-1]["content"]
         assert "user: I push the door." in read and "assistant: " in read
@@ -215,6 +222,190 @@ class TestSources:
         _paint(app, source="edit", prompt="night", image_id=first.image_id)
         _paint(app, source="regenerate", image_id=first.image_id)
         assert app.messages == before
+
+
+class TestLocations:
+    def test_a_new_place_is_painted_empty_first_and_saved_then_sent_again(
+        self, app: App, server: ModelServer
+    ) -> None:
+        app.api.studio.references.create(file=RawFile(_picture("PNG", "red"), "style.png"))
+        app.api.studio.update(
+            resolution="2K", aspect_ratio="2:3", art_style="Ink.", positive="rain", negative="text"
+        )
+        server.scene_answer = _scene("The Old Hall", "a cold stone hall.")
+        job = _paint(app, source="scene")
+        assert job.status == "done", job.error
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES, IMAGES]
+        written, background, scene = (body for _, _, body in server.studio_calls)
+        assert "The Old Hall" not in written["messages"][-1]["content"]
+        assert background["prompt"] == (
+            "A background of a cold stone hall. The empty place only: no people, no "
+            "characters, no creatures.\n\nArt style: Ink.\n\nInclude: rain\n\nAvoid: text"
+            "\n\nAttached images, in order: style reference."
+        )
+        assert (background["resolution"], background["aspect_ratio"]) == ("2K", "2:3")
+        ((_, style),) = _sent(background)
+        assert _is_close(style, "red")
+        assert scene["prompt"].endswith(
+            "Attached images, in order: style reference, the location, The Old Hall."
+        )
+        assert _is_close(_sent(scene)[1][1], "teal")
+        folder = _places(app)
+        assert sorted(file.name for file in folder.iterdir()) == [
+            "the-old-hall.json",
+            "the-old-hall.png",
+        ]
+        assert Image.open(folder / "the-old-hall.png").format == "PNG"
+        saved = json.loads((folder / "the-old-hall.json").read_text(encoding="utf-8"))
+        assert saved == {
+            "name": "The Old Hall",
+            "description": "a cold stone hall.",
+            "prompt": background["prompt"],
+        }
+        (image,) = _images(app)  # a background is no image of the story
+        records = _sidecar(app, image.id, image.iterations[0].id)["references"]
+        assert records[1] == {"kind": "location", "slug": "the-old-hall"}
+
+        # there again, however the name is spelled: nothing painted but the scene
+        server.studio_calls.clear()
+        server.image = _picture("PNG", "navy")
+        server.scene_answer = _scene("the old hall!", "changed")
+        app.play("I sit down.")
+        job = _paint(app, source="scene")
+        assert job.status == "done", job.error
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES]
+        written, scene = (body for _, _, body in server.studio_calls)
+        read = written["messages"][-1]["content"]
+        assert "- The Old Hall: a cold stone hall." in read
+        assert scene["prompt"].endswith("the location, The Old Hall.")
+        assert _is_close(_sent(scene)[1][1], "teal")
+
+        # painted again, it sends the saved background and asks for none
+        server.studio_calls.clear()
+        again = _paint(app, source="regenerate", image_id=job.image_id)
+        assert (again.status, again.notice) == ("done", ""), again.error
+        ((path, _, body),) = server.studio_calls
+        assert path == IMAGES and body["input_references"] == scene["input_references"]
+
+    def test_the_location_goes_between_the_settings_pictures_and_the_rest(
+        self, app: App, server: ModelServer
+    ) -> None:
+        app.api.studio.references.create(file=RawFile(_picture("PNG", "red"), "style.png"))
+        app.play(f"/card {SERAPHINA}")
+        _paint(app, source="scene")
+        app.api.studio.update(with_avatars=True, with_last_image=True)
+        server.scene_answer = _scene("Glade", "a glade", "Seraphina")
+        app.play("I bow.")
+        job = _paint(app, source="scene")
+        assert job.status == "done", job.error
+        assert server.studio_calls[-1][2]["prompt"].endswith(
+            "Attached images, in order: style reference, the location, Glade, "
+            "portrait of Seraphina, previous image."
+        )
+        newest = _images(app)[0]
+        records = _sidecar(app, newest.id, newest.iterations[0].id)["references"]
+        assert [each["kind"] for each in records] == [
+            "setting",
+            "location",
+            "portrait",
+            "iteration",
+        ]
+
+    def test_a_different_place_adds_a_second_one(self, app: App, server: ModelServer) -> None:
+        for name in ("Hall", "Attic"):
+            server.scene_answer = _scene(name, "")
+            app.play(f"I enter the {name}.")
+            assert _paint(app, source="scene").status == "done"
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES, IMAGES] * 2
+        assert server.studio_calls[4][2]["prompt"].startswith("A background of Attic.")
+        assert sorted(file.stem for file in _places(app).glob("*.png")) == ["attic", "hall"]
+
+    @pytest.mark.parametrize("name", ["", "  ", "../.."])
+    def test_an_unknown_place_paints_the_scene_alone(
+        self, app: App, server: ModelServer, name: str
+    ) -> None:
+        server.scene_answer = _scene(name, "somewhere")
+        job = _paint(app, source="scene")
+        assert job.status == "done", job.error
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES]
+        assert "input_references" not in server.studio_calls[-1][2]
+        assert not _places(app).exists()
+
+    def test_a_queued_scene_sees_the_place_an_earlier_one_saved(
+        self, app: App, server: ModelServer
+    ) -> None:
+        server.scene_answer = _scene("Hall", "a hall")
+        server.image_gate = threading.Event()
+        _ask(app, source="scene")
+        app.play("I stay.")
+        _ask(app, source="scene")  # asked before the hall is saved
+        server.image_gate.set()
+        assert [job.status for job in _idle(app).finished] == ["done", "done"]
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES, IMAGES, CHAT, IMAGES]
+
+    def test_a_place_without_its_picture_is_painted_again(
+        self, app: App, server: ModelServer
+    ) -> None:
+        server.scene_answer = _scene("Hall", "a hall")
+        _paint(app, source="scene")
+        (_places(app) / "hall.png").unlink()
+        server.studio_calls.clear()
+        app.play("I stay.")
+        assert _paint(app, source="scene").status == "done"
+        assert "Saved locations" not in server.studio_calls[0][2]["messages"][-1]["content"]
+        assert len(server.studio_calls) == 3 and (_places(app) / "hall.png").is_file()
+
+    def test_places_are_a_storys_own_and_go_with_it(self, app: App, server: ModelServer) -> None:
+        server.scene_answer = _scene("Hall", "a hall")
+        _paint(app, source="scene")
+        first, places = app.story_id, _places(app)
+        app.chat.leave()
+        app.play("I push another door.")
+        assert app.story_id != first
+        server.studio_calls.clear()
+        assert _paint(app, source="scene").status == "done"
+        assert "Saved locations" not in server.studio_calls[0][2]["messages"][-1]["content"]
+        assert len(server.studio_calls) == 3 and _places(app) != places
+        assert (_places(app) / "hall.png").is_file()
+        app.api.stories.delete(first)
+        assert not places.exists() and (_places(app) / "hall.png").is_file()
+
+    def test_a_failed_background_fails_the_job(self, app: App, server: ModelServer) -> None:
+        server.scene_answer = _scene("Hall", "a hall")
+        server.image_error = "no credit left"
+        job = _paint(app, source="scene")
+        assert job.status == "failed" and "no credit left" in job.error
+        assert [path for path, _, _ in server.studio_calls] == [CHAT, IMAGES]
+        assert not _places(app).exists() and _images(app) == []
+
+    def test_a_background_saved_before_a_later_failure_is_kept(
+        self, app: App, server: ModelServer, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        painted = ImageGeneration.generate
+
+        def background_only(self: ImageGeneration, prompt: str, **asked: Any) -> bytes:
+            if not prompt.startswith("A background of"):
+                raise IntegrationError("no credit left")
+            return painted(self, prompt, **asked)
+
+        monkeypatch.setattr(ImageGeneration, "generate", background_only)
+        server.scene_answer = _scene("Hall", "a hall")
+        assert _paint(app, source="scene").status == "failed"
+        assert (_places(app) / "hall.png").is_file() and _images(app) == []
+
+    def test_a_story_deleted_while_its_place_is_painted_leaves_no_folder(
+        self, app: App, server: ModelServer
+    ) -> None:
+        story = app.story_id
+        server.scene_answer = _scene("Hall", "a hall")
+        server.image_gate = threading.Event()
+        _ask(app, source="scene")
+        _wait(lambda: len(server.studio_calls) == 2)
+        app.api.stories.delete(story)
+        server.image_gate.set()
+        assert _idle(app).finished[0].status == "failed"
+        assert len(server.studio_calls) == 2  # the scene is not asked for
+        assert not (app.paths.gallery_dir / "stories" / str(story)).exists()
 
 
 class TestFailures:
@@ -599,6 +790,20 @@ def _images(app: App) -> list[StoryImage]:
 def _folder(app: App, image_id: int) -> Path:
     story = app.paths.gallery_dir / "stories" / str(app.story_id)
     return story / "generated-images" / str(image_id)
+
+
+def _places(app: App) -> Path:
+    return app.paths.gallery_dir / "stories" / str(app.story_id) / "generated-locations"
+
+
+def _scene(name: str, description: str, *characters: str) -> dict[str, Any]:
+    """What the prompt model answers for a scene at a place."""
+    return {
+        "prompt": "She waits.",
+        "characters": list(characters),
+        "location_name": name,
+        "location_description": description,
+    }
 
 
 def _sidecar(app: App, image_id: int, iteration_id: int) -> dict[str, Any]:

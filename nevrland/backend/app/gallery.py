@@ -5,13 +5,15 @@ every function here takes — never an App.
     stories/<story_id>/generated-images/<image_id>/     one image of a story
         <iteration_id>.png + .json                      a version of it, and what made it
         uploads/<digest>.jpg                            the pictures uploaded for it
+    stories/<story_id>/generated-locations/             the places its scenes are in
+        <slug>.png + .json                              a background, and what made it
 
 An id is milliseconds since the epoch, raised by one until unused, and
 never issued twice: the page keeps an image's bytes for a year. Every
-file is written to a temporary beside it and renamed over it, an
-iteration's PNG after its JSON, so a listing sees whole iterations alone.
-Every path is composed of integers and of upload names checked to be a
-digest made here, never of a request's text.
+file is written to a temporary beside it and renamed over it, a PNG after
+its JSON, so a listing sees whole iterations and locations alone. Every
+path is composed of integers, of upload names checked to be a digest made
+here and of slugs checked to be `location_slug`'s, never of raw text.
 """
 
 import json
@@ -30,6 +32,8 @@ _REFERENCES = "references"
 _STORIES = "stories"
 _IMAGES = "generated-images"
 _UPLOADS = "uploads"
+_LOCATIONS = "generated-locations"
+_SLUG_LENGTH = 60  # characters: with its ending, within a file name's 255 bytes
 _UPLOAD_NAME = re.compile(r"[0-9a-f]{8}")  # what `upload_digest` makes
 
 _last_id = 0  # the newest id issued by this process
@@ -49,6 +53,14 @@ class StoredImage:
 
     id: int
     iterations: tuple[StoredIteration, ...]
+
+
+@dataclass(frozen=True)
+class StoredLocation:
+    """A place of a story: its slug, and what was saved about it."""
+
+    slug: str
+    meta: dict[str, object]
 
 
 # ---------- the references ----------
@@ -174,6 +186,61 @@ def delete_image(root: Path, story_id: int, image_id: int) -> bool:
     except FileNotFoundError:
         return False
     return True
+
+
+# ---------- a story's locations ----------
+
+
+def location_slug(name: str) -> str:
+    """The name a place is kept under: casefolded, every run of characters
+    that are neither letters nor digits one `-`, trimmed, at most 60
+    characters; "" where nothing is left."""
+    words = "".join(each if each.isalnum() else " " for each in name.casefold()).split()
+    return "-".join(words)[:_SLUG_LENGTH].rstrip("-")
+
+
+def add_location(
+    root: Path, story_id: int, png: bytes, *, name: str, description: str, prompt: str
+) -> str:
+    """Save a place's background under its name's slug, with what made it;
+    the slug. Raises ValueError for a name that leaves none."""
+    slug = location_slug(name)
+    if not slug:
+        raise ValueError(f"no slug in the location's name: {name!r}")
+    folder = _story(root, story_id) / _LOCATIONS
+    meta = {"name": name, "description": description, "prompt": prompt}
+    sidecar = json.dumps(meta, ensure_ascii=False, indent=2)
+    _write(folder / f"{slug}.json", sidecar.encode("utf-8"))
+    _write(folder / f"{slug}.png", png)
+    return slug
+
+
+def list_locations(root: Path, story_id: int) -> list[StoredLocation]:
+    """A story's places, in their slugs' order. One whose PNG or JSON is
+    missing or unreadable is passed over."""
+    folder = _story(root, story_id) / _LOCATIONS
+    found = []
+    for path in sorted(folder.glob("*.json")):
+        meta = _read_meta(path)
+        if meta is None or location_slug(path.stem) != path.stem:
+            continue
+        if _is_readable(path.with_suffix(".png")):
+            found.append(StoredLocation(path.stem, meta))
+    return found
+
+
+def read_location(root: Path, story_id: int, slug: str) -> tuple[bytes, dict[str, object]] | None:
+    """A place's PNG and what was saved about it; None where either is
+    missing or unreadable, or `slug` is no slug."""
+    if not slug or location_slug(slug) != slug:
+        return None
+    folder = _story(root, story_id) / _LOCATIONS
+    png = _read(folder / f"{slug}.png")
+    meta = _read_meta(folder / f"{slug}.json")
+    return (png, meta) if png and meta is not None else None
+
+
+# ---------- a story's end ----------
 
 
 def delete_story(root: Path, story_id: int) -> None:
