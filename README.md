@@ -7,9 +7,9 @@
 
 The name comes from Peter Pan's Neverland, the world of make-believe, which suits a roleplay app.
 
-Nevrland is free and open source, runs on your own computer, needs no infrastructure, installs in
-one command, and requires minimal configuration. LLMs can be local (via llama.cpp, KoboldCpp,
-Ollama, and others) or accessed via an API service (OpenRouter, NanoGPT).
+Nevrland is free and open source, runs on your own computer, needs no infrastructure, and
+requires minimal configuration. LLMs can be local (via llama.cpp, KoboldCpp, Ollama, and others)
+or accessed via an API service (OpenRouter, NanoGPT).
 
 The three pillars of nevrland:
 
@@ -86,70 +86,70 @@ Planned (a release every one to two weeks):
 ## Requirements
 
 - Platform: Windows / macOS / Linux.
+- git.
 - Python 3.11+ **or** Docker.
 - Local LLM provider(s) **or** an API key for cloud provider(s).
 
 ## Installation
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and git first. Then install
-nevrland from this repository. _To run nevrland without installing from a git checkout, see [Launch without installation](#launch-without-installation)._
-
-```bash
-# directly with uv
-uv tool install git+https://github.com/0xJacoby/nevrland
-
-# run in Docker (only the web interface accessible)
-docker compose -f https://github.com/0xJacoby/nevrland.git up -d
-# then open http://localhost:9600
-```
-
-How to update:
-
-```bash
-nevrland update
-```
-
-How to uninstall:
-
-```bash
-nevrland uninstall  # also purges data on request
-```
-
-## Launch
-
-In the terminal, type one of the two commands:
-
-- `nevrland` — opens the terminal UI;
-- `nevrland serve` — serves the web interface at http://localhost:9600.
-- `nevrland serve --any-host` — serves the web interface at http://localhost:9600, available over the network.
-
-### Launch without installation
-
-You can run the app without installing it, from the checked-out repo.
-
-With Python 3.11+, `venv` and `pip`:
+Nevrland is installed by cloning this repository:
 
 ```bash
 git clone https://github.com/0xJacoby/nevrland.git
 cd nevrland
+```
 
+Then, in that folder, with Python 3.11+, `venv` and `pip`:
+
+```bash
 # macOS and Linux
 python3 -m venv .venv
-.venv/bin/pip install -e .
-.venv/bin/nevrland       # or: .venv/bin/nevrland serve
+. .venv/bin/activate
+pip install -e .
 
 # Windows
 py -m venv .venv
-.venv\Scripts\pip install -e .
-.venv\Scripts\nevrland   # or: .venv\Scripts\nevrland serve
+.venv\Scripts\activate
+pip install -e .
 ```
 
-With Docker (only the web interface accessible):
+Or with Docker (only the web interface accessible):
 
 ```bash
 docker compose up -d
 # then open http://localhost:9600
 ```
+
+How to update, in the cloned folder:
+
+```bash
+git pull
+
+# then, with the venv active (picks up changed dependencies)
+pip install -e .
+
+# or, with Docker (rebuilds the image)
+docker compose up -d
+```
+
+How to uninstall:
+
+```bash
+nevrland uninstall                 # with the venv active: purges data on request
+docker compose down --rmi all      # with Docker; add --volumes to delete your stories too
+```
+
+Then delete the cloned folder. Its `data/` folder, where there is one, holds your stories: copy it
+elsewhere first to keep them.
+
+## Launch
+
+With the venv active (see [Installation](#installation)), type one of these commands in the
+terminal:
+
+- `nevrland` — opens the terminal UI;
+- `nevrland serve` — serves the web interface at http://localhost:9600.
+- `nevrland serve --any-host` — serves the web interface at http://localhost:9600, available over the network.
 
 ## First start
 
@@ -182,7 +182,8 @@ into messages.
 You send messages as usual, as your persona; the model infers which character to play from the
 dialogue. There are helper commands — `/you`, `/me`, and `/ooc` — which only frame your prompt
 with minimal injections like "you play as …" (you can see and configure these templates in
-`~/.nevrland/configs/prompts.toml`).
+`configs/prompts.toml` in nevrland's
+[home folder](#configuration-files)).
 
 Mid-prompt, there are also two helper commands: `/ooc` and `/cue`. Both wrap the text after
 them in an OOC block; the difference is that the `/ooc` block persists — right for a standing
@@ -263,8 +264,8 @@ You can use the `/context` command to see what exactly will be sent to the model
 
 ### Configuration files
 
-Everything lives in nevrland's home folder — `~/.nevrland` by default, or `data/` when run from a
-checkout:
+Everything lives in nevrland's home folder — `data/` in the cloned folder, or `~/.nevrland` where
+that already exists and there is no `data/`:
 
 - `configs/config.toml` — context shape, extraction thresholds, encryption, backups, logs, and
   terminal and web settings.
@@ -291,7 +292,7 @@ Set `NEVRLAND_HOME` to run a completely separate environment:
 
 By default, the web interface is available on the local machine only. You can make it available
 over the network by changing the `host` parameter in the `[web]` section of
-`~/.nevrland/configs/config.toml` from `localhost` to `0.0.0.0` — or, for one run, with
+`configs/config.toml` in the home folder from `localhost` to `0.0.0.0` — or, for one run, with
 `nevrland serve --any-host`.
 
 _If you go public, you should also consider turning on the next two parameters, `https` and
@@ -311,7 +312,7 @@ same config file.
 
 ### Customizing the web interface
 
-To restyle the web interface, create `~/.nevrland/web/custom.css`; it overrides styles in the
+To restyle the web interface, create `web/custom.css` in the home folder; it overrides styles in the
 bundled design. The custom properties it can set are listed in
 [docs/web_tokens.md](docs/web_tokens.md).
 
