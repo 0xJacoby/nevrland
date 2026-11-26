@@ -147,12 +147,12 @@ _HELD: dict[str, tuple[str, ...]] = {
 }
 
 # What is never worth a line in the terminal: a page load is the
-# document and the twenty files that came with it, and only the document
-# is news — and neither is the page's own housekeeping, which is a beat
-# every few seconds and one stream that never ends. Nor is what a page
-# polls — the settings, the image queue, a story's images — where the GET
-# succeeds (`_POLLED`): a failed one, and a write, is news.
-_QUIET = (set(ASSETS) | {"/custom.css", _STATUS, WATCH}) - {"/"}
+# document and the twenty files that came with it, and only the document,
+# either page's, is news — and neither is the page's own housekeeping,
+# which is a beat every few seconds and one stream that never ends. Nor
+# is what a page polls — the settings, the image queue, a story's images —
+# where the GET succeeds (`_POLLED`): a failed one, and a write, is news.
+_QUIET = (set(ASSETS) | {"/custom.css", _STATUS, WATCH}) - {"/", "/image-studio"}
 _POLLED = re.compile(r"/api/(settings|studio/queue|stories/\d+/images)")
 
 

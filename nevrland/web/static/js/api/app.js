@@ -3,7 +3,7 @@
    mirror's order. A section holds its resource's verbs; the facade
    (`index.js`) hangs each on its call path. */
 
-import { get, items, patch, post, query, remove, segment } from "./_http.js";
+import { get, getBlob, items, patch, post, query, remove, segment } from "./_http.js";
 
 // ---------- core ----------
 
@@ -123,14 +123,15 @@ export const balance = {
 
 /* The image studio: its settings — saved with an `api_key` that never comes
    back — its reference photos, added from a file (`{file: {name, data}}`,
-   the bytes as base64), each served at an address an `img` asks, and the
-   queue of images being made. */
+   the bytes as base64), each served at an address an `img` asks and read
+   back as a blob, and the queue of images being made. */
 export const studio = {
   get: () => get("/api/studio"),
   update: (fields) => patch("/api/studio", fields),
   references: {
     list: () => get("/api/studio/references").then(items),
     url: (reference) => `/api/studio/references/${segment(reference)}`,
+    get: (reference) => getBlob(`/api/studio/references/${segment(reference)}`),
     create: (fields) => post("/api/studio/references", fields),
     delete: (reference) => remove(`/api/studio/references/${segment(reference)}`),
   },

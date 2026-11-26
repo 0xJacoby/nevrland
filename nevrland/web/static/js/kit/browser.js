@@ -40,6 +40,46 @@ export async function putDown(dialog) {
   dialog.close();
 }
 
+/** Every dialog of the markup, wired once. `cancel` is refused: a native
+    dialog closes itself on Esc before anything else is asked, so Esc is
+    the page's own (`onKey`). Its Close and its scrim put it down. */
+export function wireDialogs() {
+  for (const dialog of $$("dialog")) {
+    dialog.addEventListener("cancel", (event) => event.preventDefault());
+    $(".nvl-close", dialog)?.addEventListener("click", () => putDown(dialog));
+    /* The scrim closes it, as a scrim does — pressed AND let go there: a
+       selection dragged past the edge is let go on the dialog too. Never
+       while a field in it is being edited, which would lose the words. A
+       click on the dialog's own padding reports the dialog as its target
+       too, so the test is where the pointer WAS: outside the panel's box
+       (a keyboard-activated button reports the button, never this). */
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (event) => {
+      pressedOutside = onScrim(dialog, event);
+    });
+    dialog.addEventListener("click", (event) => {
+      const outside = pressedOutside && onScrim(dialog, event);
+      pressedOutside = false;
+      // A fixed dialog has nothing behind it to fall back to.
+      if (!outside || dialog.hasAttribute("data-fixed")) return;
+      if (!$(".nvl-edit[data-editing]", dialog)) putDown(dialog);
+    });
+  }
+}
+
+/** Whether a pointer event on a dialog fell on its scrim: the dialog
+    itself the target, the point outside its box. */
+function onScrim(dialog, event) {
+  if (event.target !== dialog) return false;
+  const box = dialog.getBoundingClientRect();
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  );
+}
+
 export function footnote(popup, text, refused = false) {
   /* The footer's fact slot: the panel's standing fact, and what a WRITE
      answered with — carried into the redraw the write triggers, or the
@@ -394,6 +434,71 @@ export function browser(popup, options) {
       }
     },
   };
+}
+
+// ---------- a slip's lines ----------
+
+/** One line of a slip: its name, then its value — a word or a control — at
+    the end of a dotted leader. */
+export function leader(label, value, kind = "") {
+  const line = element("div", "nvl-leader");
+  line.append(span("", label), value instanceof Node ? value : span(kind, String(value)));
+  return line;
+}
+
+export function ladder(levels, current, set) {
+  /* Every value a setting takes — a model's thinking levels, in the shared
+     ladder's order — the one it stands at marked, the rest a click away: the value is a word, and
+     the word is the control, as on a toggle. Wraps where the row is too
+     narrow for all of them. */
+  const box = element("span", "nvl-ladder");
+  levels.forEach((level, i) => {
+    if (i) box.append(span("nvl-faint", "·"));
+    const step = element("button", "nvl-toggle", level);
+    step.type = "button";
+    step.setAttribute("aria-checked", String(level === current));
+    step.setAttribute("role", "radio");
+    step.onclick = guard(() => set(level));
+    box.append(step);
+  });
+  return box;
+}
+
+export function toggle(on, set) {
+  /* on/off written out, the one in force marked: the value is a word,
+     and the word is the control. */
+  const box = element("span", "nvl-keys");
+  for (const [word, wanted] of [
+    ["on", true],
+    ["off", false],
+  ]) {
+    if (wanted === false) box.append(span("nvl-faint", "/"));
+    const option = element("button", "nvl-toggle", word);
+    option.type = "button";
+    option.setAttribute("aria-checked", String(on === wanted));
+    option.onclick = guard(() => set(word));
+    box.append(option);
+  }
+  return box;
+}
+
+export function editableLeader(label, value, save, mask = null) {
+  /* A value edited where it is READ: the figure IS the field. A knob is
+     one line long, so Enter finishes it, and so does leaving it; Esc
+     puts it back — none written down, a slip having no room to explain
+     its own keys. `save` is handed the words and the field, so the
+     write can settle the field afterwards; `mask` is what the field
+     accepts while typed (`_MASKS`). */
+  const row = element("div", "nvl-leader");
+  const field = editable("", {
+    text: value,
+    save: (typed) => save(typed, field),
+    line: true,
+    mask,
+  });
+  field.setAttribute("aria-label", label);
+  row.append(span("", label), field);
+  return row;
 }
 
 /** A text that is edited where it is READ: the field IS the text. It

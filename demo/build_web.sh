@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the deployable web demo: the REAL page (nevrland/web/static, byte
 # for byte) plus the demo's own files, with one script tag injected into
-# a copy of index.html — the product's file is never touched.
+# a copy of each page — the product's files are never touched.
 #
 #   demo/build_web.sh <target-dir>
 #
@@ -29,20 +29,21 @@ cp demo/web/demo.js demo/web/store.js demo/web/script.js "$TARGET/"
 cp demo/web/custom.css "$TARGET/custom.css"
 cp -R demo/web/fixtures "$TARGET/fixtures"
 
-# The one delta from the product's page: the demo module, loaded before
-# app.js so the fetch patch is installed first — and the tab named as
-# what it is.
-python3 - "$TARGET/index.html" <<'EOF'
+# The one delta from the product's pages: the demo module, loaded before
+# each page's entry so the fetch patch is installed first — and the main
+# tab named as what it is.
+python3 - "$TARGET" <<'EOF'
 import sys
 from pathlib import Path
 
-page = Path(sys.argv[1])
-text = page.read_text()
-tag = '<script type="module" src="app.js"></script>'
-assert text.count(tag) == 1, "index.html changed shape — update build_web.sh"
-text = text.replace(tag, f'<script type="module" src="demo.js"></script>\n{tag}')
-text = text.replace("<title>nevrland</title>", "<title>nevrland web demo</title>")
-page.write_text(text)
+for name, entry in (("index.html", "app.js"), ("image-studio.html", "js/studio.js")):
+    page = Path(sys.argv[1]) / name
+    text = page.read_text()
+    tag = f'<script type="module" src="{entry}"></script>'
+    assert text.count(tag) == 1, f"{name} changed shape — update build_web.sh"
+    text = text.replace(tag, f'<script type="module" src="demo.js"></script>\n{tag}')
+    text = text.replace("<title>nevrland</title>", "<title>nevrland web demo</title>")
+    page.write_text(text)
 EOF
 
 echo "built $TARGET ($(find "$TARGET" -type f | wc -l | tr -d ' ') files)"

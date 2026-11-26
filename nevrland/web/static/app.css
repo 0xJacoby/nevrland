@@ -261,7 +261,7 @@
 html, body { margin: 0; height: 100%; }
 /* unseen until the page knows whether it must ask for a password first;
    opacity rather than visibility, so the shell can still take focus */
-html[data-booting] .nvl-app { opacity: 0; }
+html[data-booting] .nvl-app, html[data-booting] .nvl-studio { opacity: 0; }
 body {
   background: var(--nvl-desk);
   color: var(--nvl-body);
@@ -521,7 +521,7 @@ textarea.nvl-editable { margin: 0; padding: 0; border: 0; }
    and sits centred in it — clipped on a short screen, never under them. */
 .nvl-spine { display: flex; flex-direction: column; align-items: center; padding: 22px 0; background: var(--nvl-spine-bg); border-right: var(--nvl-hair) solid var(--nvl-line); }
 .nvl-spine__mark { width: 12px; height: 12px; background: var(--nvl-accent); flex: none; }
-.nvl-app.is-offline .nvl-spine__mark { background: var(--nvl-faint); }
+.nvl-app.is-offline .nvl-spine__mark, .nvl-studio.is-offline .nvl-spine__mark { background: var(--nvl-faint); }
 /* the name stands 10px clear of the mark and the theme switch at least: a
    margin, outside the box its overflow is clipped at, where padding would
    still let a long name run up to them */
@@ -1899,13 +1899,62 @@ button.nvl-ruler__cell:not(:disabled):hover .nvl-ruler__mark { background: var(-
 /* =============================================================================
    TOASTS, AND THE IMAGES BEING MADE — corners of the window, over the page
    ========================================================================== */
-.nvl-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 32px); pointer-events: none; }
+/* a popover, for the top layer over a modal dialog: the platform's box for
+   one taken off */
+.nvl-toasts { position: fixed; inset: auto 16px 16px auto; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: max-content; height: auto; max-width: calc(100vw - 32px); margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; }
 .nvl-toast { display: flex; align-items: flex-start; gap: 12px; max-width: 360px; padding: 10px 14px; background: var(--nvl-paper); border: var(--nvl-hair) solid var(--nvl-line); box-shadow: var(--nvl-shadow-slip); font-family: var(--nvl-font-mono); font-size: var(--nvl-size-small); line-height: 1.5; color: var(--nvl-body); overflow-wrap: anywhere; pointer-events: auto; }
 .nvl-toast--error { border-color: var(--nvl-danger); color: var(--nvl-danger); }
+.nvl-toast--warning { border-color: var(--nvl-accent); color: var(--nvl-accent-ink); }
 .nvl-toast__close { flex: none; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--nvl-size-note); line-height: 1; color: inherit; cursor: pointer; }
 /* the top corner, clear of the toasts and the composer */
 .nvl-painting { position: fixed; top: 6px; right: 8px; z-index: 5; padding: 3px 9px; background: var(--nvl-paper); border: var(--nvl-hair) solid var(--nvl-line); font-family: var(--nvl-font-mono); font-size: var(--nvl-size-label); letter-spacing: 0.06em; color: var(--nvl-muted); pointer-events: none; }
 .nvl-painting:empty { padding: 0; border: 0; }
+
+/* =============================================================================
+   IMAGE STUDIO — a page of its own (`image-studio.html`): the spine, then
+   one image as large as the window leaves it, between its bar and what is
+   done to it
+   ========================================================================== */
+.nvl-studio { display: grid; grid-template-columns: var(--nvl-spine-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+.nvl-studio__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; background: var(--nvl-paper); }
+.nvl-studio__bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: var(--nvl-hair) solid var(--nvl-line); }
+.nvl-studio__story { width: 280px; max-width: 100%; }
+/* the corner indicator stands in the bar here, whose corner a button takes */
+.nvl-studio__bar > .nvl-painting { position: static; }
+.nvl-studio__stage { position: relative; flex: 1 0 240px; display: flex; align-items: center; justify-content: center; background: var(--nvl-well); }
+/* out of the flow, so a picture's own size never sets the stage's */
+.nvl-studio__preview { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; }
+.nvl-studio__empty { padding: 0 56px; text-align: center; }
+.nvl-studio__stagenote { position: absolute; z-index: 1; top: 10px; left: 10px; max-width: calc(50% - 40px); margin: 0; padding: 4px 10px; background: var(--nvl-paper); border: var(--nvl-hair) solid var(--nvl-line); font-family: var(--nvl-font-mono); font-size: var(--nvl-size-small); color: var(--nvl-body); }
+.nvl-studio__stagenote:empty { padding: 0; border: 0; }
+/* the lightbox's arrows, one to a side */
+.nvl-studio .nvl-studio__arrow--left { left: 10px; }
+.nvl-studio .nvl-studio__arrow--right { right: 10px; }
+.nvl-studio .nvl-studio__arrow--up { top: 10px; left: 50%; transform: translateX(-50%); }
+.nvl-studio .nvl-studio__arrow--down { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); }
+.nvl-studio__queue { position: absolute; z-index: 2; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; width: min(420px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; padding: 14px 16px; background: var(--nvl-paper); border: var(--nvl-hair) solid var(--nvl-line); box-shadow: var(--nvl-shadow-slip); }
+.nvl-studio__job { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-bottom: var(--nvl-hair) dotted var(--nvl-line); font-family: var(--nvl-font-mono); font-size: var(--nvl-size-small); color: var(--nvl-body); overflow-wrap: anywhere; }
+.nvl-studio__state { color: var(--nvl-muted); }
+.nvl-studio__state--failed { color: var(--nvl-danger); }
+.nvl-studio__under { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-top: var(--nvl-hair) solid var(--nvl-line); }
+.nvl-studio__verbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nvl-studio__count { margin-right: auto; font-family: var(--nvl-font-mono); font-size: var(--nvl-size-small); color: var(--nvl-muted); }
+/* off, a button still takes the pointer, so its title says why */
+.nvl-studio__under .nvl-btn[aria-disabled="true"] { pointer-events: auto; cursor: default; }
+.nvl-studio__edit { display: flex; flex-direction: column; gap: 6px; max-width: var(--nvl-measure); }
+.nvl-studio__edit > .nvl-btn { align-self: flex-end; }
+.nvl-studio__prompt { max-width: var(--nvl-measure); max-height: 24dvh; overflow-y: auto; margin: 0; font-family: var(--nvl-font-prose); font-size: var(--nvl-size-note); line-height: 1.55; color: var(--nvl-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nvl-studio > .nvl-studio__main > .nvl-status { margin: 0; padding: 8px 16px; }
+/* the settings form, here and in the slip: its pictures in a strip, a long
+   word broken where a line ends, and its fields boxed, which the editor's
+   own reset would undo */
+.nvl-studio__refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.nvl-studio__refs:empty { display: none; }
+.nvl-studio__form > * { flex: none; }
+.nvl-studio__form .nvl-btn { align-self: flex-start; }
+.nvl-studio__form .nvl-leader > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.nvl-studio__form textarea.nvl-field { padding: var(--nvl-field-pad); border: var(--nvl-hair) solid var(--nvl-line-soft); overflow-y: auto; }
+.nvl-studio__form textarea.nvl-field:focus { border-color: var(--nvl-accent); box-shadow: none; }
 
 /* =============================================================================
    DIALOG — one decision, 440px, always dismissible
@@ -2719,6 +2768,8 @@ button.nvl-ruler__cell:not(:disabled):hover .nvl-ruler__mark { background: var(-
   .nvl-runhead { display: none; }
   /* under the bar, whose end the theme switch takes */
   .nvl-painting { top: 54px; }
+  .nvl-studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr); }
+  .nvl-studio__story { width: 100%; }
 }
 @media print {
   .nvl-spine, .nvl-rail, .nvl-composer, .nvl-toasts, .nvl-painting, dialog { display: none !important; }

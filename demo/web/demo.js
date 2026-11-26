@@ -1043,6 +1043,12 @@ function num(value) {
   return Number(value);
 }
 
+// The studio's door: the server answers `/image-studio`, a static host the
+// file beside this page.
+const realOpen = window.open.bind(window);
+window.open = (url, ...rest) =>
+  realOpen(url === "/image-studio" ? "image-studio.html" : url, ...rest);
+
 // The watch stream ("/api/watch") never has news in the demo: the deployed
 // files change only with a deploy, and a deploy serves a new page anyway.
 // The fake opens once and stays silently open, so the page's reload logic

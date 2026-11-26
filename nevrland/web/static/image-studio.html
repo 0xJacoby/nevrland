@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- The image studio: one story's images, and what asks for more. Built by
+     `js/studio.js`; the head, the theme switch, the status line and the
+     dialogs are `index.html`'s. -->
+<html lang="en" data-booting>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>nevrland · image studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20x='3'%20y='3'%20width='10'%20height='10'%20fill='%23b06636'/%3E%3C/svg%3E" data-offline="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20x='3'%20y='3'%20width='10'%20height='10'%20fill='%23a0a0a0'/%3E%3C/svg%3E">
+<!-- The reader's theme pin, "dark" or "light", applied before the first
+     paint so a pinned page never flashes the other way: the switch in the
+     spine keeps it in this browser's storage, and `data-theme` on <html>
+     is what the stylesheet reads (docs/web_tokens.md); absent, the page
+     follows the OS. Inline on purpose — a module would run after the
+     first frame. -->
+<script>try { var t = localStorage.getItem("nevrland-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="app.css">
+<!-- The reader's own styles, loaded last so anything in them wins. -->
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+
+<div class="nvl-studio">
+  <nav class="nvl-spine" aria-label="Application">
+    <span class="nvl-spine__mark"></span>
+    <div class="nvl-spine__name"><span>nevrland · image studio</span></div>
+    <!-- the theme switch: sun above, moon below, the knob between; the words
+         are drawn, the state is on <html> (docs/web_tokens.md) -->
+    <div class="nvl-theme">
+      <span class="nvl-theme__word" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3.7" fill="currentColor"></circle><g stroke="currentColor" stroke-width="1.45"><line x1="8" y1="0.5" x2="8" y2="2.8"></line><line x1="8" y1="13.2" x2="8" y2="15.5"></line><line x1="0.5" y1="8" x2="2.8" y2="8"></line><line x1="13.2" y1="8" x2="15.5" y2="8"></line><line x1="2.7" y1="2.7" x2="4.35" y2="4.35"></line><line x1="11.65" y1="11.65" x2="13.3" y2="13.3"></line><line x1="2.7" y1="13.3" x2="4.35" y2="11.65"></line><line x1="11.65" y1="4.35" x2="13.3" y2="2.7"></line></g></svg></span>
+      <button type="button" class="nvl-switch" data-theme-switch role="switch" aria-checked="false" aria-label="Dark theme"><span class="nvl-switch__knob"></span></button>
+      <span class="nvl-theme__word" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M13.6 10.4A6.4 6.4 0 0 1 5.6 2.4 6.4 6.4 0 1 0 13.6 10.4Z" fill="currentColor"></path></svg></span>
+    </div>
+  </nav>
+
+  <main class="nvl-studio__main">
+    <header class="nvl-studio__bar">
+      <select class="nvl-field nvl-field--mono nvl-studio__story" aria-label="Story" data-story></select>
+      <button type="button" class="nvl-btn nvl-btn--primary" data-scene disabled>Generate from scene</button>
+      <button type="button" class="nvl-btn" data-custom disabled>Generate custom</button>
+      <button type="button" class="nvl-btn" data-queue aria-expanded="false" aria-controls="nvl-studio-queue">Queue</button>
+      <span class="nvl-push"></span>
+      <!-- the images being made, in a word or two: no box while it is empty -->
+      <div class="nvl-painting" data-painting aria-live="polite"></div>
+      <button type="button" class="nvl-btn" data-settings>Settings</button>
+    </header>
+
+    <section class="nvl-studio__stage" aria-label="Image">
+      <div class="nvl-studio__queue" id="nvl-studio-queue" role="region" aria-label="Queue" tabindex="0" data-scrolls data-queue-panel hidden></div>
+      <!-- what the story's running job is doing -->
+      <p class="nvl-studio__stagenote" role="status" data-stage></p>
+      <img class="nvl-studio__preview" alt="" data-preview hidden>
+      <p class="nvl-note nvl-studio__empty" data-empty hidden></p>
+      <button type="button" class="nvl-lightbox__arrow nvl-studio__arrow--left" data-newer aria-label="Newer image" title="Newer image" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.45"></path></svg></button>
+      <button type="button" class="nvl-lightbox__arrow nvl-studio__arrow--up" data-next-version aria-label="Newer version" title="Newer version" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 10 8 4.5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.45"></path></svg></button>
+      <button type="button" class="nvl-lightbox__arrow nvl-studio__arrow--down" data-last-version aria-label="Older version" title="Older version" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6 8 11.5 13.5 6" fill="none" stroke="currentColor" stroke-width="1.45"></path></svg></button>
+      <button type="button" class="nvl-lightbox__arrow nvl-studio__arrow--right" data-older aria-label="Older image" title="Older image" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5" fill="none" stroke="currentColor" stroke-width="1.45"></path></svg></button>
+    </section>
+
+    <footer class="nvl-studio__under" data-under hidden>
+      <div class="nvl-studio__verbs">
+        <span class="nvl-studio__count" aria-live="polite" data-count></span>
+        <button type="button" class="nvl-btn" data-prompt aria-expanded="false" aria-controls="nvl-studio-prompt">Show prompt</button>
+        <button type="button" class="nvl-btn" data-edit aria-expanded="false" aria-controls="nvl-studio-edit">Edit</button>
+        <button type="button" class="nvl-btn" data-regenerate>Regenerate</button>
+        <button type="button" class="nvl-btn nvl-btn--danger" data-delete-iteration>Delete iteration</button>
+        <button type="button" class="nvl-btn nvl-btn--danger" data-delete-image>Delete image</button>
+      </div>
+      <form class="nvl-studio__edit" id="nvl-studio-edit" data-edit-form hidden>
+        <label class="nvl-label" for="nvl-studio-change">what to change</label>
+        <textarea class="nvl-field" id="nvl-studio-change" rows="2"></textarea>
+        <button type="submit" class="nvl-btn nvl-btn--primary" data-paint>Paint the edit</button>
+      </form>
+      <p class="nvl-studio__prompt" id="nvl-studio-prompt" tabindex="0" data-scrolls data-prompt-text hidden></p>
+    </footer>
+
+    <div class="nvl-status nvl-status--idle" role="status" aria-live="polite">
+      <span class="nvl-status__lamp"></span>
+      <span class="nvl-status__text"></span>
+      <button type="button" class="nvl-status__action" hidden></button>
+    </div>
+  </main>
+</div>
+
+<!-- the studio's settings, the form the settings slip draws too -->
+<dialog data-dialog="studio-settings" aria-label="Image studio settings">
+  <section class="nvl-docket">
+    <div class="nvl-docket__body" tabindex="-1" autofocus>
+      <span class="nvl-eyebrow">Image studio settings</span>
+      <div class="nvl-hr"></div>
+      <div data-studio-settings></div>
+    </div>
+    <div class="nvl-docket__foot">
+      <span class="nvl-docket__note" data-note></span>
+      <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+    </div>
+  </section>
+</dialog>
+
+<!-- an image of the reader's own prompt and pictures -->
+<dialog class="nvl-dialog nvl-dialog--import" data-dialog="custom" aria-labelledby="nvl-custom-title">
+  <span class="nvl-eyebrow" id="nvl-custom-title">Generate custom</span>
+  <div class="nvl-imp__group">
+    <label class="nvl-label" for="nvl-custom-prompt">prompt</label>
+    <textarea class="nvl-field" id="nvl-custom-prompt" rows="5" autofocus></textarea>
+  </div>
+  <div class="nvl-imp__group">
+    <span class="nvl-label">reference pictures</span>
+    <div class="nvl-studio__refs" data-pictures></div>
+    <div class="nvl-studio__verbs">
+      <button type="button" class="nvl-btn" data-add>Add pictures</button>
+      <button type="button" class="nvl-btn" data-add-references>Add the settings references</button>
+    </div>
+  </div>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn nvl-close">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-generate>Generate</button>
+  </div>
+</dialog>
+
+<!-- the plainest of the family: a question and the button that answers it -->
+<dialog class="nvl-dialog" data-dialog="confirm" aria-labelledby="nvl-confirm-title">
+  <span class="nvl-eyebrow" data-title id="nvl-confirm-title"></span>
+  <p class="nvl-dialog__body"></p>
+  <p class="nvl-note" data-note hidden></p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="confirm" autofocus></button>
+  </div>
+</dialog>
+
+<!-- The one dialog with no way out: there is nothing behind it to go
+     back to, so it carries no Cancel and its backdrop hides the page
+     rather than dimming it. -->
+<dialog class="nvl-dialog nvl-dialog--bare" data-dialog="login" data-fixed aria-labelledby="nvl-login-title">
+  <span class="nvl-eyebrow">nevrland</span>
+  <span class="nvl-dialog__name" id="nvl-login-title">Sign in</span>
+
+  <div class="nvl-field-stack">
+    <label class="nvl-label" for="nvl-login-password">password</label>
+    <input class="nvl-field" id="nvl-login-password" type="password"
+           autocomplete="current-password" required autofocus
+           aria-describedby="nvl-login-refused">
+    <!-- Shown only after a refusal, under the field it is about — and here
+         at all rather than in the status line, which is behind this. -->
+    <p class="nvl-meta nvl-field-error" id="nvl-login-refused" data-error hidden></p>
+  </div>
+
+  <label class="nvl-check-row">
+    <input class="nvl-check" type="checkbox" data-remember checked>
+    <!-- The two lifetimes are the server's (`web.server.auth`); the label says
+         whichever the box stands for. -->
+    <span class="nvl-meta" data-remember-label
+          data-on="stay signed in for 30 days" data-off="stay signed in for 4 hours">stay signed in for 30 days</span>
+  </label>
+
+  <p class="nvl-note">You can change the password in config.toml.</p>
+
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="sign-in">Continue</button>
+  </div>
+</dialog>
+
+<script type="module" src="js/studio.js"></script>
+</body>
+</html>

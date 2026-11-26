@@ -798,6 +798,8 @@ _PAGE = {
     "browser": {"dom", "status"},
     # What happened away from the reader's eye, on a card at the corner.
     "toast": {"dom"},
+    # The spine's theme switch, on either page.
+    "theme": {"dom"},
     # The microphone, opened and read: a recording and its level.
     "microphone": set(),
     # A turn's pictures: the tiles and the lightbox, drawn by the
@@ -867,7 +869,10 @@ _PAGE = {
     "models": {"api", "browser", "dom", "format", "shell"},
     # `shell` to draw the story's facts and context use again after a
     # setting that changes them.
-    "settings": {"api", "browser", "dom", "shell"},
+    "settings": {"api", "browser", "dom", "shell", "studio_settings"},
+    # The image studio's settings, one form the slip and the studio's page
+    # both draw — below `shell`, which that page has none of.
+    "studio_settings": {"api", "browser", "dom"},
     "reports": {"api", "browser", "dom", "format", "held"},
     "transfer": {"api", "browser", "dom", "held", "shell", "status"},
     # The sign-in dialog and the rail's way out: `app` hands it to
@@ -907,7 +912,20 @@ _PAGE = {
         "language",
         "login",
         "shell",
+        "theme",
         "transcript",
+    },
+    # The image studio's page, its entry as `app` is the main page's.
+    "studio": {
+        "api",
+        "browser",
+        "dom",
+        "format",
+        "login",
+        "status",
+        "studio_settings",
+        "theme",
+        "toast",
     },
 }
 

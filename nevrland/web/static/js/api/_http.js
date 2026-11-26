@@ -3,8 +3,8 @@
    assembles them (`index.js`). A module of this layer imports it; a
    screen never does — what a screen needs of it, the root re-exports.
 
-   Two shapes cross this line and no others: a JSON value, and the reply
-   stream. A refusal is NOT an error here — the backend answers one with
+   Three shapes cross this line and no others: a JSON value, a file's
+   bytes, and the reply stream. A refusal is NOT an error here — the backend answers one with
    a sentence, and the caller shows it — so only a broken connection or a
    bug throws. A refusal arrives as RFC 9457 problem details under the
    status that says why — a subject that is not there (404), a state
@@ -166,6 +166,12 @@ async function ask(path, options, retried = false) {
 export async function get(path) {
   const response = await ask(path);
   return response.ok ? response.json() : refusal(response);
+}
+
+/** A file's bytes, as a blob; a refusal as `get` answers one. */
+export async function getBlob(path) {
+  const response = await ask(path);
+  return response.ok ? response.blob() : refusal(response);
 }
 
 /** A write. `moves` is the story whose head it moves, named back in

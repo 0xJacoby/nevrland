@@ -42,7 +42,7 @@ class TestNoPassword:
 
 class TestSigningIn:
     def test_the_page_is_answered_and_the_api_is_not(self, guarded: Page) -> None:
-        for asset in ("/", "/app.css", "/app.js", "/custom.css"):
+        for asset in ("/", "/image-studio", "/app.css", "/app.js", "/js/studio.js", "/custom.css"):
             assert _ask(guarded, "GET", asset)[0] == 200, asset
         picture = "/api/pictures/pic-0001-20260101-deadbeef.jpg"
         thumbnail = f"{picture}/thumbnail"

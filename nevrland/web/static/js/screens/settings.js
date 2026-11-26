@@ -11,9 +11,20 @@
    and the parameters. */
 
 import { api } from "../api/index.js";
-import { editable, footnote, guard, popups, report, wiring } from "../kit/browser.js";
+import {
+  editable,
+  editableLeader,
+  footnote,
+  ladder,
+  leader,
+  popups,
+  report,
+  toggle,
+  wiring,
+} from "../kit/browser.js";
 import { $, $$, element, span } from "../kit/dom.js";
 import { facts, showContextUse, showFacts } from "../play/shell.js";
+import { drawStudioSettings } from "./studio_settings.js";
 
 // What a knob nobody has set reads as — the model's own value, or the
 // model's own max context. Either is an absence, and is drawn like one.
@@ -55,6 +66,14 @@ export async function openSettings(answered = "") {
   // this read cannot, and the dossier (dossier.js) opens the same way.
   const knobs = await readKnobs();
   const popup = popups.get("/set");
+  // The image studio's form writes itself, so it is kept across the slip's
+  // own redraws: a field of it half typed survives one.
+  let studio = popup.open ? $("[data-studio-settings]", popup) : null;
+  if (!studio) {
+    studio = element("div");
+    studio.dataset.studioSettings = "";
+    await drawStudioSettings(studio);
+  }
 
   const global = element("div", "nvl-v nvl-v--md");
   global.append(section("Global", "app settings"));
@@ -162,7 +181,16 @@ export async function openSettings(answered = "") {
   }
   perModel.append(params);
 
-  $("[data-knobs]", popup).replaceChildren(global, element("div", "nvl-rule--double"), perModel);
+  const painting = element("div", "nvl-v nvl-v--md");
+  painting.append(section("Image studio", "pictures of a story"), studio);
+
+  $("[data-knobs]", popup).replaceChildren(
+    global,
+    element("div", "nvl-rule--double"),
+    perModel,
+    element("div", "nvl-rule--double"),
+    painting,
+  );
   footnote(popup, answered);
   // After `showModal`: its focusing steps would land on the docket
   // body's `autofocus`, and a focus() into a still-closed dialog is
@@ -192,66 +220,6 @@ function knob(line, aside) {
   const box = element("div", "nvl-v nvl-v--xs");
   box.append(line, aside);
   return box;
-}
-
-function leader(label, value, kind = "") {
-  const line = element("div", "nvl-leader");
-  line.append(span("", label), value instanceof Node ? value : span(kind, String(value)));
-  return line;
-}
-
-function ladder(levels, current, set) {
-  /* Every level the model takes, in the shared ladder's order — the one
-     it stands at marked, the rest a click away: the value is a word, and
-     the word is the control, as on a toggle. Wraps where the row is too
-     narrow for all of them. */
-  const box = element("span", "nvl-ladder");
-  levels.forEach((level, i) => {
-    if (i) box.append(span("nvl-faint", "·"));
-    const step = element("button", "nvl-toggle", level);
-    step.type = "button";
-    step.setAttribute("aria-checked", String(level === current));
-    step.setAttribute("role", "radio");
-    step.onclick = guard(() => set(level));
-    box.append(step);
-  });
-  return box;
-}
-
-function toggle(on, set) {
-  /* on/off written out, the one in force marked: the value is a word,
-     and the word is the control. */
-  const box = element("span", "nvl-keys");
-  for (const [word, wanted] of [
-    ["on", true],
-    ["off", false],
-  ]) {
-    if (wanted === false) box.append(span("nvl-faint", "/"));
-    const option = element("button", "nvl-toggle", word);
-    option.type = "button";
-    option.setAttribute("aria-checked", String(on === wanted));
-    option.onclick = guard(() => set(word));
-    box.append(option);
-  }
-  return box;
-}
-
-function editableLeader(label, value, save, mask = null) {
-  /* A value edited where it is READ: the figure IS the field. A knob is
-     one line long, so Enter finishes it, and so does leaving it; Esc
-     puts it back — none written down, a slip having no room to explain
-     its own keys. `save` is handed the words and the field, so the
-     write can settle the field afterwards; `mask` is what the field
-     accepts while typed (`_MASKS`). */
-  const row = element("div", "nvl-leader");
-  const field = editable("", {
-    text: value,
-    save: (typed) => save(typed, field),
-    line: true,
-    mask,
-  });
-  row.append(span("", label), field);
-  return row;
 }
 
 /** The caption under a knob. A slip has room for a caption and not for

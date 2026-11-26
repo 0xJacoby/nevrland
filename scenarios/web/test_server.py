@@ -15,6 +15,7 @@ import time
 import tomllib
 import urllib.error
 import urllib.request
+from dataclasses import replace
 from http.client import HTTPConnection
 from pathlib import Path
 from typing import Any
@@ -27,8 +28,10 @@ from nevrland.backend.codex.cards.services import NEW_CARD_NAME
 from nevrland.settings import models as models_file
 from nevrland.store.files import Owner
 from nevrland.store.schema import Message
+from nevrland.web.server import bind
+from nevrland.web.server.base import Hooks
 from scenarios.support import server as scripted
-from scenarios.support.harness import MODEL, set_config, set_config_provider
+from scenarios.support.harness import MODEL, App, set_config, set_config_provider
 from scenarios.support.server import ModelServer
 from scenarios.web.conftest import Page, serving
 
@@ -42,6 +45,17 @@ class TestServing:
         screens = ("/js/screens/stories.js", "/js/screens/dossier.js", "/js/play/held.js")
         for asset in ("/app.css", "/app.js", *screens):
             assert page.status(asset) == 200, asset
+
+    def test_the_image_studio_is_a_page_of_its_own(self, page: Page) -> None:
+        assert b"js/studio.js" in page.get("/image-studio")
+        headers = page.headers("/image-studio")
+        assert headers["content-type"].startswith("text/html")
+        assert "no-store" in headers["cache-control"]
+        for module in ("/js/studio.js", "/js/screens/studio_settings.js", "/js/kit/theme.js"):
+            assert page.status(module) == 200, module
+        # the table's key is the path: neither the file's name nor a slash after it
+        assert page.status("/image-studio.html") == 404
+        assert page.status("/image-studio/") == 404
 
     def test_the_client_is_served_from_its_own_directory(self, page: Page) -> None:
         # The page's modules live in folders of their own; a nested one is
@@ -116,6 +130,41 @@ class TestServing:
         # At most the baseline: an earlier story's request may still be
         # finishing, and what this asserts is that none of OURS is.
         assert _watchers() <= before, f"{_watchers() - before} watcher(s) still running"
+
+
+class TestTheTerminalsLines:
+    def test_the_studio_s_page_is_news_and_what_it_loads_and_polls_is_not(
+        self, app: App, tmp_path: Path
+    ) -> None:
+        lines: list[str] = []
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = int(probe.getsockname()[1])
+        config = replace(app.api.settings.web.get().config, host="127.0.0.1", port=port)
+        hooks = Hooks(
+            show=lines.append,
+            record=lambda context, error: "",
+            working=lambda: "",
+            ring=lambda: None,
+            check_password=lambda password: None,
+        )
+        served = bind(config, app.backend, tmp_path, hooks)
+        threading.Thread(target=served.serve_forever, daemon=True).start()
+        story = app.ensure_story()
+        try:
+            for path in (
+                "/image-studio",
+                "/js/studio.js",
+                "/api/settings",
+                "/api/studio/queue",
+                f"/api/stories/{story}/images",
+            ):
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=10) as reply:
+                    reply.read()
+        finally:
+            served.stop()
+        assert len(lines) == 1, lines
+        assert "/image-studio" in lines[0]
 
 
 class TestTheHeartbeat:

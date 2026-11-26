@@ -80,6 +80,7 @@ FONTS = _packaged("fonts", suffix=".woff2")
 # that grow are listed from disk above.
 ASSETS: dict[str, tuple[str, str, str]] = {
     "/": ("index.html", HTML, NO_STORE),
+    "/image-studio": ("image-studio.html", HTML, NO_STORE),
     "/app.css": ("app.css", CSS, NO_STORE),
     # what a home screen reads to open the page as an app of its own
     "/manifest.webmanifest": ("manifest.webmanifest", MANIFEST, NO_STORE),

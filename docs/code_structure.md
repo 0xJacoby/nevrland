@@ -263,22 +263,27 @@ that knows both at work, and `run` the one that starts it.
 ## The page
 
     web/static/
+      index.html       the page: the story and everything over it
+      image-studio.html  the image studio, a page of its own at `/image-studio`
       app.js           the page's life: what it asks for at boot, and every listener it registers
+      js/studio.js     the image studio's, likewise: its entry and every listener of that page
       js/api/          the client, the page's door to `web.api`
       js/kit/          what every part is built from: elements, spellings, the status line, the toasts,
-                       the browser with its editors and dialogs, a paragraph typeset, a
-                       message's pictures, the microphone
+                       the theme switch, the browser with its editors, dialogs and slip lines, a
+                       paragraph typeset, a message's pictures, the microphone
       js/play/         the story as the page plays it: the story it holds, the language, the frame
                        around the transcript, the transcript
       js/screens/      what opens over the page: the story browser, the dossier and its Tools tab,
                        All characters and its card picker, the model picker, the settings slip,
-                       the reports, the transfers, help, the sign-in
+                       the reports, the transfers, help, the sign-in, the image studio's settings
       js/commands.js   what a row of the contents opens, and the doors the play goes through
       js/composer.js   one line in
       js/dictation.js  what is said, written down into that line
 
 Imports point one way: `api` ← `kit` ← `play` ← `screens` ← {`commands`, `composer`} ← `dictation` ←
-`app.js`. The composer stands above the screens because a line it sends goes through `commands`,
+`app.js`, and `api` ← `kit` ← `screens` ← `studio.js`. The studio's page has no transcript, so
+nothing it imports may reach `play/`: its settings are a screen the settings slip draws too, and
+what both pages need stands in `kit/`. The composer stands above the screens because a line it sends goes through `commands`,
 whose table opens every screen; dictation stands above the composer, whose line it writes into. A
 module goes in the group of its role, and imports only what its row in the architecture test allows.
 

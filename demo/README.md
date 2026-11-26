@@ -7,7 +7,7 @@ serves; the mechanics live in each script's own header.
 
 - **`build_web.sh <target>`**. The real page (`nevrland/web/static`, byte
   for byte) plus the demo's own files, the demo's script tag injected
-  into a copy of `index.html`.
+  into a copy of `index.html` and of `image-studio.html`.
 - **`build_terminal.sh <target>`**. The real terminal frontend on
   Pyodide: the nevrland wheel, the runtime, xterm.js — all self-hosted
   static files, the downloads cached where `DEMO_CACHE` says.
