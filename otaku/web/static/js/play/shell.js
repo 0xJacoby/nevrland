@@ -25,6 +25,7 @@ import {
 } from "./transcript.js";
 
 const app = $(".otk-app");
+const painting = $("[data-painting]");
 const icon = $('link[rel="icon"]');
 // The tab icon has no stylesheet to dim it, so the markup carries a
 // greyed copy in `data-offline`. The live one is read before anything
@@ -288,10 +289,17 @@ export function watchServer(boot) {
          speaks for the WORKER alone, so it must never put out a lamp it
          did not light: a reply is minutes long, the beat seconds. */
       if (!watcher && !isPlaying()) working(Boolean(beat.status));
+      showPainting((await api.studio.queue.get()).badge ?? "");
     } catch {
       // A beat that cannot be made is the disconnection above, said once.
     }
   }, HEARTBEAT);
+}
+
+/* The image queue's badge in its corner. Written only where it changed, so
+   a screen reader hears it once. */
+function showPainting(badge) {
+  if (painting && painting.textContent !== badge) painting.textContent = badge;
 }
 
 /* How long the page waits for a forced pass to report, in seconds. A
@@ -414,6 +422,7 @@ export function disconnected(gone = true) {
   app?.classList.toggle("is-offline", gone);
   if (icon) icon.href = (gone && icon.dataset.offline) || live;
   if (gone) {
+    showPainting("");
     tell(GONE, "otk-error");
     offline(true);
   } else {

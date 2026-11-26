@@ -71,6 +71,10 @@ class TestCommandTokens:
         for word in ("PROMPT", "NAME", "TEXT", "FILE", "@"):
             assert word not in command_tokens(), word
 
+    def test_a_command_with_a_hyphen_is_one(self) -> None:
+        tokens = command_tokens()
+        assert "/img-gen" in tokens and "/img-queue" in tokens
+
 
 class TestSpaced:
     """`spaced` — the newlines that set a call's block apart from what

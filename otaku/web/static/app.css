@@ -1896,6 +1896,19 @@ button.otk-ruler__cell:not(:disabled):hover .otk-ruler__mark { background: var(-
 .otk-total { display: flex; align-items: baseline; gap: 12px; }
 .otk-total__figure { margin-left: auto; font-family: var(--otk-font-display); font-size: 33px; font-weight: 800; letter-spacing: -0.02em; color: var(--otk-ink); font-variant-numeric: tabular-nums; }
 
+.otk-note--lines { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* =============================================================================
+   TOASTS, AND THE IMAGES BEING MADE — corners of the window, over the page
+   ========================================================================== */
+.otk-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 32px); pointer-events: none; }
+.otk-toast { display: flex; align-items: flex-start; gap: 12px; max-width: 360px; padding: 10px 14px; background: var(--otk-paper); border: var(--otk-hair) solid var(--otk-line); box-shadow: var(--otk-shadow-slip); font-family: var(--otk-font-mono); font-size: var(--otk-size-small); line-height: 1.5; color: var(--otk-body); overflow-wrap: anywhere; pointer-events: auto; }
+.otk-toast--error { border-color: var(--otk-danger); color: var(--otk-danger); }
+.otk-toast__close { flex: none; padding: 0 2px; border: 0; background: none; font: inherit; font-size: var(--otk-size-note); line-height: 1; color: inherit; cursor: pointer; }
+/* the top corner, clear of the toasts and the composer */
+.otk-painting { position: fixed; top: 6px; right: 8px; z-index: 5; padding: 3px 9px; background: var(--otk-paper); border: var(--otk-hair) solid var(--otk-line); font-family: var(--otk-font-mono); font-size: var(--otk-size-label); letter-spacing: 0.06em; color: var(--otk-muted); pointer-events: none; }
+.otk-painting:empty { padding: 0; border: 0; }
+
 /* =============================================================================
    DIALOG — one decision, 440px, always dismissible
    ========================================================================== */
@@ -2706,9 +2719,11 @@ button.otk-ruler__cell:not(:disabled):hover .otk-ruler__mark { background: var(-
   /* the story's name and count above the transcript cost a phone a line of
      story; the story browser still says both */
   .otk-runhead { display: none; }
+  /* under the bar, whose end the theme switch takes */
+  .otk-painting { top: 54px; }
 }
 @media print {
-  .otk-spine, .otk-rail, .otk-composer, dialog { display: none !important; }
+  .otk-spine, .otk-rail, .otk-composer, .otk-toasts, .otk-painting, dialog { display: none !important; }
   .otk-app { display: block; height: auto; }
   .otk-page { max-width: none; border: 0; box-shadow: none; }
   .otk-transcript { overflow: visible; }

@@ -1,10 +1,10 @@
 /* What a row of the contents opens, and the few doors that are a call
    rather than a screen.
 
-   Every one of these is reached by a BUTTON — nothing here composes a
-   command line for the far end to parse. `SCREENS` is keyed by the token
-   the contents rail carries; what each one asks of otaku is an endpoint,
-   named in the page's client (`api/`). */
+   Each is reached by a BUTTON, the two of the images by their words typed
+   in the composer — nothing here composes a command line for the far end
+   to parse. `SCREENS` is keyed by that token; what each one asks of otaku
+   is an endpoint, named in the page's client (`api/`). */
 
 import { api } from "./api/index.js";
 import { ask, askConfirm, closeAll, popups } from "./kit/browser.js";
@@ -13,12 +13,13 @@ import * as held from "./play/held.js";
 import { openHelp, openSupport } from "./screens/help.js";
 import { openSettings } from "./screens/settings.js";
 import { openModels } from "./screens/models.js";
-import { openBalance, openContext, openInfo, openUsage } from "./screens/reports.js";
+import { openBalance, openContext, openImageQueue, openInfo, openUsage } from "./screens/reports.js";
 import { landed, refresh, watchExtraction } from "./play/shell.js";
 import { openCharacters } from "./screens/characters.js";
 import { openStories } from "./screens/stories.js";
 import { confirmFork, openStory } from "./screens/dossier.js";
 import { tell } from "./kit/status.js";
+import { toast } from "./kit/toast.js";
 import { clear, isPlaying, play, stopPlaying, takeBack } from "./play/transcript.js";
 import { exportStory, importCard, importDocument } from "./screens/transfer.js";
 
@@ -49,6 +50,8 @@ const SCREENS = {
   "/context": openContext,
   "/usage": openUsage,
   "/balance": openBalance,
+  "/img-gen": paintScene,
+  "/img-queue": openImageQueue,
   "/info": openInfo,
   "/support": openSupport,
   "/help": () => openHelp(),
@@ -286,6 +289,7 @@ export async function editTurn(position, drawn, text) {
 const _NO_STORY = {
   fork: "Nothing to fork yet — send a message first.",
   extract: "No story yet — send a message first.",
+  paint: "No story yet — send a message first.",
 };
 
 async function extractNow() {
@@ -341,4 +345,37 @@ async function extract(story) {
   closeAll();
   tell(started.notice, started.refused ? "otk-error" : "");
   if (started.value?.status === "running") watchExtraction(story);
+}
+
+// How often an image asked for from here is looked up.
+const _PAINT_POLL_MS = 2000;
+
+// The page's own sentence: the queue says nothing of a job that went well.
+const _PAINTED = "Image ready.";
+
+async function paintScene() {
+  /* The current scene queued for painting. Nothing is drawn in the
+     transcript: what happens to it is said on toasts. */
+  const story = held.story();
+  if (story === null) return toast(_NO_STORY.paint, "error");
+  const asked = await api.stories.imageJobs.create(story, { source: "scene" });
+  if (asked.refused) return toast(asked.notice, "error");
+  toast(asked.notice);
+  watchPainting(asked.value.id); // not awaited: it ends when the job does
+}
+
+async function watchPainting(id) {
+  /* Until the job ends, however long it waits and runs. A poll that fails
+     is a tick like any other; a job the queue no longer knows is over,
+     with nothing to say. */
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, _PAINT_POLL_MS));
+    const queue = await api.studio.queue.get().catch(() => null);
+    if (!queue?.finished) continue;
+    if ([queue.running, ...queue.waiting].some((job) => job?.id === id)) continue;
+    const ended = queue.finished.find((job) => job.id === id);
+    if (ended?.status === "done") toast(_PAINTED);
+    else if (ended) toast(ended.error, "error");
+    return;
+  }
 }

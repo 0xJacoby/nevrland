@@ -4,10 +4,11 @@
    `submit` is the one door — Enter and the Send button both call it, so
    the button never has to synthesize a keystroke to reach the logic.
 
-   Everything submitted here is STORY. The menu offers the story's own
-   framing — the openers where a line begins, the inline words where the
-   caret is mid-sentence — and nothing else: a command is a button, and
-   the box has never been a place to type one.
+   What is submitted here is STORY, two lines excepted: `/img-gen` and
+   `/img-queue`, each the whole line, run their screens and play nothing.
+   The menu offers the story's own framing — the openers where a line
+   begins, the inline words where the caret is mid-sentence — and nothing
+   else: every other command is a button.
 
    Pictures are staged beside the box and ride the line when it is sent —
    picked with the attach button, or pasted into the box from the
@@ -23,10 +24,13 @@ import { $, $$, element, encodeFile, pickFiles, setValue, span } from "./kit/dom
 import * as held from "./play/held.js";
 import { rows as syntaxRows } from "./play/language.js";
 import { settle, tell } from "./kit/status.js";
-import { draftTail, focusTail, stopPlaying, tailHost, tailText } from "./play/transcript.js";
+import { clearTail, draftTail, focusTail, stopPlaying, tailHost, tailText } from "./play/transcript.js";
 
 const composer = $(".otk-composer__input textarea");
 const menu = $(".otk-prefixes");
+
+// The two commands the box takes, the terminal's own words (`terminal.commands`).
+const _COMMANDS = ["/img-gen", "/img-queue"];
 
 /* The place a line is typed, as the prefix menu reads and writes it — the
    box, or the canvas's own end (`transcript.tailHost`): the text before
@@ -167,13 +171,17 @@ export async function submit(line) {
   setValue(composer, "");
   typed = "";
   hideMenu();
+  // A command plays nothing, and the pictures staged stay for the next line.
+  if (_COMMANDS.includes(said)) {
+    if (tailText()?.trim() === said) clearTail();
+    return run(said);
+  }
   // The tiles go the moment the line does, as the text does: a refusal
   // comes back as a sentence, and the reader starts over.
   const files = await Promise.all(takeStaged().map(encodeFile));
-  // Everything typed here is STORY: the framing words ride inside the
-  // line and `context.syntax` reads them at the far end. A line opening
-  // with an unknown slash word is prose that starts with a slash. On
-  // the canvas a line plays AS TYPED, the breaks at its edges its
+  // The rest is STORY: the framing words ride inside the line and
+  // `context.syntax` reads them at the far end. A line opening with an
+  // unknown slash word is prose that starts with a slash. On the canvas a line plays AS TYPED, the breaks at its edges its
   // paragraphs — from the text before it and to the model's continuation
   // (`backend.story.play.submit_line` records them so); a command never does.
   const verbatim = continuing() && said && !said.startsWith("/");

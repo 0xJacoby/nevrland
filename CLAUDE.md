@@ -107,8 +107,8 @@ file; anything a story depends on — a window, a template, a provider —
 is read below both.
 
 What a typed argument MEANS is the terminal's door's (`terminal.api`),
-since typing a command is its medium and the page reaches every one by a
-button; what a model's own settings take is the backend's, for both
+since typing a command is its medium and the page reaches them by a button
+(`/img-gen` and `/img-queue` typed too); what a model's own settings take is the backend's, for both
 (`backend.app.models.services`), the page's fields passed through as typed.
 
 ### The story a client holds

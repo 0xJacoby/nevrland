@@ -9,8 +9,9 @@ ask, paging — every state touch still an interface call. SYNTAX is the story's
 line and read by the backend at play: its tokens and argument shapes are
 the backend's (`backend.story.language`), its captions this table's.
 
-Nothing here is shared: the page has no commands — a button calls an
-endpoint — and what both frontends say alike is the language's alone. A
+Nothing here is shared: on the page a button calls an endpoint, and its
+box takes two of these words alone, `/img-gen` and `/img-queue`
+(`js/composer.js`); what both frontends say alike is the language's. A
 leaf every room of the terminal reads: the prompt's menus, the
 renderer's pick-out, the dispatch and /help.
 """
@@ -136,6 +137,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec("/set serve", "on|off", "Serve the web interface while the terminal runs", "settings", CommandType.OPERATION),
     # Special
     _syntax("/roll", "Roll real dice (1d20+5, 3d6, 2d20kh1) — the model narrates exactly what fell", "special"),
+    CommandSpec("/img-gen", "", "Paint the current scene; it appears in the image studio", "special", CommandType.OPERATION),
+    CommandSpec("/img-queue", "", "Show the images being made and waiting", "special", CommandType.OPERATION),
     # Meta
     CommandSpec("/support", "TEXT", "Send feedback or a support request — leave your email to get an answer", "meta", CommandType.OPERATION),
     CommandSpec("/help", "", "Show this help", "meta", CommandType.INTERACTIVE),

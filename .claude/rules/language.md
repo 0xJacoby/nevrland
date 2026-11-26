@@ -37,9 +37,9 @@ to open a chapter, and it asks for no answer.
 
 ## The commands
 
-COMMANDS ARE THE TERMINAL'S (`terminal.commands`): the page has none — a
-button calls an endpoint — and what both frontends type is the story's
-language. A new command is a row in the terminal's table, a handler in
+COMMANDS ARE THE TERMINAL'S (`terminal.commands`): on the page a button
+calls an endpoint, and its box takes `/img-gen` and `/img-queue` alone —
+what both frontends type is the story's language. A new command is a row in the terminal's table, a handler in
 `terminal.dispatch`, and a row of `_ON_THE_PAGE` in
 `tests/test_architecture.py` — a screen, an endpoint, or a deliberate gap
 with the reason it is one (`/set serve`: the page is already served); the suite

@@ -662,6 +662,8 @@ _ON_THE_PAGE = {
     "/context": "screen:/context",
     "/balance": "screen:/balance",
     "/usage": "screen:/usage",
+    "/img-gen": "screen:/img-gen",
+    "/img-queue": "screen:/img-queue",
     "/info": "screen:/info",
     "/card": "screen:/card",
     "/import": "screen:/import",
@@ -796,6 +798,8 @@ _PAGE = {
     # A card's text read as Markdown, its inline marks a reply's.
     "markdown": {"dom", "prose"},
     "browser": {"dom", "status"},
+    # What happened away from the reader's eye, on a card at the corner.
+    "toast": {"dom"},
     # The microphone, opened and read: a recording and its level.
     "microphone": set(),
     # A turn's pictures: the tiles and the lightbox, drawn by the
@@ -887,6 +891,7 @@ _PAGE = {
         "shell",
         "status",
         "stories",
+        "toast",
         "transcript",
         "transfer",
     },
@@ -1501,7 +1506,7 @@ def _web_screens() -> set[str]:
     read as text."""
     source = _page_source("commands.js")
     body = source.split("const SCREENS = {", 1)[1].split("\n};", 1)[0]
-    return set(re.findall(r'^\s*"(/[a-z ]+)":', body, re.M))
+    return set(re.findall(r'^\s*"(/[a-z -]+)":', body, re.M))
 
 
 def _screens_named() -> set[str]:

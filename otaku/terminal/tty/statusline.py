@@ -1,8 +1,8 @@
 """The status row: the one line the terminal keeps on its bottom row —
 what the reply streaming is doing or how the last one ended, what the
-background worker is doing, the page served beside the chat, and how
-full the next request is — composed and painted here alone, for the two
-places it is drawn, so the two never differ.
+background worker is doing, the images being made, the page served beside
+the chat, and how full the next request is — composed and painted here
+alone, for the two places it is drawn, so the two never differ.
 
 While the prompt is up the row is the prompt's own bottom toolbar
 (`fragments`, which the prompt asks for). prompt_toolkit's toolbar only
@@ -67,6 +67,8 @@ _SERVING_DOT = "●"
 _SERVING_LABEL = "web server on ↗"
 # The width the mark stands in, blank where no page is served.
 _SERVING_WIDTH = len(f"{_SERVING_DOT} {_SERVING_LABEL}")
+# The width the image queue's badge stands in ("image failed", "painting +99").
+_PAINTING_WIDTH = 12
 # The width the context size stands in ("999% of 128K"), so what stands
 # left of it does not move as it changes.
 _FILL_WIDTH = 12
@@ -81,11 +83,12 @@ _NOTE_SECONDS = 1.0
 
 class StatusLine:
     """The status row over the facts it shows, each read when it is drawn:
-    `worker`, the background worker's line; `fill`, how full the next
-    request is ("85% of 128K", "" while unknown); `served_at`, where the
-    page beside the chat is served ("" for nowhere); `last_note`, what the
-    last reply ended on, under the prompt in story mode. Long-lived: the
-    REPL builds one per session. The prompt's toolbar draws `fragments`;
+    `worker`, the background worker's line; `painting`, the image queue's
+    badge ("" with nothing to tell); `fill`, how full the next request is
+    ("85% of 128K", "" while unknown); `served_at`, where the page beside
+    the chat is served ("" for nowhere); `last_note`, what the last reply
+    ended on, under the prompt in story mode. Long-lived: the REPL builds
+    one per session. The prompt's toolbar draws `fragments`;
     `pinned()` holds the bottom row while no prompt runs and `hand_over()`
     gives it to the prompt opening, `set_note` says what the reply
     streaming is doing there, and `refresh()` (safe from the worker
@@ -95,12 +98,14 @@ class StatusLine:
         self,
         *,
         worker: Callable[[], str],
+        painting: Callable[[], str],
         fill: Callable[[], str],
         served_at: Callable[[], str],
         last_note: Callable[[], str],
         waiting_to_wrap: Callable[[], bool],
     ) -> None:
         self._worker = worker
+        self._painting = painting
         self._fill = fill
         self._served_at = served_at
         self._last_note = last_note
@@ -255,13 +260,16 @@ class StatusLine:
         return _render(self._worker(), self._right_part(width), width, note)
 
     def _right_part(self, width: int) -> str:
-        """The row's right, three cells set apart by vertical lines, both
+        """The row's right, four cells set apart by vertical lines, all
         always drawn: what the reply streaming is doing, cut first where
-        the row is short; the page served, where it is; how full the next
-        request is. The last two keep fixed widths, blank while there is
-        nothing to show, so the lines stand still."""
+        the row is short; the images being made; the page served, where it
+        is; how full the next request is. The last three keep fixed widths,
+        blank while there is nothing to show, so the lines stand still."""
         mark = f"{_SERVING_DOT} {_SERVING_LABEL}" if self._served_at() else ""
-        cells = f" | {mark:<{_SERVING_WIDTH}} | {self._fill():>{_FILL_WIDTH}}"
+        cells = (
+            f" | {self._painting():<{_PAINTING_WIDTH}}"
+            f" | {mark:<{_SERVING_WIDTH}} | {self._fill():>{_FILL_WIDTH}}"
+        )
         return truncate(self._note, max(0, width - 2 - len(cells))) + cells
 
     def _pieces(self, line: str) -> list[tuple[str, str]]:

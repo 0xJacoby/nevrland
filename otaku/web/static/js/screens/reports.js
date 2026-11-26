@@ -1,8 +1,8 @@
 /* The reports: the context preview as a reading panel — the request as
    a document, its stages as live figures over the wire itself — and
-   usage, balance and info as docket slips. Every number and every
-   sentence in them is the backend's (`backend.app.reports`); which shape
-   carries it is the design's.
+   usage, balance, info and the image queue as docket slips. Every number
+   and every sentence in them is the backend's (`backend.app.reports`, the
+   queue's `backend.app.studio`); which shape carries it is the design's.
 
    A slip is figures on dotted leaders, ruled where the reader should
    stop: a double rule under what is totalled, a hairline between
@@ -418,6 +418,13 @@ export async function openInfo() {
   for (const value of $$(".otk-docket--clip .otk-leader > :last-child", popups.get("/report"))) {
     if (value.scrollWidth > value.clientWidth) value.title = value.textContent;
   }
+}
+
+export async function openImageQueue() {
+  openSlip("images", "Image queue");
+  const queue = await api.studio.queue.get();
+  // the report's own lines, as the terminal prints them
+  showDocket("images", "Image queue", [element("p", "otk-note otk-note--lines", queue.text)]);
 }
 
 /* A value rides its leader whatever its length — clipped where it does

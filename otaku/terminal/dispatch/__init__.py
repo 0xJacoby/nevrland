@@ -191,6 +191,12 @@ HANDLERS: dict[str, Handler] = {
     "/regen": stories.regen,
     "/undo": stories.undo,
     "/revert": stories.revert,
+    # the images painted of it (`backend.story.images`), and the queue
+    # they are made in (`backend.app.studio`)
+    "/img-gen": lambda chat, raw: (
+        chat.api.stories.image_jobs.create(chat.played(), source="scene").notice
+    ),
+    "/img-queue": lambda chat, raw: chat.api.studio.queue.get().text(),
     # a story's settings (`backend.story.settings`)
     "/set mode": settings.set_mode,
     # its messages (`backend.story.messages`)

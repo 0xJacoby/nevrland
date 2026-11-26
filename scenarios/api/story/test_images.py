@@ -519,6 +519,40 @@ class TestPage:
         assert f"/api/stories/{story + 9}/images" in lines[0] and "/api/settings" in lines[2]
 
 
+class TestCommands:
+    def test_img_gen_queues_the_scene_and_img_queue_prints_it(
+        self, app: App, server: ModelServer, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        server.image_gate = threading.Event()
+        played, replies = app.messages, len(server.requests)
+        app.play("/img-gen")  # answered while the image is held
+        _wait(lambda: len(server.studio_calls) == 2)
+        app.play("/img-gen")  # nothing has changed: refused
+        queue = app.api.studio.queue.get()
+        assert queue.running is not None and queue.running.source == "scene"
+        assert not queue.waiting and not queue.finished
+        capsys.readouterr()
+        app.play("/img-queue")
+        printed = capsys.readouterr().out
+        assert queue.text() in printed
+        assert len(server.studio_calls) == 2 and len(server.requests) == replies
+        server.image_gate.set()
+        assert _idle(app).finished[0].status == "done"
+        assert app.messages == played
+        app.play("I step inside.")
+        sent = json.dumps(server.requests[-1]["messages"])
+        assert "I step inside." in sent
+        assert "/img" not in sent and "Painting started" not in sent
+        assert queue.running.stage not in sent
+
+    def test_without_a_story_img_gen_asks_for_nothing(self, app: App, server: ModelServer) -> None:
+        app.chat.leave()
+        app.play("/img-gen")
+        queue = app.api.studio.queue.get()
+        assert queue.running is None and not queue.waiting and not queue.finished
+        assert server.studio_calls == [] and app.story_id is None
+
+
 @pytest.fixture(autouse=True)
 def studio(app: App, server: ModelServer, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """The studio pointed at the scripted server under a fake key, with a

@@ -265,9 +265,9 @@ that knows both at work, and `run` the one that starts it.
     web/static/
       app.js           the page's life: what it asks for at boot, and every listener it registers
       js/api/          the client, the page's door to `web.api`
-      js/kit/          what every part is built from: elements, spellings, the status line, the
-                       browser with its editors and dialogs, a paragraph typeset, a message's
-                       pictures, the microphone
+      js/kit/          what every part is built from: elements, spellings, the status line, the toasts,
+                       the browser with its editors and dialogs, a paragraph typeset, a
+                       message's pictures, the microphone
       js/play/         the story as the page plays it: the story it holds, the language, the frame
                        around the transcript, the transcript
       js/screens/      what opens over the page: the story browser, the dossier and its Tools tab,

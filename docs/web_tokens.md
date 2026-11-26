@@ -323,4 +323,6 @@ in classes, so a stylesheet can name it the same way the scripts do.
 | `.otk-generating--idle` | the generating block | the reply landed; the slot keeps its height |
 | `.otk-status--working` / `--offline` / `--idle` | `.otk-status` | which of the three the one status line shows |
 | `.otk-status--said` / `--error` | `.otk-status` | the sentence on it is news, or a refusal or a failure — an error, gone after thirty seconds |
+| `.otk-toast--error` | `.otk-toast` | a card at the page's corner (in `.otk-toasts`) says a refusal or a failure: it stands thirty seconds and has a close button (`.otk-toast__close`); a card without it is news, gone after six |
+| `:empty` | `.otk-painting` | the corner indicator of the images being made has nothing to tell, and takes no room; otherwise it holds the queue's badge |
 | `.otk-panel__foot--error` / `.otk-docket__foot--error` / `.otk-dialog__foot--error` / `.otk-sheet__foot--error` | a window's foot | an error stands in it: one `.otk-alert` over its usual words, its ground flashed once and then tinted, until the foot says something else, the window closes, or thirty seconds pass |

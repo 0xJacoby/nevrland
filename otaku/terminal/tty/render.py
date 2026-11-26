@@ -42,7 +42,7 @@ from otaku.terminal.tty.typography import Streamer, command_pieces, highlight_co
 
 # A command as a spec's token writes it: a slash and a word, nothing
 # else — rules out the `…` the inliner rows ride behind.
-_COMMAND_WORD = re.compile(r"^/[a-z]+$")
+_COMMAND_WORD = re.compile(r"^/[a-z]+(?:-[a-z]+)*$")
 # Intensity back to normal, colors untouched: a reset inside the played
 # block would knock its band out mid-row.
 _NORMAL = "\x1b[22m"

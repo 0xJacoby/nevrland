@@ -296,6 +296,16 @@ export function tailText() {
   return tailParagraphs().join("\n\n");
 }
 
+/** The tail emptied of a line that is not played — a command the composer
+    took — what stands around it kept in place. */
+export function clearTail() {
+  holdSpace(() => {
+    tail.replaceChildren();
+    markBlank();
+  });
+  poseShelved();
+}
+
 /** The tail's paragraphs as typed: the part that goes on from the text,
     then one per paragraph opened. */
 function tailParagraphs() {

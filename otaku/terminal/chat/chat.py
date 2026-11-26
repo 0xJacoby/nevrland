@@ -103,6 +103,7 @@ class Chat:
         # streaming handoff.
         self.status_line = StatusLine(
             worker=self.api.app.status.get,
+            painting=lambda: self.api.studio.queue.get().badge,
             fill=lambda: self.context_fill,
             served_at=lambda: self.server.address if self.server is not None else "",
             last_note=lambda: self.status_note,
