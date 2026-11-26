@@ -18,16 +18,16 @@ closes nothing; `force` ignores the settle margin and holds nothing open.
 `numbered_chat`'s contract: the analysis model sees `[n]` numbering, an attributed
 line's speaker, composed template, and an `((OOC: …))` enclosure on every
 out-of-character row — added when the row has no stored template to show
-one — and never an `otk-` block.
+one — and never an `nvl-` block.
 """
 
 import random
 from collections.abc import Sequence
 from itertools import combinations, pairwise
 
-from otaku.agents.extraction import numbered_chat, pack, plan_scenes
-from otaku.store.pictures import Attachment
-from otaku.store.schema import Message
+from nevrland.agents.extraction import numbered_chat, pack, plan_scenes
+from nevrland.store.pictures import Attachment
+from nevrland.store.schema import Message
 
 # The extraction pass's minimums over rows of one size: twenty rows make a scene.
 _MIN_CHARS = 6000
@@ -325,14 +325,14 @@ class TestNumberedChat:
     def test_a_block_is_left_out_of_the_numbered_chat(self) -> None:
         # A block is the model's own aside, not the scene: the analysis
         # model never sees it, tags and all, and the numbering stays whole.
-        reply = Message(role="assistant", body="She nods.\n```otk-notes\nthe letter\n```")
+        reply = Message(role="assistant", body="She nods.\n```nvl-notes\nthe letter\n```")
         text = numbered_chat([Message(role="user", body="I wait."), reply])
         assert text == "[1] I wait.\n[2] She nods."
 
     def test_a_row_that_is_only_a_block_keeps_its_number(self) -> None:
         # The speaker labels come back BY NUMBER: a row may empty, never vanish.
         span = [
-            Message(role="assistant", body="```otk-notes\nlater\n```", speaker="Keeper"),
+            Message(role="assistant", body="```nvl-notes\nlater\n```", speaker="Keeper"),
             Message(role="user", body="Go."),
         ]
         assert numbered_chat(span) == "[1] \n[2] Go."

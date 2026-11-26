@@ -10,7 +10,7 @@ has to be answered either way.
 
 import pytest
 
-from otaku.backend.app import passwords
+from nevrland.backend.app import passwords
 
 
 class TestHash:

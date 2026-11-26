@@ -4,7 +4,7 @@ and the one word chosen among the three."""
 
 import pytest
 
-from otaku.providers.openai.templates import (
+from nevrland.providers.openai.templates import (
     PLAIN,
     TEXT_TEMPLATES,
     TextTemplate,

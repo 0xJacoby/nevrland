@@ -14,14 +14,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from otaku.backend.api import ModelRef, ModelRole
-from otaku.backend.app.paths import Paths
-from otaku.providers import ALL_CLIENTS, ModelKind, ModelState, UnreachableError
-from otaku.providers.clients.omlx import OmlxClient
-from otaku.settings import config as config_mod
-from otaku.settings import providers as providers_mod
-from otaku.settings import write_atomic
-from otaku.settings.providers import ProviderConfig
+from nevrland.backend.api import ModelRef, ModelRole
+from nevrland.backend.app.paths import Paths
+from nevrland.providers import ALL_CLIENTS, ModelKind, ModelState, UnreachableError
+from nevrland.providers.clients.omlx import OmlxClient
+from nevrland.settings import config as config_mod
+from nevrland.settings import providers as providers_mod
+from nevrland.settings import write_atomic
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.harness import App, launch
 from scenarios.support.server import ModelServer
 

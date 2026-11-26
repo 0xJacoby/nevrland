@@ -1,10 +1,10 @@
 ---
 paths:
-  - "otaku/web/**/*"
+  - "nevrland/web/**/*"
   - "demo/**/*"
   - "scenarios/web/**/*"
-  - "otaku/cli.py"
-  - "otaku/backend/app/thread.py"
+  - "nevrland/cli.py"
+  - "nevrland/backend/app/thread.py"
 ---
 
 # The web
@@ -69,19 +69,19 @@ through it too.
   fault and the credential guard's 401 never carry a `detail`.
 - **A port outside 1–65535 never reaches the bind**, whichever source
   names it: the file's is clamped at load (`settings.config`),
-  `OTAKU_WEB_PORT`'s is passed over (`settings.services.get_web_settings`)
+  `NEVRLAND_WEB_PORT`'s is passed over (`settings.services.get_web_settings`)
   and the launch says so, and `serve --port` refuses one outright — the
   address is printed before the bind. `serve --host` (`--any-host` for
   `0.0.0.0`) and `--port` set those two variables for their run
-  (`otaku.envvars`), so every reader of the address agrees.
-- **`web/` in otaku's home folder** (`custom.css`, `fonts/`) is the reader's
-  alone, never written by the app; the `--otk-*` tokens and documented
+  (`nevrland.envvars`), so every reader of the address agrees.
+- **`web/` in nevrland's home folder** (`custom.css`, `fonts/`) is the reader's
+  alone, never written by the app; the `--nvl-*` tokens and documented
   hooks are a public contract (`docs/web_tokens.md`), a rename a
   breaking change.
-- **A file added under `otaku/web/static/`** while otaku runs is served
+- **A file added under `nevrland/web/static/`** while nevrland runs is served
   only after a restart (the asset table is listed at import); an edit
   needs none.
-- **`otaku/web/api.yaml`** is updated by any change to `ROUTES`,
+- **`nevrland/web/api.yaml`** is updated by any change to `ROUTES`,
   `STREAMS` or a path the server holds, in the same commit, its
   `info.version` set to the app version the surface last changed in;
   `tests/test_architecture.py` holds the spec against the tables, path
@@ -102,7 +102,7 @@ install — but it says it in the product's shape, never a different one.
 Checking it is mechanical: capture the real answers over a throwaway
 app, ask the demo for the same paths, and diff the structures.
 
-"Rebuild the demos" means otaku.sh's `demos/build.sh <otaku checkout>`,
-fixtures included — never a build into this repo, whose `dist/` holds
+"Rebuild the demos" means `demo/README.md`'s procedure, fixtures
+included — never a build into this repo, whose `dist/` holds
 distribution files alone — and nothing site-specific, no tracker and no
 deploy detail, is ever added here.

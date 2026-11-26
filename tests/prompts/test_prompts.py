@@ -13,8 +13,8 @@ from dataclasses import fields
 from importlib.resources.abc import Traversable
 from typing import cast
 
-from otaku.formatting import toml_string
-from otaku.prompts import DEFAULTS, Prompts, file_of, read_template, with_prompt
+from nevrland.formatting import toml_string
+from nevrland.prompts import DEFAULTS, Prompts, file_of, read_template, with_prompt
 
 QUESTIONS = "tool_questions_prompt"
 

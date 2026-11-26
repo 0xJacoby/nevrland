@@ -1,6 +1,6 @@
-# Contributing to otaku
+# Contributing to nevrland
 
-otaku is a focused project — an LLM frontend for roleplay and creative writing.
+nevrland is a focused project — an LLM frontend for roleplay and creative writing.
 
 At this stage of the project, until the core features have fully settled, I gladly accept pull
 requests with bug fixes, but I'd like to add new features or update existing ones myself. Feel
@@ -8,7 +8,7 @@ free to request them in issues.
 
 ## Development setup
 
-otaku uses [uv](https://docs.astral.sh/uv/). With the repo cloned:
+nevrland uses [uv](https://docs.astral.sh/uv/). With the repo cloned:
 
 ```bash
 uv sync                      # create a venv and install runtime + dev deps
@@ -33,7 +33,7 @@ There are two suites, with a deliberate division of labor:
 - **Unit tests** (`tests/`, `make tests`) exist ONLY for pure functions — no disk, network,
   database, or terminal. They are written from a module's documented contract, never by reading
   its code, and the tree mirrors the package: `tests/context/test_assembler.py` covers
-  `otaku/context/assembler.py`. The one declared exception is
+  `nevrland/context/assembler.py`. The one declared exception is
   `tests/test_architecture.py`, whose subject is the source tree itself — it holds the
   package layout, so an import that crosses a layer fails the suite.
 - **Scenario tests** (`scenarios/`, `make scenarios`) play user stories against the real

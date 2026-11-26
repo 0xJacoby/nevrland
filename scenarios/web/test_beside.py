@@ -41,11 +41,11 @@ class TestBesideTheChat:
 
 def _free_port(monkeypatch) -> int:
     """A port nothing listens on, made the one the page is served at —
-    `OTAKU_WEB_PORT`, so no test reaches a real otaku's."""
+    `NEVRLAND_WEB_PORT`, so no test reaches a real nevrland's."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = int(probe.getsockname()[1])
-    monkeypatch.setenv("OTAKU_WEB_PORT", str(port))
+    monkeypatch.setenv("NEVRLAND_WEB_PORT", str(port))
     return port
 
 

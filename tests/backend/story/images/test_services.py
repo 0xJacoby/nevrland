@@ -4,7 +4,7 @@ reads, and which reference pictures go with it, in what order."""
 
 import pytest
 
-from otaku.backend.story.images.services import (
+from nevrland.backend.story.images.services import (
     compose_prompt,
     edit_prompt,
     order_references,
@@ -12,7 +12,7 @@ from otaku.backend.story.images.services import (
     scene_text,
     select_scene,
 )
-from otaku.store.schema import Character, Message
+from nevrland.store.schema import Character, Message
 
 
 class TestSelectScene:

@@ -11,14 +11,14 @@ import tomllib
 
 import pytest
 
-from otaku.context.cards import (
+from nevrland.context.cards import (
     CharacterProfile,
     bind,
     card_injections,
     card_to_wire,
     read_toml,
 )
-from otaku.store.story import InjectionPosition
+from nevrland.store.story import InjectionPosition
 
 # The block of a card none of whose fields came up.
 EMPTY = "((OOC: {name} alone.))"

@@ -5,9 +5,9 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from otaku.providers import ALL_CLIENTS, ProviderConfig, Registry, autoconfigure
-from otaku.providers.clients.generic import GenericClient
-from otaku.providers.clients.ollama import OllamaClient
+from nevrland.providers import ALL_CLIENTS, ProviderConfig, Registry, autoconfigure
+from nevrland.providers.clients.generic import GenericClient
+from nevrland.providers.clients.ollama import OllamaClient
 
 OLLAMA = ProviderConfig(name="ollama", url="http://localhost:11434/v1")
 GENERIC = ProviderConfig(name="generic", url="http://localhost:8080/v1")
@@ -56,14 +56,14 @@ class TestAutoconfigure:
     def test_a_local_engine_is_founded_on_the_host_the_variable_names(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """otaku apart from its engines — in a container — names the machine
-        they run on (`OTAKU_LOCAL_ENGINES_HOST`) in every local section it
+        """nevrland apart from its engines — in a container — names the machine
+        they run on (`NEVRLAND_LOCAL_ENGINES_HOST`) in every local section it
         founds; with no variable, `localhost`."""
         monkeypatch.delenv("OLLAMA_HOST", raising=False)
-        monkeypatch.delenv("OTAKU_LOCAL_ENGINES_HOST", raising=False)
+        monkeypatch.delenv("NEVRLAND_LOCAL_ENGINES_HOST", raising=False)
         founded = autoconfigure()
         assert {urlsplit(founded[name].url).hostname for name in self.LOCAL} == {"localhost"}
-        monkeypatch.setenv("OTAKU_LOCAL_ENGINES_HOST", "host.docker.internal")
+        monkeypatch.setenv("NEVRLAND_LOCAL_ENGINES_HOST", "host.docker.internal")
         founded = autoconfigure()
         for name in self.LOCAL:
             assert urlsplit(founded[name].url).hostname == "host.docker.internal", name
@@ -71,7 +71,7 @@ class TestAutoconfigure:
     def test_an_ollama_host_on_another_machine_stays_there(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("OTAKU_LOCAL_ENGINES_HOST", "host.docker.internal")
+        monkeypatch.setenv("NEVRLAND_LOCAL_ENGINES_HOST", "host.docker.internal")
         monkeypatch.setenv("OLLAMA_HOST", "box:11435")
         assert autoconfigure()["ollama"].url == "http://box:11435/v1"
 

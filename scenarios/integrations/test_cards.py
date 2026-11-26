@@ -9,9 +9,9 @@ popular and as old as can be found."""
 
 import pytest
 
-from otaku import __version__
-from otaku.backend.app.pictures.services import RawFile, read_picture
-from otaku.backend.formats.cards import (
+from nevrland import __version__
+from nevrland.backend.app.pictures.services import RawFile, read_picture
+from nevrland.backend.formats.cards import (
     CardError,
     is_charx,
     pack_charx,
@@ -19,11 +19,11 @@ from otaku.backend.formats.cards import (
     read_card,
     read_main_picture,
 )
-from otaku.integrations import Cards, CardSourceError
+from nevrland.integrations import Cards, CardSourceError
 
 pytestmark = [pytest.mark.live, pytest.mark.integration]
 
-USER_AGENT = f"otaku/{__version__}"
+USER_AGENT = f"nevrland/{__version__}"
 
 # One card per site, each a character's page as a reader copies it.
 CARDS = {
@@ -33,7 +33,7 @@ CARDS = {
     "pygmalion": "https://pygmalion.chat/character/870b199e-4a8d-4871-9b5b-7a639741b25a",
     "wyvern": "https://app.wyvern.chat/characters/_yejexLP13MAPHTCEnQD7F",
     "a file's own link": (
-        "https://raw.githubusercontent.com/enclavum/otaku/main/scenarios/fixtures/seraphina.png"
+        "https://raw.githubusercontent.com/0xJacoby/nevrland/main/scenarios/fixtures/seraphina.png"
     ),
 }
 # A picture on each of Civitai's two sites: a picture alone, no card.

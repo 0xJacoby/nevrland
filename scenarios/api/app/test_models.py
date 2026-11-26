@@ -11,12 +11,12 @@ import tomllib
 
 import pytest
 
-from otaku.backend.api import ModelRole, NotFound, Refused
-from otaku.backend.app.models.schemas import ParameterSetting
-from otaku.backend.app.models.services import PARAMETERS, THINK_MENU
-from otaku.backend.app.paths import Paths
-from otaku.terminal.api import models as api_models
-from otaku.terminal.screens import models as screen_models
+from nevrland.backend.api import ModelRole, NotFound, Refused
+from nevrland.backend.app.models.schemas import ParameterSetting
+from nevrland.backend.app.models.services import PARAMETERS, THINK_MENU
+from nevrland.backend.app.paths import Paths
+from nevrland.terminal.api import models as api_models
+from nevrland.terminal.screens import models as screen_models
 from scenarios.api.app.test_app import (
     _DOWN,
     _asks,

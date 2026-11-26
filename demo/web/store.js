@@ -1,4 +1,4 @@
-/* The demo's backend: what a real otaku keeps below both frontends, held
+/* The demo's backend: what a real nevrland keeps below both frontends, held
    in this tab's memory instead. Seeded from the captured fixtures — the
    real server's own answers over the shipped sample stories
    (`demo/capture_fixtures_web.py`) — changed by the same operations the
@@ -40,7 +40,7 @@ const WINDOW = 32768;
 const RESERVE = 194;
 const LABEL_WIDTH = 50;
 
-export const INSTALL = "install otaku from otaku.sh to do this for real";
+export const INSTALL = "install nevrland from github.com/0xJacoby/nevrland to do this for real";
 
 // ---------- the refusals ----------
 
@@ -528,11 +528,6 @@ export function updateWebSearch(key) {
   throw conflict(NOT_IN_DEMO("Saving a web search key"));
 }
 
-export function supportRequest(body) {
-  if (!body.trim()) throw invalid("Nothing to send: write what you need help with.");
-  throw conflict(NOT_IN_DEMO("Sending a support request"));
-}
-
 // ---------- the image studio ----------
 
 /* The studio as an install founds it (`app.studio.services`), copied: no
@@ -782,7 +777,7 @@ export function info(storyId = null) {
         ],
         note: "",
       },
-      { rows, note: `otaku ${state.version} — this is the scripted demo; ${INSTALL}.` },
+      { rows, note: `nevrland ${state.version} — this is the scripted demo; ${INSTALL}.` },
     ],
   };
 }
@@ -2136,7 +2131,7 @@ export function exportDocument(id) {
     text: [
       `# ${label}`,
       "",
-      "*Played in the otaku demo — a real otaku exports the full document, memory included.*",
+      "*Played in the nevrland demo — a real nevrland exports the full document, memory included.*",
       "",
       ...story.messages.map((row) => (row.role === "user" ? `> ${row.body}` : row.body)),
     ].join("\n\n"),
@@ -2149,7 +2144,7 @@ export function exportDocument(id) {
 export function importDocument(text, fileName) {
   if (!fileName.toLowerCase().endsWith(".txt")) {
     throw conflict(
-      `Only plain-text imports work in the demo — ${INSTALL} (SillyTavern chats and otaku exports included).`,
+      `Only plain-text imports work in the demo — ${INSTALL} (SillyTavern chats and nevrland exports included).`,
     );
   }
   const paragraphs = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

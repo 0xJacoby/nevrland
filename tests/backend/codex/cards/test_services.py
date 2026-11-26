@@ -13,8 +13,8 @@ import zipfile
 import pytest
 from PIL import Image
 
-from otaku.backend.codex.cards.services import prepare_card_file
-from otaku.backend.errors import Refused
+from nevrland.backend.codex.cards.services import prepare_card_file
+from nevrland.backend.errors import Refused
 
 
 class TestPrepareCardFile:

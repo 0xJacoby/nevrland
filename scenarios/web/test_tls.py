@@ -1,6 +1,6 @@
 """The page over TLS, and the pair it is served under.
 
-`cert/` is the one directory otaku writes into exactly once: an empty
+`cert/` is the one directory nevrland writes into exactly once: an empty
 one is generated into, and everything else there is somebody's decision
 that a launch must not overwrite. What running the app cannot show is
 WHICH file went out on the wire, and what became of the one that was
@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from otaku.web import ServeError
-from otaku.web.cert import get_context
+from nevrland.web import ServeError
+from nevrland.web.cert import get_context
 from scenarios.support.server import ModelServer
 from scenarios.web.conftest import Page, serving
 
@@ -24,7 +24,7 @@ class TestServingOverTls:
     def test_a_pair_is_generated_and_the_page_is_served_under_it(self, secure: Page) -> None:
         assert (secure.root / "cert" / "cert.pem").exists()
         assert (secure.root / "cert" / "key.pem").exists()
-        assert b"<title>otaku</title>" in secure.get("/")
+        assert b"<title>nevrland</title>" in secure.get("/")
 
     def test_the_certificate_on_disk_is_the_one_on_the_wire(self, secure: Page) -> None:
         assert (

@@ -11,10 +11,10 @@ import urllib.request
 
 import pytest
 
-from otaku.backend.app.settings.schemas import Settings
-from otaku.backend.errors import Invalid
-from otaku.backend.story.messages.schemas import Done
-from otaku.terminal.chat import stream
+from nevrland.backend.app.settings.schemas import Settings
+from nevrland.backend.errors import Invalid
+from nevrland.backend.story.messages.schemas import Done
+from nevrland.terminal.chat import stream
 from scenarios.support.harness import App, launch, set_config, set_config_provider
 from scenarios.support.server import ModelServer
 
@@ -128,7 +128,7 @@ class TestMaxContext:
 class TestServe:
     """`/set serve`: the page served beside the chat, on the address
     config.toml's [web] names — a free port here, so no test ever reaches
-    a real otaku's — and the switch kept in its [terminal] (`serve`), off
+    a real nevrland's — and the switch kept in its [terminal] (`serve`), off
     until asked."""
 
     def test_on_serves_the_page_and_off_stops_it(self, app: App, monkeypatch) -> None:
@@ -164,7 +164,7 @@ class TestServe:
             holder.bind(("127.0.0.1", port))
             holder.listen()
             app.play("/set serve on")
-        assert not _listening(port)  # nothing of otaku's took it
+        assert not _listening(port)  # nothing of nevrland's took it
         assert app.api.settings.terminal.get().serve is True
 
     def test_a_config_from_before_the_switch_gets_it_at_the_launch(self, app: App) -> None:
@@ -232,9 +232,9 @@ class TestVariables:
     def test_the_web_settings_are_the_variables_over_the_file(self, app: App, monkeypatch) -> None:
         before = app.api.settings.web.get().config
         assert (before.host, before.port, before.https) == ("localhost", 9600, False)
-        monkeypatch.setenv("OTAKU_WEB_HOST", "0.0.0.0")
-        monkeypatch.setenv("OTAKU_WEB_PORT", "9601")
-        monkeypatch.setenv("OTAKU_WEB_HTTPS", "on")
+        monkeypatch.setenv("NEVRLAND_WEB_HOST", "0.0.0.0")
+        monkeypatch.setenv("NEVRLAND_WEB_PORT", "9601")
+        monkeypatch.setenv("NEVRLAND_WEB_HTTPS", "on")
         after = app.api.settings.web.get().config
         assert (after.host, after.port, after.https) == ("0.0.0.0", 9601, True)
         config = app.paths.root / "configs" / "config.toml"
@@ -242,19 +242,19 @@ class TestVariables:
 
     def test_off_turns_off_what_the_file_turns_on(self, app: App, monkeypatch) -> None:
         set_config(app.paths.root, web_https=True, serve=True)
-        monkeypatch.setenv("OTAKU_WEB_HTTPS", "off")
-        monkeypatch.setenv("OTAKU_TERMINAL_SERVE", "off")
+        monkeypatch.setenv("NEVRLAND_WEB_HTTPS", "off")
+        monkeypatch.setenv("NEVRLAND_TERMINAL_SERVE", "off")
         assert app.api.settings.web.get().config.https is False
         assert app.api.settings.terminal.get().serve is False
 
     def test_the_terminal_serves_where_the_variable_says_so(self, app: App, monkeypatch) -> None:
-        monkeypatch.setenv("OTAKU_TERMINAL_SERVE", "on")
+        monkeypatch.setenv("NEVRLAND_TERMINAL_SERVE", "on")
         assert app.api.settings.terminal.get().serve is True
 
     def test_the_variables_password_signs_in_and_stays_out_of_the_file(
         self, app: App, monkeypatch
     ) -> None:
-        monkeypatch.setenv("OTAKU_WEB_PASSWORD", "under the stairs")
+        monkeypatch.setenv("NEVRLAND_WEB_PASSWORD", "under the stairs")
         assert app.api.settings.web.get().config.password
         app.api.settings.check_password("under the stairs")
         with pytest.raises(Invalid):
@@ -265,26 +265,26 @@ class TestVariables:
     def test_a_value_a_variable_cannot_hold_is_passed_over_and_said(
         self, app: App, monkeypatch
     ) -> None:
-        monkeypatch.setenv("OTAKU_WEB_PORT", "99999")
-        monkeypatch.setenv("OTAKU_WEB_HTTPS", "yes")
-        monkeypatch.setenv("OTAKU_TERMINAL_SERVE", "sometimes")
+        monkeypatch.setenv("NEVRLAND_WEB_PORT", "99999")
+        monkeypatch.setenv("NEVRLAND_WEB_HTTPS", "yes")
+        monkeypatch.setenv("NEVRLAND_TERMINAL_SERVE", "sometimes")
         relaunched = launch(app.paths.root, app.server)
         web = relaunched.api.settings.web.get().config
         assert (web.port, web.https) == (9600, False)
         assert relaunched.api.settings.terminal.get().serve is False
         notices = " ".join(relaunched.api.app.get().launch_facts.notices)
-        for name in ("OTAKU_WEB_PORT", "OTAKU_WEB_HTTPS", "OTAKU_TERMINAL_SERVE"):
+        for name in ("NEVRLAND_WEB_PORT", "NEVRLAND_WEB_HTTPS", "NEVRLAND_TERMINAL_SERVE"):
             assert name in notices, name
         relaunched.close()
 
 
 def _free_port(monkeypatch) -> int:
     """A port nothing listens on, made the one the page is served at —
-    `OTAKU_WEB_PORT`, the override a development server moves by."""
+    `NEVRLAND_WEB_PORT`, the override a development server moves by."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = int(probe.getsockname()[1])
-    monkeypatch.setenv("OTAKU_WEB_PORT", str(port))
+    monkeypatch.setenv("NEVRLAND_WEB_PORT", str(port))
     return port
 
 

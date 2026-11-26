@@ -16,7 +16,7 @@ an open block a leading slash is an inliner's place, never a command's.
 from prompt_toolkit.completion import CompleteEvent, Completion
 from prompt_toolkit.document import Document
 
-from otaku.terminal.prompt.completion import (
+from nevrland.terminal.prompt.completion import (
     CommandCompleter,
     InlinerCompleter,
     PictureCompleter,

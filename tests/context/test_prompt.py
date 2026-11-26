@@ -9,7 +9,7 @@ the text wire join back into exactly what is sent.
 
 from itertools import pairwise
 
-from otaku.context.prompt import (
+from nevrland.context.prompt import (
     IMAGE_TOKENS_ESTIMATE,
     AssembledPrompt,
     CardSent,
@@ -23,8 +23,8 @@ from otaku.context.prompt import (
     estimate_tokens,
     join,
 )
-from otaku.providers.openai.templates import PLAIN, TEXT_TEMPLATES
-from otaku.store.story import InjectionPosition
+from nevrland.providers.openai.templates import PLAIN, TEXT_TEMPLATES
+from nevrland.store.story import InjectionPosition
 
 CAT = WirePicture(b"cat", "image/jpeg")
 DOG = WirePicture(b"dog", "image/png")
@@ -150,7 +150,7 @@ class TestTheChatWire:
     def test_a_tools_result_goes_as_the_readers_turn(self) -> None:
         prompt = request(
             said("user", "Look it up."),
-            said("assistant", "```otk-search\ntides\n```"),
+            said("assistant", "```nvl-search\ntides\n```"),
             said("tool", "<<search: high at six>>"),
             said("assistant", "It is six."),
         )

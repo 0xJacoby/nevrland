@@ -6,7 +6,7 @@ engine's dictation runs one — kept across a read that states none."""
 
 import pytest
 
-from otaku.providers import (
+from nevrland.providers import (
     ModelCapabilities,
     ModelInfo,
     ModelKind,
@@ -14,9 +14,9 @@ from otaku.providers import (
     ProviderConfig,
     ProviderError,
 )
-from otaku.providers.http import Http
-from otaku.providers.openai.auth import OpenAIAuth
-from otaku.providers.openai.models import OpenAIModels
+from nevrland.providers.http import Http
+from nevrland.providers.openai.auth import OpenAIAuth
+from nevrland.providers.openai.models import OpenAIModels
 
 CONFIG = ProviderConfig(name="engine", url="http://127.0.0.1:9/v1")
 

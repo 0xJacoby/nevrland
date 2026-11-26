@@ -1,9 +1,9 @@
 ---
 paths:
-  - "otaku/store/**/*"
-  - "otaku/backend/app/pictures/*.py"
-  - "otaku/terminal/screens/dossier/**/*"
-  - "otaku/web/static/js/screens/dossier.js"
+  - "nevrland/store/**/*"
+  - "nevrland/backend/app/pictures/*.py"
+  - "nevrland/terminal/screens/dossier/**/*"
+  - "nevrland/web/static/js/screens/dossier.js"
 ---
 
 # The data model and the store
@@ -49,7 +49,7 @@ update, delete — then getters/setters (the getter before its setter), then
 all other methods, privates last.
 
 SQL formatting (`# fmt: off` around each `conn.execute` keeps the
-auto-formatter off it; E501 is ignored in `otaku/store/*` for these rows):
+auto-formatter off it; E501 is ignored in `nevrland/store/*` for these rows):
 
 - No triple quotes. An INSERT is one string row, `VALUES (...)` included;
   a SELECT keeps FROM on the same row when it reads as one statement.

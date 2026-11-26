@@ -9,7 +9,7 @@ Everything else survives byte for byte, and unparseable output is
 refused wholesale.
 """
 
-from otaku.settings.migrations.providers_file import move_providers_text, seal_api_keys
+from nevrland.settings.migrations.providers_file import move_providers_text, seal_api_keys
 
 BASE = (
     "[settings]\n"

@@ -5,8 +5,8 @@ while the wrapper waits."""
 import time
 from collections.abc import Iterator
 
-from otaku.providers import Chunk, Reasoning, Stats, Text
-from otaku.providers.smoothing import smoothen
+from nevrland.providers import Chunk, Reasoning, Stats, Text
+from nevrland.providers.smoothing import smoothen
 
 
 def _bursty() -> Iterator[Chunk]:

@@ -5,7 +5,7 @@ scenario territory now.)"""
 
 import tomllib
 
-from otaku.settings.config import Config
+from nevrland.settings.config import Config
 
 
 class TestToToml:

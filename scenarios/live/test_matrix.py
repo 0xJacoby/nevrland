@@ -12,7 +12,7 @@ counts; the balance where there is an account. Marked `live`; a case
 skips itself when its server is down or its key is not set. Same knobs
 as the other smokes: the local engines via scripts/live-providers.sh,
 the catalogs via OPENROUTER_API_KEY and NANOGPT_API_KEY, LM Studio via
-LMSTUDIO_API_KEY, a model per provider via OTAKU_LIVE_<PROVIDER>_MODEL.
+LMSTUDIO_API_KEY, a model per provider via NEVRLAND_LIVE_<PROVIDER>_MODEL.
 """
 
 import os
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers import (
+from nevrland.providers import (
     ALL_CLIENTS,
     Image,
     Locality,
@@ -31,43 +31,53 @@ from otaku.providers import (
     Text,
     reasoning,
 )
-from otaku.providers.clients.omlx import OmlxClient
+from nevrland.providers.clients.omlx import OmlxClient
 from scenarios.support.live import case_key, case_model
 
 pytestmark = pytest.mark.live
 
 CASES = [
-    ("llamacpp", "http://127.0.0.1:8080/v1", "", os.environ.get("OTAKU_LIVE_LLAMACPP_MODEL", "")),
-    ("koboldcpp", "http://127.0.0.1:5001/v1", "", os.environ.get("OTAKU_LIVE_KOBOLDCPP_MODEL", "")),
+    (
+        "llamacpp",
+        "http://127.0.0.1:8080/v1",
+        "",
+        os.environ.get("NEVRLAND_LIVE_LLAMACPP_MODEL", ""),
+    ),
+    (
+        "koboldcpp",
+        "http://127.0.0.1:5001/v1",
+        "",
+        os.environ.get("NEVRLAND_LIVE_KOBOLDCPP_MODEL", ""),
+    ),
     (
         "ollama",
         "http://127.0.0.1:11434/v1",
         "",
-        os.environ.get("OTAKU_TEST_MODEL", "ollama/gemma3").partition("/")[2],
+        os.environ.get("NEVRLAND_TEST_MODEL", "ollama/gemma3").partition("/")[2],
     ),
     (
         "omlx",
-        os.environ.get("OTAKU_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
+        os.environ.get("NEVRLAND_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
         "",
-        os.environ.get("OTAKU_LIVE_OMLX_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_OMLX_MODEL", ""),
     ),
     (
         "lmstudio",
         "http://127.0.0.1:1234/v1",
         "LMSTUDIO_API_KEY",
-        os.environ.get("OTAKU_LIVE_LMSTUDIO_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_LMSTUDIO_MODEL", ""),
     ),
     (
         "openrouter",
         "https://openrouter.ai/api/v1",
         "OPENROUTER_API_KEY",
-        os.environ.get("OTAKU_LIVE_OPENROUTER_MODEL", "google/gemma-4-26b-a4b-it"),
+        os.environ.get("NEVRLAND_LIVE_OPENROUTER_MODEL", "google/gemma-4-26b-a4b-it"),
     ),
     (
         "nanogpt",
         "https://nano-gpt.com/api/v1",
         "NANOGPT_API_KEY",
-        os.environ.get("OTAKU_LIVE_NANOGPT_MODEL", "google/gemma-4-26b-a4b-it"),
+        os.environ.get("NEVRLAND_LIVE_NANOGPT_MODEL", "google/gemma-4-26b-a4b-it"),
     ),
 ]
 _REQUIRED_KEYS = {"OPENROUTER_API_KEY", "NANOGPT_API_KEY"}

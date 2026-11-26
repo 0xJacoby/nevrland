@@ -1,15 +1,15 @@
 ---
 paths:
-  - "otaku/terminal/**/*"
-  - "otaku/context/syntax.py"
-  - "otaku/backend/story/language/*.py"
-  - "otaku/backend/story/tools.py"
-  - "otaku/web/static/js/play/language.js"
-  - "otaku/web/static/js/play/transcript.js"
-  - "otaku/web/static/js/composer.js"
-  - "otaku/web/static/js/commands.js"
-  - "otaku/web/static/js/screens/dossier.js"
-  - "otaku/web/static/js/screens/help.js"
+  - "nevrland/terminal/**/*"
+  - "nevrland/context/syntax.py"
+  - "nevrland/backend/story/language/*.py"
+  - "nevrland/backend/story/tools.py"
+  - "nevrland/web/static/js/play/language.js"
+  - "nevrland/web/static/js/play/transcript.js"
+  - "nevrland/web/static/js/composer.js"
+  - "nevrland/web/static/js/commands.js"
+  - "nevrland/web/static/js/screens/dossier.js"
+  - "nevrland/web/static/js/screens/help.js"
   - "tests/test_architecture.py"
 ---
 

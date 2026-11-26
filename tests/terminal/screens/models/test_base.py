@@ -6,7 +6,7 @@ the text drawn."""
 
 from dataclasses import dataclass
 
-from otaku.terminal.screens.models.base import cursor_line
+from nevrland.terminal.screens.models.base import cursor_line
 
 
 @dataclass(frozen=True)

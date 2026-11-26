@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from otaku.formatting import (
+from nevrland.formatting import (
     decode_text,
     flatten,
     format_context,

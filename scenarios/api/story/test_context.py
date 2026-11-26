@@ -4,8 +4,8 @@ carries, and how full it is — the figure the status row shows.
 
 import pytest
 
-from otaku.backend.api import InjectionPosition, Layout, NotFound, Refused
-from otaku.backend.app.paths import Paths
+from nevrland.backend.api import InjectionPosition, Layout, NotFound, Refused
+from nevrland.backend.app.paths import Paths
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config, set_config_provider
 

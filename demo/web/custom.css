@@ -27,7 +27,7 @@
      frozen. */
   background: oklch(0.55 0.13 55);
   color: oklch(0.984 0.005 95);
-  font: 600 0.72rem/1.4 var(--otk-font-mono, monospace);
+  font: 600 0.72rem/1.4 var(--nvl-font-mono, monospace);
   letter-spacing: 0.16em;
   text-indent: 0.16em; /* the last letter's tracking, given back */
   text-transform: uppercase;

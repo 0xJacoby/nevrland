@@ -29,8 +29,8 @@ turn is the newest.
 
 import random
 
-from otaku.context.syntax import DIRECTIONS, INLINERS, read, roll_dice, shown, spans, to_wire
-from otaku.store.schema import Message
+from nevrland.context.syntax import DIRECTIONS, INLINERS, read, roll_dice, shown, spans, to_wire
+from nevrland.store.schema import Message
 
 # What a v2 turn stores: the template, placeholders intact.
 ME = "<<{name} speaks>>\n{body}"

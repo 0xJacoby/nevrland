@@ -1,6 +1,6 @@
 # Security Policy
 
-otaku can store your stories **encrypted at rest** (AES-256-GCM, sealed client-side before
+nevrland can store your stories **encrypted at rest** (AES-256-GCM, sealed client-side before
 anything touches disk) and is built for people who run models locally because they care about
 privacy. Security reports are taken seriously.
 
@@ -9,7 +9,7 @@ privacy. Security reports are taken seriously.
 Please **do not open a public issue** for security vulnerabilities.
 
 Use GitHub's private vulnerability reporting instead — **Security → Report a vulnerability** on
-the repository: <https://github.com/0xJacoby/otaku/security/advisories/new>
+the repository: <https://github.com/0xJacoby/nevrland/security/advisories/new>
 
 You'll get an acknowledgement, and any fix or mitigation will be coordinated before public
 disclosure.
@@ -28,10 +28,10 @@ the OS keychain, `command` delegates to an external custodian (a password manage
 hardware-token tool), `passphrase` derives it and stores nothing, and `disk` (the zero-friction
 opt-out) leaves it on the same disk at mode `0600`.
 
-**On Windows, two of those are weaker.** otaku looks for a keychain by asking for macOS's
+**On Windows, two of those are weaker.** nevrland looks for a keychain by asking for macOS's
 `security` or Linux's `secret-tool`, and finds neither, so `keychain` is unavailable and a key
-otaku stores itself lands on disk instead — Windows' own credential store (DPAPI, Credential
-Manager) is not yet used. And the `0600` and `0700` modes otaku sets are POSIX permissions, which
+nevrland stores itself lands on disk instead — Windows' own credential store (DPAPI, Credential
+Manager) is not yet used. And the `0600` and `0700` modes nevrland sets are POSIX permissions, which
 Windows does not enforce: the key files and the directory holding them are readable by other
 accounts on the machine. If that matters to you on Windows, use `passphrase` (which stores
 nothing) or `command` (which hands custody to a tool you trust), and keep the home folder on a
@@ -42,7 +42,7 @@ It does **not** protect against:
 - an attacker who already has your logged-in user account and can run your key provider;
 - inspection of a running process's memory;
 - a compromised or malicious model server / network endpoint you've configured — story content
-  is sent to the model you point otaku at.
+  is sent to the model you point nevrland at.
 
 The request log seals its entries with the same cipher; with encryption off, it is plain
 text too: every prompt as sent, kept for 7 days (adjustable in the settings file) — deleting a
@@ -50,36 +50,34 @@ story leaves its wire history until then.
 
 ## What leaves the machine
 
-Your stories go to the model you point otaku at, and nowhere else. Beyond that, otaku contacts three
-services: one on its own, the other two only when you ask it to.
+Your stories go to the model you point nevrland at, and nowhere else. Beyond that, nevrland
+contacts two services: one on its own, the other only when you ask it to.
 
-- **The update check**: once a day, otaku asks GitHub which release is current, to name a newer
+- **The update check**: once a day, nevrland asks GitHub which release is current, to name a newer
   one at the next launch. The request carries nothing of yours beyond what any web request does
-  (your IP address), not even otaku's version. `check_updates = false` in `config.toml` turns it
+  (your IP address), not even nevrland's version. `check_updates = false` in `config.toml` turns it
   off.
 - **Web search**, a tool a story switches on: the model's search queries — written from your
   story — go to Tavily or Exa, whichever your key belongs to.
-- **A support request** sends what you typed, the email address you give, and the otaku version to
-  otaku.sh, which emails it on to the author through Resend.
 
 ## The web interface
 
-`otaku serve`, or the terminal UI after `/set serve on`, serves one open session to a browser. By
+`nevrland serve`, or the terminal UI after `/set serve on`, serves one open session to a browser. By
 default it listens on loopback, port 9600, over plain HTTP, and asks for no password: whoever can
 reach the port has the session — every story, the ability to play, and the provider fields. On
 loopback that means programs on this machine, and that is the design.
 
 Reaching it from another machine is a decision made in `configs/config.toml`'s `[web]` section,
-and two settings beside `host` exist for it. The `OTAKU_WEB_HOST`, `OTAKU_WEB_HTTPS` and
-`OTAKU_WEB_PASSWORD` environment variables override those keys. Docker's `compose.yaml` uses them
+and two settings beside `host` exist for it. The `NEVRLAND_WEB_HOST`, `NEVRLAND_WEB_HTTPS` and
+`NEVRLAND_WEB_PASSWORD` environment variables override those keys. Docker's `compose.yaml` uses them
 to listen on every interface, with no TLS and no password, and publishes the port to the network:
-set `OTAKU_WEB_PASSWORD` there before starting it anywhere others can reach.
+set `NEVRLAND_WEB_PASSWORD` there before starting it anywhere others can reach.
 
-- **`https = true`** serves over TLS. otaku generates a self-signed certificate into the state
+- **`https = true`** serves over TLS. nevrland generates a self-signed certificate into the state
   dir's `cert/` on first use and never writes over it after, so a certificate of your own
   (mkcert, `tailscale cert`) simply goes in its place. A self-signed certificate encrypts the
   connection but proves nothing about who is on the other end: every browser warns once, and
-  clicking through a warning you did not expect accepts an impersonator as readily as otaku.
+  clicking through a warning you did not expect accepts an impersonator as readily as nevrland.
 - **`password`** makes the page ask for one. The right password earns a signed token in an
   `HttpOnly`, `SameSite=Strict` cookie — kept 30 days when "stay signed in" is ticked, 4 hours
   when it is not. Every API request without a good token is refused (401); the
@@ -106,7 +104,7 @@ Loopback is not the whole defence either, because the browser that reads the pag
 everything else. Two guards sit in front of every request:
 
 - **DNS rebinding.** A name that resolves to 127.0.0.1 lets a page you are reading address your
-  otaku. A request whose `Host` is not this machine is refused (421) — except under a wildcard
+  nevrland. A request whose `Host` is not this machine is refused (421) — except under a wildcard
   bind, where answering to every name is the whole point.
 - **Cross-origin writes.** A form on another site can POST without a preflight, and a write does
   its damage without ever reading the answer. Every write must carry `Sec-Fetch-Site: same-origin`

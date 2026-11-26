@@ -5,9 +5,9 @@ of the character itself, in order, the first the main one.
 
 from dataclasses import replace
 
-from otaku.store.pictures import CardPicture, CardPictureKind
-from otaku.store.schema import Card, Message
-from otaku.store.story import StoryMode
+from nevrland.store.pictures import CardPicture, CardPictureKind
+from nevrland.store.schema import Card, Message
+from nevrland.store.story import StoryMode
 
 
 class TestMessage:

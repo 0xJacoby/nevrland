@@ -1,10 +1,10 @@
 """The completion half's class knowledge and its pure values: what the
 base promises of an engine's wire before an engine says otherwise."""
 
-from otaku.providers import ProviderConfig, Stats
-from otaku.providers.http import Http
-from otaku.providers.openai.completion import PROTOCOL_PARAMS, SAMPLER_PARAMS, OpenAICompletion
-from otaku.providers.openai.reasoning import EFFORT_KNOB
+from nevrland.providers import ProviderConfig, Stats
+from nevrland.providers.http import Http
+from nevrland.providers.openai.completion import PROTOCOL_PARAMS, SAMPLER_PARAMS, OpenAICompletion
+from nevrland.providers.openai.reasoning import EFFORT_KNOB
 
 CONFIG = ProviderConfig(name="engine", url="http://127.0.0.1:9/v1")
 

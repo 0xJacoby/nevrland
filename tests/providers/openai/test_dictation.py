@@ -4,10 +4,10 @@ says so — and which half each client builds."""
 
 import pytest
 
-from otaku.providers import ALL_CLIENTS, OpenAIDictation
-from otaku.providers.clients.llamacpp import LlamaCppDictation
-from otaku.providers.clients.nanogpt import NanoGptDictation
-from otaku.providers.clients.openrouter import OpenRouterDictation
+from nevrland.providers import ALL_CLIENTS, OpenAIDictation
+from nevrland.providers.clients.llamacpp import LlamaCppDictation
+from nevrland.providers.clients.nanogpt import NanoGptDictation
+from nevrland.providers.clients.openrouter import OpenRouterDictation
 
 
 class TestFormats:

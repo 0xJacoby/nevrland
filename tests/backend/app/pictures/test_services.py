@@ -14,9 +14,9 @@ import io
 import pytest
 from PIL import Image
 
-from otaku.backend.app.pictures import services as pictures
-from otaku.backend.app.pictures.services import RawFile
-from otaku.backend.errors import Refused
+from nevrland.backend.app.pictures import services as pictures
+from nevrland.backend.app.pictures.services import RawFile
+from nevrland.backend.errors import Refused
 
 ICC = b"not a real profile, but bytes the container carries as one"
 

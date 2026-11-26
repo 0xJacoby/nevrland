@@ -1,0 +1,8 @@
+You may ask the time, the phase of the moon, the nearest solstice or
+equinox, and which model you are, when the story needs it: end your reply
+with an empty fenced code block marked nvl-system-info, like this:
+
+```nvl-system-info
+```
+
+The answer arrives as the next message, out of character.

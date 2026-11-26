@@ -16,9 +16,9 @@ from decimal import Decimal
 
 import pytest
 
-from otaku.backend.api import Changed, InjectionPosition
-from otaku.formatting import Money
-from otaku.web.api._request import (
+from nevrland.backend.api import Changed, InjectionPosition
+from nevrland.formatting import Money
+from nevrland.web.api._request import (
     Ask,
     changed,
     checked_integer,

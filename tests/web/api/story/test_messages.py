@@ -10,8 +10,8 @@ what the status row says, the reply's report its facts and its notice.
 from dataclasses import replace
 from typing import get_args
 
-from otaku.backend.api import Actor, JoinType
-from otaku.backend.story.messages.schemas import (
+from nevrland.backend.api import Actor, JoinType
+from nevrland.backend.story.messages.schemas import (
     AssistantMessage,
     AssistantReasoning,
     AssistantText,
@@ -26,11 +26,11 @@ from otaku.backend.story.messages.schemas import (
     UserMessage,
     _as_message,
 )
-from otaku.backend.story.messages.schemas import Message as Handed
-from otaku.backend.story.messages.services import _listed
-from otaku.providers import Stats
-from otaku.store.schema import Message
-from otaku.web.api.story.messages import event
+from nevrland.backend.story.messages.schemas import Message as Handed
+from nevrland.backend.story.messages.services import _listed
+from nevrland.providers import Stats
+from nevrland.store.schema import Message
+from nevrland.web.api.story.messages import event
 
 
 class TestEvent:
@@ -101,7 +101,7 @@ class TestEvent:
     def test_an_assistant_message_carries_the_body_as_stored_and_its_split(self) -> None:
         # A question the reply ended on is in the segments, read: the
         # page draws it from there.
-        body = "Creak.\n```otk-question\nGo in?\n1. Yes\n```"
+        body = "Creak.\n```nvl-question\nGo in?\n1. Yes\n```"
         (reply,) = handed(Message(role="assistant", body=body))
         message = event(AssistantMessage(reply))["message"]
         assert message["body"] == body
@@ -110,7 +110,7 @@ class TestEvent:
 
     def test_a_tool_message_carries_the_tools_label_and_its_result_verbatim(self) -> None:
         call, result = handed(
-            Message(role="assistant", body="```otk-web-search\ntides\n```"),
+            Message(role="assistant", body="```nvl-web-search\ntides\n```"),
             Message(role="tool", kind="tool", body="Tides: high.", provider="web-search"),
         )
         message = event(ToolMessage(result))["message"]
@@ -167,7 +167,7 @@ def handed(*rows: Message) -> list[Handed]:
 
 
 def _call() -> AssistantToolCall:
-    """A piece of a call otaku runs, as the backend tells it."""
+    """A piece of a call nevrland runs, as the backend tells it."""
     return AssistantToolCall(
         "web-search", "tides", False, "Web search", Actor.SYSTEM, "calling the web search tool"
     )

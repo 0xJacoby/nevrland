@@ -1,7 +1,7 @@
 """The image studio's services, where the answer is pure: what a `.env`
 file's text holds."""
 
-from otaku.backend.app.studio.services import parse_env
+from nevrland.backend.app.studio.services import parse_env
 
 
 class TestParseEnv:

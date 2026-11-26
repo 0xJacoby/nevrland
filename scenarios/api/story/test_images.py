@@ -24,13 +24,13 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from otaku import envvars
-from otaku.backend.api import Conflict, Invalid, NotFound
-from otaku.backend.app.studio.schemas import ImageJob, ImageQueueReport
-from otaku.backend.story.images.schemas import Image as StoryImage
-from otaku.backend.story.images.schemas import RawFile
-from otaku.web import api as web_api
-from otaku.web.server import Hooks
+from nevrland import envvars
+from nevrland.backend.api import Conflict, Invalid, NotFound
+from nevrland.backend.app.studio.schemas import ImageJob, ImageQueueReport
+from nevrland.backend.story.images.schemas import Image as StoryImage
+from nevrland.backend.story.images.schemas import RawFile
+from nevrland.web import api as web_api
+from nevrland.web.server import Hooks
 from scenarios.support.harness import App
 from scenarios.support.server import ModelServer
 from scenarios.web.conftest import serving
@@ -251,7 +251,7 @@ class TestFailures:
             raise RuntimeError("boom")
 
         with monkeypatch.context() as patched:
-            patched.setattr("otaku.backend.story.images.services.compose_prompt", broken)
+            patched.setattr("nevrland.backend.story.images.services.compose_prompt", broken)
             job = _paint(app, source="custom", prompt="A kite.")
         assert job.status == "failed" and job.error
         assert any(b"boom" in file.read_bytes() for file in app.paths.logs_dir.rglob("*.log"))
@@ -501,7 +501,7 @@ class TestPage:
         self, server: ModelServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         lines: list[str] = []
-        served = importlib.import_module("otaku.web.run")  # `otaku.web.run` names a function
+        served = importlib.import_module("nevrland.web.run")  # `nevrland.web.run` names a function
         monkeypatch.setattr(
             served, "Hooks", lambda **hooks: Hooks(**{**hooks, "show": lines.append})
         )

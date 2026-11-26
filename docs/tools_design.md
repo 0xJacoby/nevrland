@@ -1,9 +1,9 @@
-# otaku — tool calls
+# nevrland — tool calls
 
-A model uses a tool by writing a block in its reply. otaku owns the convention: the block is a
-fenced code block whose info string names the tool, the reply is read by otaku's own parser, and
+A model uses a tool by writing a block in its reply. nevrland owns the convention: the block is a
+fenced code block whose info string names the tool, the reply is read by nevrland's own parser, and
 the API's `tools` field is never sent. Four tools exist: a question the reader answers, a note
-the model keeps for itself, and two that otaku runs and answers itself, system info and web
+the model keeps for itself, and two that nevrland runs and answers itself, system info and web
 search.
 
 ## The decision
@@ -20,7 +20,7 @@ and attaches a parser only when the template carries a marker it knows (`[TOOL_C
 Mistral, `<|tool_call>` for Gemma 4, and so on, in mlx_lm's `_infer_tool_parser`); a template
 without one renders nothing for the field and no call is ever parsed, so the field is silently
 dropped. omlx's own docstring calls its tool calling "prompt-driven plus output parsing". Native
-tool calling is the same convention with the engine's parser in place of otaku's, and it works
+tool calling is the same convention with the engine's parser in place of nevrland's, and it works
 only where the engine has one.
 
 ## The models
@@ -51,13 +51,13 @@ no, and that is the population the product serves.
 
 ## The syntax
 
-A call is a fenced code block whose info string is `otk-` and the tool's name, words of letters
-joined by single hyphens (`otk-web-search`). A question, always the last thing in the reply:
+A call is a fenced code block whose info string is `nvl-` and the tool's name, words of letters
+joined by single hyphens (`nvl-web-search`). A question, always the last thing in the reply:
 
 ````
 The door creaks on its hinges, and the hall beyond is dark.
 
-```otk-question
+```nvl-question
 Go in?
 1. Yes
 2. No, wait for Mara
@@ -67,7 +67,7 @@ Go in?
 A note, anywhere in the reply:
 
 ````
-```otk-note
+```nvl-note
 Toln recognized the seal. Saying nothing yet.
 ```
 The hall glows as she steps in.
@@ -75,15 +75,15 @@ The hall glows as she steps in.
 
 The grammar is three rules, and the parser keeps one piece of state, the name of the open call:
 
-- A line opening with a fence and an `otk-` info string opens a call. A call already open ends
-  first. A plain fence that may be open does not matter, because otaku never tracks plain
+- A line opening with a fence and an `nvl-` info string opens a call. A call already open ends
+  first. A plain fence that may be open does not matter, because nevrland never tracks plain
   fences: they are prose.
 - A bare fence line ends the open call. With no call open it is prose, whatever it opens or
   closes for a markdown viewer.
 - A fence with any other info string is prose outside a call and content inside one, as a
   markdown viewer reads it.
 
-The info string carries the namespace: what makes a block a call is the `otk-` prefix and
+The info string carries the namespace: what makes a block a call is the `nvl-` prefix and
 nothing else, no list of tools consulted, so a call stays one in a build that never heard of its
 tool, and a body keeps its fences for good while the tools come and go between builds. Which
 tools there are, who answers each, and how its inside is read is the backend's
@@ -92,12 +92,12 @@ teaches the model to use it, is a story setting's (`backend.story.settings.servi
 
 A tool that is off does not exist for the model: its prompt is not injected, and every call of
 it leaves the wire, past ones included — the wire carries the calls of the tools that are on and
-nothing else, while the stored body keeps them all. otaku neither poses nor runs a call of a tool
+nothing else, while the stored body keeps them all. nevrland neither poses nor runs a call of a tool
 that is off, and the reply does not end at one.
 
 A fence is only a fence at the start of a line, and the closing one stands alone on its line, so
 the parser is line-based: a line still arriving is held until its newline decides it. A model
-that forgets to close an ordinary fence loses nothing: the next `otk-` fence line opens its call
+that forgets to close an ordinary fence loses nothing: the next `nvl-` fence line opens its call
 regardless, and the call reaches the reader. A markdown viewer draws a call as a code box with
 the info string hidden, visibly not story; in plain text it is what any reader of markdown
 expects.
@@ -105,8 +105,8 @@ expects.
 ## Ending the reply
 
 A tool the reader answers ends the reply at its closing fence: the parser reports the piece the
-closing fence ended, otaku closes the stream, and whatever arrives after is dropped. The rule is
-otaku's, so it is the same on every engine and on the generic provider, and nothing rides the
+closing fence ended, nevrland closes the stream, and whatever arrives after is dropped. The rule is
+nevrland's, so it is the same on every engine and on the generic provider, and nothing rides the
 wire for it: no stop parameter, no cap on how many tools may end a reply, and a model's
 reasoning cannot trip it, since the parser reads content deltas alone.
 
@@ -115,9 +115,9 @@ that ended on a question has no token counts: its stats line carries the time al
 cut by Ctrl+C does. A few tokens are generated before the abort lands, and the engine must honour
 a disconnect, which the Ctrl+C path already relies on.
 
-## Tools otaku runs
+## Tools nevrland runs
 
-System info and web search are `Actor.SYSTEM` tools: otaku answers the call itself. A system info
+System info and web search are `Actor.SYSTEM` tools: nevrland answers the call itself. A system info
 call is empty, and answers the local time and weekday, the moon's phase, the nearest solstice or
 equinox and the model's name — nothing that tells where the machine is or what it runs. A web
 search call holds the query, and answers the top results' snippets, cut to a character budget,
@@ -125,7 +125,7 @@ from the engine the one web search key belongs to; a search that fails answers t
 says why, and the model reads it.
 
 Such a call ends the reply as a question does, and then the play goes on. The reply is recorded
-as it stands, ending at the call with its closing fence; otaku runs the tool; the result is
+as it stands, ending at the call with its closing fence; nevrland runs the tool; the result is
 recorded as a turn of its own, role and kind `tool`, the tool's name its provider; and the model
 is asked again over the story as it now stands. Three rounds at most: the last result is recorded
 but not asked about. A regenerate or a later turn sees what the model saw, because the result is

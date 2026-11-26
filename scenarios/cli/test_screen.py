@@ -11,7 +11,7 @@ Minutes, not seconds: every check launches a second app for its echo. So
 the module is `slow` besides `cli`: `make regressions` runs it, and any
 other run leaves it out with `-m "not slow"`. A check that fails says
 what tracing it takes: the seed of the fake model's picks
-(`OTAKU_SCREEN_SEED` replays it), the live screen and a fresh launch's,
+(`NEVRLAND_SCREEN_SEED` replays it), the live screen and a fresh launch's,
 and the last bytes written.
 """
 
@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from otaku.backend.api import Layout
+from nevrland.backend.api import Layout
 from scenarios.support.emulator import (
     COLS,
     CTRL_C,
@@ -230,7 +230,7 @@ class TestStoryMode:
         # the terminal wrapping letter by letter
         start = (term.cursor[1] + len(said) + 1) % term.cols
         sentence = _filling(term.cols - start if term.cols - start >= 20 else 2 * term.cols - start)
-        call = "```otk-system-info\n```"
+        call = "```nvl-system-info\n```"
 
         def script(body: dict[str, Any]) -> str | tuple[str, str]:
             messages = body.get("messages") or []
@@ -415,7 +415,7 @@ class Played:
 
     def __init__(self, tmp_path: Path) -> None:
         # the fake model's picks from a seed a failure names, to replay them
-        _SEED[0] = int(os.environ.get("OTAKU_SCREEN_SEED") or random.randrange(1_000_000))
+        _SEED[0] = int(os.environ.get("NEVRLAND_SCREEN_SEED") or random.randrange(1_000_000))
         random.seed(_SEED[0])
         self.server = model_server()
         self._tmp_path = tmp_path
@@ -530,7 +530,7 @@ def _evidence(term: Emulated) -> str:
     rows, _ = echo(term.root, rows=term.rows, cols=term.cols)
     return "\n".join(
         [
-            f"seed {_SEED[0]} (OTAKU_SCREEN_SEED={_SEED[0]} replays its picks)",
+            f"seed {_SEED[0]} (NEVRLAND_SCREEN_SEED={_SEED[0]} replays its picks)",
             "--- the live screen ---",
             *(f"{n:2}|{row}" for n, row in enumerate(term.lines())),
             "--- a fresh launch's ---",

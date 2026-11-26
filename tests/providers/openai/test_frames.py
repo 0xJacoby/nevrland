@@ -1,7 +1,13 @@
 """How a frame is read: the deltas of each wire, the usage report, and a
 frame that is trouble instead of content."""
 
-from otaku.providers.openai.frames import chat_delta, completion_delta, finish, read_usage, trouble
+from nevrland.providers.openai.frames import (
+    chat_delta,
+    completion_delta,
+    finish,
+    read_usage,
+    trouble,
+)
 
 
 class TestChatDelta:

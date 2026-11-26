@@ -1,9 +1,8 @@
 # The integrations against the real services they ask
 # (scenarios/integrations, marked `integration`): every card site, each web
-# search engine whose key is a repository secret, the support desk. A service changes on its own
-# schedule, never on a push, so this runs twice a week and by hand, apart
-# from CI: a red run here means a service changed, and nothing else waits
-# on it.
+# search engine whose key is a repository secret. A service changes on its own schedule, never on
+# a push, so this runs twice a week and by hand, apart from CI: a red run here means a service
+# changed, and nothing else waits on it.
 name: Integrations
 
 on:

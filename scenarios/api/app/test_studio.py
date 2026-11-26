@@ -21,12 +21,12 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from otaku import envvars
-from otaku.backend.api import Invalid, NotFound, Refused
-from otaku.backend.app import gallery
-from otaku.backend.app.studio.schemas import RawFile, Reference, StudioSettings
-from otaku.integrations import ImageGeneration
-from otaku.web import api as web_api
+from nevrland import envvars
+from nevrland.backend.api import Invalid, NotFound, Refused
+from nevrland.backend.app import gallery
+from nevrland.backend.app.studio.schemas import RawFile, Reference, StudioSettings
+from nevrland.integrations import ImageGeneration
+from nevrland.web import api as web_api
 from scenarios.support.harness import App, launch
 from scenarios.support.server import ModelServer
 

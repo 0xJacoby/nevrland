@@ -3,7 +3,7 @@ a fork of another, a document imported twice, a title typed twice. And
 counting a message's words: a run between spaces holding a letter or a
 digit, each Chinese or Japanese character a word of its own."""
 
-from otaku.store.ops.stories import _count_words, unique_title
+from nevrland.store.ops.stories import _count_words, unique_title
 
 
 class TestUniqueTitle:

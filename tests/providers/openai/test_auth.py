@@ -3,11 +3,11 @@ uncovers the other, and the header carries whichever it is."""
 
 import pytest
 
-from otaku.providers import KeySource, ProviderConfig
-from otaku.providers.http import Http
-from otaku.providers.openai.auth import OpenAIAuth
+from nevrland.providers import KeySource, ProviderConfig
+from nevrland.providers.http import Http
+from nevrland.providers.openai.auth import OpenAIAuth
 
-VARIABLE = "OTAKU_TEST_ENGINE_KEY"
+VARIABLE = "NEVRLAND_TEST_ENGINE_KEY"
 
 
 def _auth(key: str = "") -> OpenAIAuth:

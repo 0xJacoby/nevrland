@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from otaku.backend.app.image_queue import Job, badge, next_job, refusal
+from nevrland.backend.app.image_queue import Job, badge, next_job, refusal
 
 
 class TestNextJob:

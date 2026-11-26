@@ -1,0 +1,858 @@
+<!doctype html>
+<!-- `data-booting` until the page knows whether a password is asked for:
+     the shell stays unseen, so a sign-in does not open over a page that
+     has already flashed up behind it (`app.boot` takes it off). -->
+<html lang="en" data-booting>
+<head>
+<meta charset="utf-8">
+<!-- `interactive-widget`: an on-screen keyboard shrinks the page, top bar
+     kept, rather than sliding it up — where a browser honours it (Android
+     now; Safari has it in WebKit but not yet shipped) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>nevrland</title>
+<!-- The tab's mark: the accent square, and the greyed copy
+     `shell.disconnected` swaps in when nevrland stops. -->
+<!-- Added to a home screen, the page opens as an app of its own, without the
+     browser's bars. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20x='3'%20y='3'%20width='10'%20height='10'%20fill='%23b06636'/%3E%3C/svg%3E" data-offline="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20x='3'%20y='3'%20width='10'%20height='10'%20fill='%23a0a0a0'/%3E%3C/svg%3E">
+<!-- The reader's theme pin, "dark" or "light", applied before the first
+     paint so a pinned page never flashes the other way: the switch in the
+     spine keeps it in this browser's storage, and `data-theme` on <html>
+     is what the stylesheet reads (docs/web_tokens.md); absent, the page
+     follows the OS. Inline on purpose — a module would run after the
+     first frame. -->
+<script>try { var t = localStorage.getItem("nevrland-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="app.css">
+<!-- The reader's own styles, loaded last so anything in them wins. Served from
+     the home folder (web/custom.css); an empty stylesheet when there is none. -->
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+
+<!-- =========================================================================
+     SHELL — the spine, the contents, and the page. Everything nevrland has to
+     SAY goes to the one status line at the foot of the contents: what the
+     worker is doing, what a command answered, and that the server went away.
+     ====================================================================== -->
+<div class="nvl-app">
+  <nav class="nvl-spine" aria-label="Application">
+    <span class="nvl-spine__mark"></span>
+    <div class="nvl-spine__name"><span>nevrland · <span data-fact="version"></span> · a roleplay app</span></div>
+    <button type="button" class="nvl-spine__toggle" id="nvl-rail-toggle" aria-controls="nvl-rail" aria-expanded="false">contents</button>
+    <!-- the theme switch: sun above, moon below, the knob between; the words
+         are drawn, the state is on <html> (docs/web_tokens.md) -->
+    <div class="nvl-theme">
+      <span class="nvl-theme__word" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="3.7" fill="currentColor"></circle><g stroke="currentColor" stroke-width="1.45"><line x1="8" y1="0.5" x2="8" y2="2.8"></line><line x1="8" y1="13.2" x2="8" y2="15.5"></line><line x1="0.5" y1="8" x2="2.8" y2="8"></line><line x1="13.2" y1="8" x2="15.5" y2="8"></line><line x1="2.7" y1="2.7" x2="4.35" y2="4.35"></line><line x1="11.65" y1="11.65" x2="13.3" y2="13.3"></line><line x1="2.7" y1="13.3" x2="4.35" y2="11.65"></line><line x1="11.65" y1="4.35" x2="13.3" y2="2.7"></line></g></svg></span>
+      <button type="button" class="nvl-switch" data-theme-switch role="switch" aria-checked="false" aria-label="Dark theme"><span class="nvl-switch__knob"></span></button>
+      <span class="nvl-theme__word" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M13.6 10.4A6.4 6.4 0 0 1 5.6 2.4 6.4 6.4 0 1 0 13.6 10.4Z" fill="currentColor"></path></svg></span>
+    </div>
+    <!-- full screen, for a touch screen's few lines more: shown only where
+         the browser can do it (`shell.wireFullscreen`) -->
+    <button type="button" class="nvl-fullscreen" data-fullscreen aria-pressed="false" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.45"></path></svg></button>
+    <div class="nvl-spine__dots" aria-hidden="true">
+      <span class="nvl-spine__dot" aria-current="true"></span>
+      <span class="nvl-spine__dot"></span>
+      <span class="nvl-spine__dot"></span>
+    </div>
+  </nav>
+
+  <nav class="nvl-rail" id="nvl-rail" aria-label="Contents">
+    <div class="nvl-rail__head"><span class="nvl-eyebrow">Contents</span></div>
+    <!-- the folio numerals are counted by the stylesheet, not typed here -->
+    <div class="nvl-toc">
+      <!-- the codex's cards: a page screen of its own, no command yet — the
+           terminal's to come -->
+      <button type="button" class="nvl-toc__row nvl-toc__row--lead" data-characters><span>Characters</span></button>
+      <button type="button" class="nvl-toc__row nvl-toc__row--lead" data-command="/stories"><span>Stories</span></button>
+      <span class="nvl-toc__gap"></span>
+      <button type="button" class="nvl-toc__row" data-command="/system"><span>Premise</span></button>
+      <button type="button" class="nvl-toc__row" data-goto="messages"><span>Messages</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/lore"><span>Scenes</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/cast"><span>Cast</span></button>
+      <button type="button" class="nvl-toc__row" data-goto="tools"><span>Tools</span></button>
+      <span class="nvl-toc__gap"></span>
+      <button type="button" class="nvl-toc__row" data-command="/model"><span>Models</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/balance"><span>Balance</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/context"><span>Context</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/usage"><span>Usage</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/info"><span>Info</span></button>
+      <span class="nvl-toc__gap"></span>
+      <button type="button" class="nvl-toc__row" data-command="/set"><span>Settings</span></button>
+      <button type="button" class="nvl-toc__row" data-command="/help"><span>Help</span></button>
+      <!-- Only ever drawn when a password is set and the reader is through
+           it. Not a command: the terminal has no session to leave. -->
+      <span class="nvl-toc__gap" data-signed-in hidden></span>
+      <button type="button" class="nvl-toc__row" data-sign-out hidden><span>Sign out</span></button>
+    </div>
+
+    <!-- HOW THE TRANSCRIPT IS READ. The same turns, three layouts: a
+         continuous text, a manuscript, or a chat. The choice is the
+         story's; `shell.js` shows it and answers the glyphs. -->
+    <div class="nvl-modes" role="group" aria-label="Transcript layout">
+      <span class="nvl-modes__mark" aria-hidden="true">&#8942;</span>
+      <span class="nvl-modes__label">Layout</span>
+      <span class="nvl-modes__group">
+        <button type="button" class="nvl-mode" data-transcript-mode="novel" aria-pressed="false" title="Novel" aria-label="Novel" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><line x1="1.5" y1="2.5" x2="6.5" y2="2.5"></line><line x1="4" y1="2.5" x2="4" y2="8"></line><line x1="9" y1="4" x2="14.5" y2="4"></line><line x1="9" y1="8" x2="14.5" y2="8"></line><line x1="1.5" y1="12" x2="11" y2="12"></line></g></svg></button>
+        <button type="button" class="nvl-mode" data-transcript-mode="canvas" aria-pressed="false" title="Canvas" aria-label="Canvas"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><line x1="1.5" y1="4" x2="14.5" y2="4"></line><line x1="1.5" y1="8" x2="14.5" y2="8"></line><line x1="1.5" y1="12" x2="11" y2="12"></line></g></svg></button>
+        <button type="button" class="nvl-mode" data-transcript-mode="manuscript" aria-pressed="true" title="Manuscript" aria-label="Manuscript"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><line x1="1.5" y1="3.5" x2="14.5" y2="3.5"></line><line x1="5" y1="8" x2="11" y2="8"></line><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"></line></g></svg></button>
+        <button type="button" class="nvl-mode" data-transcript-mode="chat" aria-pressed="false" title="Chat" aria-label="Chat"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><line x1="1.5" y1="3.5" x2="9.5" y2="3.5"></line><line x1="6.5" y1="8" x2="14.5" y2="8"></line><line x1="1.5" y1="12.5" x2="9.5" y2="12.5"></line></g></svg></button>
+      </span>
+    </div>
+
+    <!-- STATUS. One reserved line: it holds its height when empty, so nothing
+         jumps. The lamp says what nevrland is doing — answering, working,
+         gone — and the text is whatever nevrland last had to say. -->
+    <div class="nvl-status nvl-status--idle" role="status" aria-live="polite">
+      <span class="nvl-status__lamp"></span>
+      <span class="nvl-status__text"></span>
+      <button type="button" class="nvl-status__action" hidden></button>
+    </div>
+
+    <!-- The model in the corner is where a reader looks to check it and
+         reaches to change it: the foot IS the picker's button. -->
+    <button type="button" class="nvl-rail__foot" data-command="/model">
+      <span class="nvl-rail__model" data-fact="model"></span>
+      <span data-fact="provider"></span>
+    </button>
+  </nav>
+
+  <main class="nvl-main">
+    <article class="nvl-page">
+      <header class="nvl-runhead">
+        <span class="nvl-runhead__title" data-fact="story"></span>
+        <span class="nvl-runhead__folio" data-fact="turns"></span>
+      </header>
+
+      <!-- Turns are appended here as ordinary flow children: a reply is an
+           <article class="nvl-reply"> of prose, carrying its `.nvl-verbose`
+           stats line and its `.nvl-generating__status` pulled up against
+           it; a played line is a .nvl-turn interjection; a failure an
+           .nvl-error block; and .nvl-gap is the space the flow holds open
+           after an undo, so the page does not move under the reader. -->
+      <div class="nvl-transcript" data-transcript="manuscript" role="log" aria-live="polite">
+      </div>
+
+      <footer class="nvl-composer">
+        <!-- what refused the line just typed, above the box it was typed in;
+             absent while there is nothing wrong. The sentence is the backend's,
+             drawn by status.js beside the status line's own. -->
+        <p class="nvl-composer__error" role="alert" hidden></p>
+
+        <!-- the prefix menu: the story's own typed openers, from the shared
+             table's syntax rows — built by composer.js, never hand-listed -->
+        <div class="nvl-prefixes" role="listbox" aria-label="Prefixes" hidden></div>
+
+        <!-- pictures staged for the next line: previews are the browser's own,
+             nothing reaches nevrland before Send. Absent when empty. Built by
+             composer.js. -->
+        <div class="nvl-attach" hidden></div>
+
+        <div class="nvl-composer__row">
+          <div class="nvl-composer__input">
+            <label class="nvl-label" for="nvl-msg" hidden>Your next turn</label>
+            <textarea id="nvl-msg" rows="1" placeholder="Write what happens next&hellip;"></textarea>
+            <!-- DICTATION. While the composer has data-dictating="true" a level and
+                 the elapsed time sit at the end of the writing line. Nothing is
+                 transcribed until listening stops, so the line holds only what the
+                 reader typed before clicking the mic, or its placeholder.
+                 TRANSCRIBING. data-dictating="transcribing" after the mic is clicked
+                 again, until the text arrives: the listening widget stays in place,
+                 the same nine bars turn grey and a single peak travels across
+                 them. The typed text stays. Driven by dictation.js. -->
+            <div class="nvl-dictation" role="status" aria-label="Listening">
+              <span class="nvl-dictation__level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="nvl-dictation__time">0:00</span>
+            </div>
+          </div>
+          <div class="nvl-composer__verbs">
+            <!-- Send while the box is the reader's, Stop while the model has
+                 it: one place, because they are one turn. Regen and Undo act
+                 on the last exchange, which is why they live beside it. -->
+            <!-- revert: takes back the last Regen or Undo — shown after one,
+                 while there is something to take back, never while a reply
+                 is being written; it fades on its own. First of the verbs,
+                 so the ones it stands left of never move -->
+            <button type="button" class="nvl-revert" data-revert title="Revert the last regen" aria-label="Revert the last regen" hidden><svg class="nvl-revert__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+            <!-- the pictures door, a clip at Send's left: shown only while the
+                 model in use can see (the facts' `can_attach`) -->
+            <button type="button" class="nvl-attach-btn" data-attach aria-label="Attach pictures" title="Attach pictures" hidden><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path d="M13.6 7.2 8.1 12.7a3.4 3.4 0 0 1-4.8-4.8l6-6a2.2 2.2 0 0 1 3.1 3.1l-6 6a1 1 0 0 1-1.4-1.4l5.3-5.3" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            <!-- the microphone, beside the clip: a click starts, another stops, and
+                 what was said is written into the box; shown while a model is
+                 saved for dictation (the facts' `can_dictate`) -->
+            <button type="button" class="nvl-mic-btn" data-dictate aria-label="Dictate" title="Dictate" hidden><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><rect class="nvl-mic-btn__capsule" x="5.6" y="1.6" width="4.8" height="8.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.05"></rect><path d="M3.4 7.6a4.6 4.6 0 0 0 9.2 0M8 12.2v2.3M5.9 14.5h4.2" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"></path></svg></button>
+            <button type="button" class="nvl-btn nvl-btn--primary" data-send>Send</button>
+            <button type="button" class="nvl-btn nvl-btn--stop" data-stop hidden><span class="nvl-btn__square"></span> Stop</button>
+            <button type="button" class="nvl-btn nvl-btn--quiet" data-turn="regen">Regen</button>
+            <button type="button" class="nvl-btn nvl-btn--quiet" data-turn="undo">Undo</button>
+          </div>
+        </div>
+
+        <p class="nvl-hints">
+          <span data-hint-box>enter send</span><span data-hint-canvas>enter send</span><span data-hint-box>shift+enter new line</span><span data-hint-canvas>ctrl+enter new paragraph</span><span data-hint-box>&uarr;/&darr; history</span>
+          <span>ctrl+r regenerate</span><span>ctrl+u undo</span>
+          <button type="button" data-prefixes data-hint-box>/ commands</button>
+          <span>esc clear</span>
+        </p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<!-- the images being made, in a word or two (`shell.watchServer`): no box
+     while it is empty -->
+<div class="nvl-painting" data-painting aria-live="polite"></div>
+
+
+<!-- =========================================================================
+     PANELS — auxiliary tools the reader steps out to. Native dialogs: the
+     scrim is the backdrop, stacking and focus are the platform's.
+     ====================================================================== -->
+
+<!-- level 1: every story -->
+<dialog class="nvl-panel" data-popup="/stories" aria-label="Stories">
+  <header class="nvl-panel__head">
+    <span class="nvl-eyebrow">Stories</span>
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-command="/new">New story</button>
+    <button type="button" class="nvl-btn" data-command="/import">Import story</button>
+    <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+  </header>
+
+  <div class="nvl-panel__body nvl-panel__body--split">
+    <div class="nvl-col nvl-col--divided">
+      <div class="nvl-col__scroll" data-list role="listbox" aria-label="Stories" tabindex="0"></div>
+      <div class="nvl-col__pinned">
+        <label class="nvl-label" for="nvl-filter-stories" hidden>Filter</label>
+        <input class="nvl-filter" id="nvl-filter-stories" type="search" placeholder="filter titles, arcs, message text">
+      </div>
+    </div>
+    <!-- the body scrolls; the verbs are pinned under it, so a longer or
+         shorter story never moves the button a reader is aiming at -->
+    <div class="nvl-detail">
+      <div class="nvl-detail__scroll" data-detail></div>
+      <div class="nvl-actions" data-actions></div>
+    </div>
+  </div>
+
+  <footer class="nvl-panel__foot"><span data-note></span></footer>
+</dialog>
+
+<!-- every character the reader keeps across stories: the codex's cards, as
+     a list or a gallery at three tile sizes (`data-view`), and the stories'
+     unlinked characters in a column that folds (`data-unlinked`); an open
+     card is a sheet over it, below. Built by `characters.js`. -->
+<dialog class="nvl-panel nvl-panel--wide nvl-panel--chars" data-popup="/characters" aria-label="Characters">
+  <header class="nvl-panel__head">
+    <span class="nvl-eyebrow">Characters</span>
+    <!-- the list, or the gallery at each tile size -->
+    <span class="nvl-seg" role="group" aria-label="View">
+      <button type="button" class="nvl-seg__btn nvl-seg__btn--glyph" data-view="list" aria-pressed="false" title="list" aria-label="list"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><line x1="1.5" y1="3.5" x2="14.5" y2="3.5"/><line x1="1.5" y1="8" x2="14.5" y2="8"/><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/></g></svg></button>
+      <button type="button" class="nvl-seg__btn nvl-seg__btn--glyph" data-view="small" aria-pressed="false" title="small" aria-label="small"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><rect x="1" y="1" width="3.6" height="3.6"/><rect x="6.2" y="1" width="3.6" height="3.6"/><rect x="11.4" y="1" width="3.6" height="3.6"/><rect x="1" y="6.2" width="3.6" height="3.6"/><rect x="6.2" y="6.2" width="3.6" height="3.6"/><rect x="11.4" y="6.2" width="3.6" height="3.6"/><rect x="1" y="11.4" width="3.6" height="3.6"/><rect x="6.2" y="11.4" width="3.6" height="3.6"/><rect x="11.4" y="11.4" width="3.6" height="3.6"/></g></svg></button>
+      <button type="button" class="nvl-seg__btn nvl-seg__btn--glyph" data-view="mid" aria-pressed="true" title="mid" aria-label="mid"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/></g></svg></button>
+      <button type="button" class="nvl-seg__btn nvl-seg__btn--glyph" data-view="large" aria-pressed="false" title="large" aria-label="large"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="currentColor"/></svg></button>
+    </span>
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-import-cards>Import cards</button>
+    <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+  </header>
+
+  <div class="nvl-chars" data-view="mid" data-unlinked="open">
+    <div class="nvl-chars__main">
+      <div class="nvl-chars__gallery" data-gallery></div>
+      <div class="nvl-chars__list" data-rows></div>
+      <div class="nvl-chars__bar">
+        <label class="nvl-label" for="nvl-filter-cards" hidden>Filter</label>
+        <input class="nvl-filter nvl-chars__filter" id="nvl-filter-cards" type="search" placeholder="filter cards" data-filter-cards>
+        <span class="nvl-push"></span>
+        <span class="nvl-chars__picked" data-picked></span>
+        <button type="button" class="nvl-chars__clear" data-clear hidden>clear</button>
+        <button type="button" class="nvl-btn nvl-btn--primary" data-start disabled>Start a story</button>
+      </div>
+    </div>
+
+    <aside class="nvl-unlinked" aria-label="Unlinked story characters">
+      <button type="button" class="nvl-unlinked__head nvl-unlinked__toggle"><span class="nvl-label nvl-label--ink">Unlinked story characters</span><span class="nvl-index__sub" data-unlinked-count></span></button>
+      <div class="nvl-unlinked__list" data-unlinked-list></div>
+      <div class="nvl-unlinked__pinned">
+        <label class="nvl-label" for="nvl-filter-unlinked" hidden>Filter</label>
+        <input class="nvl-filter" id="nvl-filter-unlinked" type="search" placeholder="filter story characters" data-filter-unlinked>
+      </div>
+      <button type="button" class="nvl-unlinked__strip nvl-unlinked__toggle"><span class="nvl-unlinked__striplabel" data-unlinked-strip></span></button>
+    </aside>
+  </div>
+
+  <footer class="nvl-panel__foot"><span data-note></span></footer>
+</dialog>
+
+<!-- the open card, and an unlinked story character read before linking it:
+     each a window of its own over Characters, filled when one opens
+     (`characters.js`) -->
+<dialog class="nvl-sheet nvl-sheet--card" data-sheet="card"></dialog>
+<dialog class="nvl-sheet nvl-sheet--unlinked" data-sheet="unlinked"></dialog>
+
+<!-- level 2: inside one story. Five tabs share this shell. -->
+<dialog class="nvl-panel" data-popup="/story" aria-label="Story">
+  <header class="nvl-panel__head">
+    <span class="nvl-eyebrow" data-story-title>Story</span>
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-back>&larr; All stories</button>
+    <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+  </header>
+
+  <div class="nvl-tabs" role="tablist">
+    <button type="button" class="nvl-tab" role="tab" data-tab="premise">Premise</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="messages">Messages</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="scenes">Scenes</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="cast">Cast</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="tools">Tools</button>
+    <span class="nvl-tabs__aside nvl-tabs__aside--centered" data-tabs-aside></span>
+  </div>
+
+  <!-- messages: index rail, one line a turn, a reader at full measure -->
+  <div class="nvl-panel__body nvl-panel__body--dossier" data-pane="messages" hidden>
+    <div class="nvl-index" data-index aria-label="Scenes"></div>
+    <div class="nvl-col nvl-col--divided nvl-col--messages">
+      <div class="nvl-col__scroll" data-list role="listbox" aria-label="Messages" tabindex="0"></div>
+      <div class="nvl-col__pinned">
+        <label class="nvl-label" for="nvl-filter-messages" hidden>Filter</label>
+        <input class="nvl-filter" id="nvl-filter-messages" type="search" placeholder="filter messages">
+        <label class="nvl-discarded"><button type="button" class="nvl-switch nvl-switch--h" role="switch" aria-checked="false" data-discarded-switch aria-label="Show discarded turns"><span class="nvl-switch__knob"></span></button><span class="nvl-discarded__word">show discarded</span></label>
+      </div>
+    </div>
+    <div class="nvl-detail nvl-detail--reader">
+      <div class="nvl-detail__scroll" data-detail></div>
+      <div class="nvl-actions" data-actions></div>
+    </div>
+  </div>
+
+  <!-- scenes and cast share this pane shape: index, reading, apparatus margin -->
+  <div class="nvl-panel__body nvl-panel__body--dossier" data-pane="scenes" hidden>
+    <div class="nvl-index" data-index aria-label="Scenes"></div>
+    <div class="nvl-reading" data-reading></div>
+    <aside class="nvl-margin" data-margin></aside>
+  </div>
+
+  <!-- the cast's margin scrolls its facts and pins its buttons under them,
+       so a longer or shorter card never moves the button a reader is aiming at -->
+  <div class="nvl-panel__body nvl-panel__body--dossier" data-pane="cast" hidden>
+    <div class="nvl-index" data-index aria-label="Cast"></div>
+    <div class="nvl-reading" data-reading></div>
+    <aside class="nvl-margin nvl-margin--pinned" data-margin></aside>
+  </div>
+
+  <!-- premise: no index, one reading measure. The two ways the text gets
+       here: typed, or read out of a file the reader picks — the FILE never
+       leaves this machine's browser. -->
+  <div class="nvl-panel__body nvl-panel__body--premise" data-pane="premise" hidden>
+    <div class="nvl-premise">
+      <span class="nvl-label nvl-label--accent">the premise of this story</span>
+      <h3 class="nvl-reading__title nvl-reading__title--lg">Premise</h3>
+      <p class="nvl-note nvl-premise__lede"><strong>Sent as the system message</strong>, ahead of the scene, the cast and the recent turns.</p>
+      <!-- the field is built like every other edited field on this
+           dossier: inert until its edit verb is taken -->
+      <div class="nvl-premise__field" data-premise-field></div>
+      <div class="nvl-actions">
+        <button type="button" class="nvl-btn" data-import-system>Read from a file&hellip;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- tools: the story's settings, one switch each — what the model
+       may use, and the reminders it is sent. One capped column that
+       scrolls, like the premise. -->
+  <div class="nvl-panel__body nvl-panel__body--tools" data-pane="tools" hidden>
+    <div class="nvl-tools">
+      <div class="nvl-tools__head">
+        <span class="nvl-label nvl-label--accent">story settings</span>
+        <h3 class="nvl-reading__title nvl-reading__title--lg">Tools</h3>
+        <p class="nvl-note nvl-premise__lede">Tools to use in the story, reminders to put in the context</p>
+      </div>
+      <div class="nvl-features" data-features></div>
+    </div>
+  </div>
+
+  <footer class="nvl-panel__foot"><span data-note></span></footer>
+</dialog>
+
+<!-- models, with provider configuration on its own tab -->
+<dialog class="nvl-panel nvl-panel--wide" data-popup="/model" aria-label="Models">
+  <header class="nvl-panel__head">
+    <span class="nvl-eyebrow">Models</span>
+    <span class="nvl-memory"><span class="nvl-memory__value" data-memory></span></span>
+    <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+  </header>
+
+  <div class="nvl-tabs" role="tablist">
+    <button type="button" class="nvl-tab" role="tab" data-tab="models">Models</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="dictation">Dictation</button>
+    <button type="button" class="nvl-tab" role="tab" data-tab="providers">Providers</button>
+    <span class="nvl-tabs__aside" data-tabs-aside></span>
+  </div>
+
+  <div class="nvl-panel__body nvl-panel__body--models" data-pane="models" hidden>
+    <div class="nvl-col nvl-col--divided">
+      <div class="nvl-col__scroll" data-list role="listbox" aria-label="Models" tabindex="0"></div>
+      <div class="nvl-col__pinned">
+        <label class="nvl-label" for="nvl-filter-models" hidden>Filter</label>
+        <input class="nvl-filter" id="nvl-filter-models" type="search" placeholder="filter model name">
+      </div>
+    </div>
+    <div class="nvl-detail">
+      <div class="nvl-detail__scroll" data-detail></div>
+      <div class="nvl-actions" data-actions></div>
+    </div>
+  </div>
+
+  <div class="nvl-panel__body nvl-panel__body--split" data-pane="providers" hidden>
+    <div class="nvl-col nvl-col--divided">
+      <div class="nvl-col__scroll" data-list role="listbox" aria-label="Providers" tabindex="0"></div>
+    </div>
+    <div class="nvl-detail">
+      <div class="nvl-detail__scroll" data-detail></div>
+      <div class="nvl-actions" data-actions></div>
+    </div>
+  </div>
+
+  <footer class="nvl-panel__foot"><span data-note></span></footer>
+</dialog>
+
+<!-- context: the request as a document -->
+<dialog class="nvl-panel nvl-panel--read" data-popup="/context" aria-label="Context">
+  <header class="nvl-panel__head">
+    <span class="nvl-eyebrow">Context</span>
+    <p class="nvl-note">what the next reply will be asked with</p>
+    <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+  </header>
+  <div class="nvl-context" data-context tabindex="-1" autofocus></div>
+  <footer class="nvl-panel__foot"><span data-note></span></footer>
+</dialog>
+
+<!-- a docket: usage, balance and info all use this slip -->
+<dialog data-popup="/report" aria-label="Report">
+  <section class="nvl-docket">
+    <div class="nvl-docket__body" tabindex="-1" autofocus>
+      <span class="nvl-eyebrow" data-title></span>
+      <div class="nvl-tabs nvl-tabs--docket" role="tablist" data-scopes hidden></div>
+      <div class="nvl-slot" data-report-body></div>
+    </div>
+    <div class="nvl-docket__foot">
+      <span class="nvl-docket__note" data-note></span>
+      <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+    </div>
+  </section>
+</dialog>
+
+<!-- the settings docket: every knob is one of the /set commands -->
+<dialog data-popup="/set" aria-label="Settings">
+  <section class="nvl-docket">
+    <div class="nvl-docket__body" tabindex="-1" autofocus>
+      <span class="nvl-eyebrow">Settings</span>
+      <div class="nvl-hr"></div>
+      <div class="nvl-slot" data-knobs></div>
+    </div>
+    <div class="nvl-docket__foot">
+      <span class="nvl-docket__note" data-note></span>
+      <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+    </div>
+  </section>
+</dialog>
+
+<!-- the help docket: the keys, and the language they are typed in -->
+<dialog data-popup="/help" aria-label="Help">
+  <section class="nvl-docket nvl-docket--wide">
+    <div class="nvl-docket__body" tabindex="-1" autofocus>
+      <span class="nvl-eyebrow">Help</span>
+      <div class="nvl-hr"></div>
+      <div class="nvl-slot" data-help-body></div>
+    </div>
+    <div class="nvl-docket__foot">
+      <span class="nvl-docket__note" data-note></span>
+      <button type="button" class="nvl-btn nvl-close">Close <span class="nvl-btn__key">esc</span></button>
+    </div>
+  </section>
+</dialog>
+
+
+<!-- =========================================================================
+     DIALOGS — one decision, always dismissible
+     ====================================================================== -->
+
+<!-- a picture at full size, as the model saw it: esc, the desk, or Close
+     puts it down. Filled by `kit/pictures.js`. -->
+<dialog class="nvl-lightbox" data-dialog="picture" aria-label="Picture">
+  <div class="nvl-lightbox__frame">
+    <img alt="">
+    <!-- the turn's other pictures, when it has them: the arrows and the
+         arrow keys walk them, clamped at the ends -->
+    <button type="button" class="nvl-lightbox__arrow nvl-lightbox__arrow--prev" data-prev aria-label="Previous picture" hidden><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M10 2.5 4.5 8 10 13.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    <button type="button" class="nvl-lightbox__arrow nvl-lightbox__arrow--next" data-next aria-label="Next picture" hidden><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+  </div>
+  <div class="nvl-lightbox__foot">
+    <span class="nvl-lightbox__count"></span>
+    <span class="nvl-lightbox__meta"></span>
+    <!-- the picture alone, in a new tab: `kit/pictures.js` points it at the file -->
+    <a class="nvl-lightbox__open" target="_blank" rel="noopener" title="Open the picture in a new tab" aria-label="Open the picture in a new tab"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+    <button type="button" class="nvl-btn" data-close>Close <span class="nvl-btn__key">esc</span></button>
+  </div>
+</dialog>
+
+<dialog class="nvl-dialog" data-dialog="delete-story" aria-labelledby="nvl-del-title">
+  <span class="nvl-eyebrow" data-title id="nvl-del-title">Delete this story?</span>
+  <div class="nvl-dialog__subject">
+    <span class="nvl-dialog__name"></span>
+    <span class="nvl-index__sub"></span>
+  </div>
+  <p class="nvl-dialog__body"></p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel" autofocus>Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--danger" data-choice="delete">Delete</button>
+  </div>
+</dialog>
+
+<!-- the same shape for a character the extractor should never have made -->
+<dialog class="nvl-dialog" data-dialog="delete-character" aria-labelledby="nvl-del-character-title">
+  <span class="nvl-eyebrow" id="nvl-del-character-title">Delete this character?</span>
+  <div class="nvl-dialog__subject">
+    <span class="nvl-dialog__name"></span>
+    <span class="nvl-index__sub"></span>
+  </div>
+  <p class="nvl-dialog__body">Their journals go with them. Scene summaries still mention them. This cannot be undone.</p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel" autofocus>Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--danger" data-choice="delete">Delete</button>
+  </div>
+</dialog>
+
+<!-- the same shape with choices instead of a message: resume above the tail -->
+<dialog class="nvl-dialog" data-dialog="landing" aria-labelledby="nvl-resume-title">
+  <span class="nvl-eyebrow" data-title id="nvl-resume-title"></span>
+  <p class="nvl-dialog__body"></p>
+  <div class="nvl-choices" role="radiogroup">
+    <!-- on a discarded message alone, in place of Set aside -->
+    <button type="button" class="nvl-choice" data-select="move" role="radio" aria-checked="false" hidden>
+      <span class="nvl-choice__name">Resume</span>
+      <span class="nvl-choice__desc">Continue the story from this message</span>
+    </button>
+    <button type="button" class="nvl-choice" data-select="fork" role="radio" aria-checked="true">
+      <span class="nvl-choice__name">Fork</span>
+      <span class="nvl-choice__desc">Continue in a new story from here</span>
+    </button>
+    <button type="button" class="nvl-choice" data-select="truncate" role="radio" aria-checked="false">
+      <span class="nvl-choice__name">Set aside</span>
+      <span class="nvl-choice__desc">Keep them out of the story, in the database</span>
+    </button>
+  </div>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="confirm">Fork</button>
+  </div>
+</dialog>
+
+<!-- a tool's instruction, edited whole: what the model is told about the
+     tool, one text for every story. Esc discards; Save writes prompts.toml. -->
+<dialog class="nvl-dialog nvl-dialog--wide" data-dialog="instruction" aria-labelledby="nvl-instruction-title">
+  <span class="nvl-eyebrow" data-title id="nvl-instruction-title">Instructions</span>
+  <p class="nvl-dialog__body">What the narrator is told about this tool. Sent with every reply while the switch is on; emptied, the shipped text stands again.</p>
+  <textarea class="nvl-field nvl-field--mono nvl-field--tall" aria-label="Instructions"></textarea>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel" autofocus>Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="save">Save</button>
+  </div>
+</dialog>
+
+<!-- the web search key: ONE key, Tavily's or Exa's — the backend tells them
+     apart by the key's shape and saves it under the engine it belongs to
+     (`backend.api.integrations`). Esc discards; Save writes integrations.toml;
+     saved empty, the key is forgotten. -->
+<dialog class="nvl-dialog" data-dialog="web-search-key" aria-labelledby="nvl-web-search-key-title">
+  <span class="nvl-eyebrow" id="nvl-web-search-key-title">Web search API key</span>
+  <p class="nvl-dialog__body">Web search asks Tavily or Exa. Paste a key from either — get one at <a href="https://app.tavily.com" target="_blank" rel="noopener">app.tavily.com</a> or <a href="https://dashboard.exa.ai/api-keys" target="_blank" rel="noopener">dashboard.exa.ai</a>.</p>
+  <input class="nvl-field nvl-field--mono" type="password" autocomplete="off" aria-label="API key" placeholder="API key" autofocus>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="save">Save</button>
+  </div>
+</dialog>
+
+<!-- where each setting's text rides: the ruler, one row per setting and one
+     tick per place the backend allows, built when it opens (`story.placement`).
+     A tick moves the setting there and saves at once; the marker drags too. -->
+<dialog class="nvl-dialog nvl-dialog--wide" data-dialog="placement" aria-labelledby="nvl-placement-title">
+  <span class="nvl-eyebrow" id="nvl-placement-title">Injection depths</span>
+  <p class="nvl-dialog__body">Where each text goes in the next request: into the system message, or before one of your messages</p>
+  <div class="nvl-ruler" data-ruler></div>
+  <p class="nvl-note">Click a tick or drag the marker</p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="close" autofocus>Close <span class="nvl-btn__key">esc</span></button>
+  </div>
+</dialog>
+
+<!-- a story to start, and the one thing worth saying up front -->
+<dialog class="nvl-dialog" data-dialog="new-story" aria-labelledby="nvl-new-title">
+  <span class="nvl-eyebrow" data-title id="nvl-new-title">New story</span>
+  <div class="nvl-dialog__field">
+    <label class="nvl-label" for="nvl-new-name">title</label>
+    <input class="nvl-field" id="nvl-new-name" type="text" placeholder="optional">
+  </div>
+  <p class="nvl-note">Leave it empty and the listing names the story from its first scene.</p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="start">Start</button>
+  </div>
+</dialog>
+
+<!-- a story started with codex cards: its title, who the reader plays, and
+     which cards send their portrait — one switch each, built when it opens
+     (`characters.startStory`) -->
+<dialog class="nvl-dialog" data-dialog="start" aria-labelledby="nvl-start-title">
+  <span class="nvl-eyebrow" id="nvl-start-title">Start a story</span>
+  <div class="nvl-field-row nvl-field-row--card">
+    <label class="nvl-label" for="nvl-start-name">title</label>
+    <input class="nvl-field" id="nvl-start-name" type="text" placeholder="optional">
+    <label class="nvl-label" for="nvl-start-persona">persona name</label>
+    <input class="nvl-field" id="nvl-start-persona" type="text" placeholder="who you play, the card's {{user}}" required>
+  </div>
+  <div class="nvl-v nvl-v--sm" data-start-pictures>
+    <span class="nvl-label" data-start-caption></span>
+  </div>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="start">Start</button>
+  </div>
+</dialog>
+
+<!-- Add a character: a card from Characters into the story held, in one
+     step — the cards named in a list, the one picked previewed beside it,
+     its name in this story and the persona it speaks to. A card in the
+     story already, or with no text yet, is listed but can't be picked.
+     Built by `characters.addCharacter`. -->
+<dialog class="nvl-dialog nvl-dialog--import nvl-dialog--pick" data-dialog="add-character" aria-labelledby="nvl-add-title">
+  <span class="nvl-eyebrow" id="nvl-add-title">Add a character</span>
+  <div class="nvl-pick">
+    <div class="nvl-pick__side">
+      <div class="nvl-pick__list" role="listbox" aria-label="Cards" data-add-list></div>
+      <input class="nvl-filter" type="search" placeholder="filter cards" aria-label="Filter cards" data-add-filter>
+    </div>
+    <div class="nvl-pick__right">
+      <div class="nvl-pick__preview" data-add-preview>
+        <span class="nvl-pick__portrait" data-add-portrait></span>
+        <div class="nvl-pick__about">
+          <span class="nvl-pick__title" data-add-title></span>
+          <span class="nvl-pick__tag" data-add-tag></span>
+          <div class="nvl-pick__desc nvl-md" data-add-desc></div>
+        </div>
+      </div>
+      <div class="nvl-imp__block">
+        <div class="nvl-field-row nvl-field-row--card">
+          <label class="nvl-label" for="nvl-add-name">character name</label>
+          <input class="nvl-field" id="nvl-add-name" type="text" required>
+          <label class="nvl-label" for="nvl-add-persona">persona name</label>
+          <input class="nvl-field" id="nvl-add-persona" type="text" placeholder="who you play, the card's {{user}}" required>
+        </div>
+        <!-- only when the card has a picture -->
+        <div class="nvl-imp__switch" data-add-picsend hidden><span class="nvl-picsend__text">Send the picture along with the card to the context</span><button type="button" class="nvl-switch nvl-switch--h" role="switch" aria-checked="false" aria-label="Send the picture along with the card to the context" data-add-picsend-switch><span class="nvl-switch__knob"></span></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="nvl-dialog__foot">
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="invite">Invite</button>
+  </div>
+</dialog>
+
+<!-- one picker for every "which one": a card to link a story character to,
+     to invite, to merge another into — or a story's character to merge
+     another into. Rows built when it opens (`characters.pick`). -->
+<dialog class="nvl-dialog" data-dialog="pick-card" aria-labelledby="nvl-pick-title">
+  <span class="nvl-eyebrow" data-title id="nvl-pick-title">Choose a card</span>
+  <div class="nvl-pick" role="listbox" aria-label="Cards" data-pick></div>
+  <label class="nvl-label" for="nvl-filter-pick" hidden>Filter</label>
+  <input class="nvl-filter" id="nvl-filter-pick" type="search" placeholder="filter cards" data-filter-pick>
+  <div class="nvl-dialog__foot">
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="choose">Choose</button>
+  </div>
+</dialog>
+
+<!-- a name to give: the story the browser is on -->
+<dialog class="nvl-dialog" data-dialog="rename" aria-labelledby="nvl-rename-title">
+  <span class="nvl-eyebrow" data-title id="nvl-rename-title">Rename story</span>
+  <p class="nvl-dialog__body"></p>
+  <label class="nvl-label" for="nvl-rename" hidden>Title</label>
+  <input class="nvl-field" id="nvl-rename" type="text">
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="rename">Rename</button>
+  </div>
+</dialog>
+
+<!-- the plainest of the family: a question and the button that answers it -->
+<dialog class="nvl-dialog" data-dialog="confirm" aria-labelledby="nvl-confirm-title">
+  <span class="nvl-eyebrow" data-title id="nvl-confirm-title"></span>
+  <p class="nvl-dialog__body"></p>
+  <p class="nvl-note" data-note hidden></p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="confirm" autofocus></button>
+  </div>
+</dialog>
+
+<!-- a card's generated text, asked about as its window is put down: kept
+     (Save), the card put back as it stood before the first generation
+     (Revert), or the window kept open on it (Close, Esc). Driven by
+     characters.js. -->
+<dialog class="nvl-dialog" data-dialog="keep-generated" aria-labelledby="nvl-keep-generated-title">
+  <span class="nvl-eyebrow" data-title id="nvl-keep-generated-title">Keep the generated card?</span>
+  <p class="nvl-dialog__body">The previous version will be discarded.</p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn" data-choice="cancel">Close</button>
+    <button type="button" class="nvl-btn" data-choice="revert">Revert</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="save" autofocus>Save</button>
+  </div>
+</dialog>
+
+<!-- an answer the reader asked for and cannot act on: one door out -->
+<dialog class="nvl-dialog" data-dialog="told" aria-labelledby="nvl-told-title">
+  <span class="nvl-eyebrow" data-title id="nvl-told-title"></span>
+  <p class="nvl-dialog__body"></p>
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="ok" autofocus>Close</button>
+  </div>
+</dialog>
+
+<!-- the drop-zone dialog: a card in, with the name it speaks to on its face
+     — the one question a card import asks, answered where the card is
+     chosen -->
+<!-- The one dialog with no way out: there is nothing behind it to go
+     back to, so it carries no Cancel and its backdrop hides the page
+     rather than dimming it. -->
+<dialog class="nvl-dialog nvl-dialog--bare" data-dialog="login" data-fixed aria-labelledby="nvl-login-title">
+  <span class="nvl-eyebrow">nevrland</span>
+  <span class="nvl-dialog__name" id="nvl-login-title">Sign in</span>
+
+  <div class="nvl-field-stack">
+    <label class="nvl-label" for="nvl-login-password">password</label>
+    <input class="nvl-field" id="nvl-login-password" type="password"
+           autocomplete="current-password" required autofocus
+           aria-describedby="nvl-login-refused">
+    <!-- Shown only after a refusal, under the field it is about — and here
+         at all rather than in the status line, which is behind this. -->
+    <p class="nvl-meta nvl-field-error" id="nvl-login-refused" data-error hidden></p>
+  </div>
+
+  <label class="nvl-check-row">
+    <input class="nvl-check" type="checkbox" data-remember checked>
+    <!-- The two lifetimes are the server's (`web.server.auth`); the label says
+         whichever the box stands for. -->
+    <span class="nvl-meta" data-remember-label
+          data-on="stay signed in for 30 days" data-off="stay signed in for 4 hours">stay signed in for 30 days</span>
+  </label>
+
+  <p class="nvl-note">You can change the password in config.toml.</p>
+
+  <div class="nvl-dialog__foot">
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="sign-in">Continue</button>
+  </div>
+</dialog>
+
+<!-- Import card: one card into the open story, saved to Characters too.
+     The card is read as soon as it is dropped, chosen or pasted, and the
+     fields fill in. Built by `transfer.importCard`. -->
+<dialog class="nvl-dialog nvl-dialog--import" data-dialog="card" aria-labelledby="nvl-card-title">
+  <span class="nvl-eyebrow" id="nvl-card-title">Import card</span>
+
+  <div class="nvl-imp__source" data-source>
+    <!-- STATE: .is-dragover while a file is over it, .is-filled once one
+         is in. It takes the focus, so the dialog opens on the question it
+         asks — which card — and not with a caret in a name field. -->
+    <label class="nvl-dropzone nvl-dropzone--slim" for="nvl-card-file" tabindex="-1" autofocus>
+      <span class="nvl-dropzone__file" data-file hidden></span>
+      <span class="nvl-dropzone__label">Drop a card file here</span>
+      <span class="nvl-label nvl-label--accent">or choose a file</span>
+      <input id="nvl-card-file" type="file" accept=".png,.json,.charx" hidden>
+    </label>
+    <div class="nvl-imp__group">
+      <span class="nvl-imp__labelrow"><span class="nvl-label">or paste a link</span><button class="nvl-sites__toggle" type="button" aria-expanded="false" popovertarget="nvl-sites-card" data-sites>supported sites</button></span>
+      <!-- a popover, over the dialog: the hosts a card's page is fetched from, drawn as rows before the note (`transfer.wireSupportedSites`) -->
+      <div class="nvl-sites" id="nvl-sites-card" role="dialog" aria-label="Supported sites" popover>
+        <span class="nvl-label nvl-sites__head">supported sites</span>
+        <p class="nvl-sites__note">Or any direct link to a .png or .json card file.</p>
+      </div>
+      <input class="nvl-field nvl-field--mono" type="text" spellcheck="false" aria-label="Card link" placeholder="a card page, or a link to a card file" data-link>
+    </div>
+  </div>
+
+  <div class="nvl-field-row nvl-field-row--card">
+    <label class="nvl-label" for="nvl-card-name">character name</label>
+    <input class="nvl-field" id="nvl-card-name" type="text" required>
+    <label class="nvl-label" for="nvl-card-persona">persona name</label>
+    <input class="nvl-field" id="nvl-card-persona" type="text" placeholder="who you play, the card's {{user}}" required>
+  </div>
+
+  <!-- only when Characters has a card like this one, by name or picture:
+       on, the card is saved to Characters beside it, linked; off, it stays
+       in this story alone, its character among the unlinked ones -->
+  <div class="nvl-imp__block" data-similar hidden>
+    <span class="nvl-label">Characters has a card like this one</span>
+    <div class="nvl-v nvl-v--sm" data-similar-cards></div>
+    <div class="nvl-imp__switch"><span class="nvl-picsend__text">Save to Characters anyway</span><button type="button" class="nvl-switch nvl-switch--h" role="switch" aria-checked="true" aria-label="Save to Characters anyway" data-save-switch><span class="nvl-switch__knob"></span></button></div>
+  </div>
+
+  <!-- only when the card carries a picture -->
+  <div class="nvl-imp__block" data-picsend hidden><div class="nvl-imp__switch"><span class="nvl-picsend__text">Send the picture along with the card to the context</span><button type="button" class="nvl-switch nvl-switch--h" role="switch" aria-checked="false" aria-label="Send the picture along with the card to the context" data-picsend-switch><span class="nvl-switch__knob"></span></button></div></div>
+
+  <div class="nvl-imp__block" data-outcomes hidden>
+    <span class="nvl-label">this import will</span>
+    <ul class="nvl-imp__will" data-will></ul>
+    <p class="nvl-note" data-card-note hidden></p>
+  </div>
+
+  <div class="nvl-dialog__foot">
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="import">Import</button>
+  </div>
+</dialog>
+
+<!-- Import cards: card files and links into Characters, several at once.
+     Each is read as it arrives, one row of the list (`data-state`: reading,
+     ready, similar, duplicate, refused, added); Import adds the ready and
+     the similar ones, and the foot then holds Close alone (`characters.js`) -->
+<dialog class="nvl-dialog nvl-dialog--import" data-dialog="cards" aria-labelledby="nvl-cards-title">
+  <span class="nvl-eyebrow" id="nvl-cards-title">Import cards</span>
+  <!-- STATE: .is-dragover while files are over it. It takes the focus, as
+       the card dialog's does. -->
+  <label class="nvl-dropzone nvl-dropzone--slim" for="nvl-cards-files" tabindex="-1" autofocus>
+    <span class="nvl-dropzone__label">Drop card files or pictures here</span>
+    <span class="nvl-label nvl-label--accent">or choose files</span>
+    <input id="nvl-cards-files" type="file" accept=".png,.json,.charx,image/*" multiple hidden>
+  </label>
+  <div class="nvl-imp__group">
+    <span class="nvl-imp__labelrow"><span class="nvl-label">or paste links · one per line</span><button class="nvl-sites__toggle" type="button" aria-expanded="false" popovertarget="nvl-sites-cards" data-sites>supported sites</button></span>
+    <!-- a popover, over the dialog: the hosts a card's page is fetched from, drawn as rows before the note (`transfer.wireSupportedSites`) -->
+    <div class="nvl-sites" id="nvl-sites-cards" role="dialog" aria-label="Supported sites" popover>
+      <span class="nvl-label nvl-sites__head">supported sites</span>
+      <p class="nvl-sites__note">Or any direct link to a .png or .json card file.</p>
+    </div>
+    <textarea class="nvl-field nvl-field--mono nvl-imp__textarea" rows="4" wrap="off" spellcheck="false" aria-label="Links, one per line" placeholder="a card page, or a link to a card file" data-links></textarea>
+  </div>
+  <ul class="nvl-imp__list" aria-live="polite" data-rows hidden></ul>
+  <div class="nvl-dialog__foot" data-before>
+    <span class="nvl-imp__count" data-count></span>
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn" data-choice="cancel">Cancel</button>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="import" data-import>Import</button>
+  </div>
+  <div class="nvl-dialog__foot" data-after hidden>
+    <span class="nvl-imp__count" data-count-after></span>
+    <span class="nvl-push"></span>
+    <button type="button" class="nvl-btn nvl-btn--primary" data-choice="cancel" data-done>Close</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

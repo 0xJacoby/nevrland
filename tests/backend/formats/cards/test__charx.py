@@ -13,7 +13,7 @@ import zipfile
 
 import pytest
 
-from otaku.backend.formats.cards import (
+from nevrland.backend.formats.cards import (
     CardError,
     is_charx,
     pack_charx,

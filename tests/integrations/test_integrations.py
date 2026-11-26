@@ -3,7 +3,7 @@
 Every integration is in the one registry, under its id — its section's
 name; `default_sections` founds a keyless section for each one a section
 configures, and none for those that are not configurable (the sky's
-facts, the support desk). `Integrations.bind` binds EVERY integration:
+facts). `Integrations.bind` binds EVERY integration:
 a configurable one to its section in the file, or to the one it is
 founded with where the file has none; a section no configurable
 integration is named for is passed over. `get` answers one by its class.
@@ -19,26 +19,26 @@ from typing import Any
 
 import pytest
 
-from otaku.integrations import (
+from nevrland.integrations import (
     ALL_INTEGRATIONS,
     Astronomy,
+    ImageGeneration,
     Integration,
     IntegrationConfig,
     IntegrationError,
     Integrations,
     SearchResult,
-    SupportDesk,
     WebSearch,
     default_sections,
 )
-from otaku.integrations import web_search as web_search_module
-from otaku.settings.integrations import IntegrationSettings
+from nevrland.integrations import web_search as web_search_module
+from nevrland.settings.integrations import IntegrationSettings
 
 
 class TestRegistry:
     def test_every_integration_is_registered_under_its_own_id(self) -> None:
         for cls in every_integration(Integration):
-            if cls.__module__.startswith("otaku.integrations"):
+            if cls.__module__.startswith("nevrland.integrations"):
                 assert cls in ALL_INTEGRATIONS, cls.__name__
         assert len({cls.id for cls in ALL_INTEGRATIONS}) == len(ALL_INTEGRATIONS)
 
@@ -49,7 +49,7 @@ class TestRegistry:
     def test_web_search_and_image_generation_are_configured_by_a_section(self) -> None:
         configured = {cls.id for cls in ALL_INTEGRATIONS if cls.configurable}
         assert configured == {"web_search", "image_generation"}
-        assert not Astronomy.configurable and not SupportDesk.configurable
+        assert not Astronomy.configurable
 
     def test_a_default_section_has_no_key(self) -> None:
         assert set(default_sections()) == {"web_search", "image_generation"}
@@ -58,10 +58,13 @@ class TestRegistry:
 
 class TestBinding:
     def test_an_instance_holds_its_sections_url_and_key(self) -> None:
-        bound = SupportDesk(IntegrationConfig("support", "https://proxy.test/support", "k"))
-        assert (bound.url, bound.api_key) == ("https://proxy.test/support", "k")
+        bound = ImageGeneration(
+            IntegrationConfig("image_generation", "https://proxy.test/images", "k")
+        )
+        assert (bound.url, bound.api_key) == ("https://proxy.test/images", "k")
         # a section with no url in force falls back to the fixed endpoint
-        assert SupportDesk(IntegrationConfig("support", "")).url == SupportDesk.endpoint
+        bare = ImageGeneration(IntegrationConfig("image_generation", ""))
+        assert bare.url == ImageGeneration.endpoint
 
     def test_every_integration_is_bound_whatever_the_file_holds(self) -> None:
         found = Integrations.bind(IntegrationSettings())

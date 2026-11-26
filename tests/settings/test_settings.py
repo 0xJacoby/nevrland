@@ -1,7 +1,7 @@
 """The shared write helpers in the package root: `row` aligns a
 comment to one column so the written files read as a table."""
 
-from otaku.settings import row
+from nevrland.settings import row
 
 
 class TestRow:

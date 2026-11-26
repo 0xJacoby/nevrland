@@ -1,24 +1,24 @@
 ---
 paths:
-  - "otaku/integrations/**/*"
-  - "otaku/providers/**/*"
-  - "otaku/settings/integrations.py"
-  - "otaku/settings/migrations/integrations_file.py"
-  - "otaku/backend/app/integrations/*.py"
-  - "otaku/backend/app/providers/*.py"
-  - "otaku/backend/app/reports/*.py"
-  - "otaku/web/api/app/integrations.py"
-  - "otaku/backend/story/tools.py"
-  - "otaku/terminal/screens/dossier/tools.py"
-  - "otaku/web/static/js/screens/tools.js"
-  - "otaku/agents/**/*"
+  - "nevrland/integrations/**/*"
+  - "nevrland/providers/**/*"
+  - "nevrland/settings/integrations.py"
+  - "nevrland/settings/migrations/integrations_file.py"
+  - "nevrland/backend/app/integrations/*.py"
+  - "nevrland/backend/app/providers/*.py"
+  - "nevrland/backend/app/reports/*.py"
+  - "nevrland/web/api/app/integrations.py"
+  - "nevrland/backend/story/tools.py"
+  - "nevrland/terminal/screens/dossier/tools.py"
+  - "nevrland/web/static/js/screens/tools.js"
+  - "nevrland/agents/**/*"
 ---
 
 # Providers and integrations
 
 ## Integrations
 
-What otaku asks for something other than a completion is the
+What nevrland asks for something other than a completion is the
 `integrations` package, laid out as the providers are: one registry,
 its own file (`configs/integrations.toml`, typed in
 `settings.integrations`), the keys sealed and resolved alike. The launch

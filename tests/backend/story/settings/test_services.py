@@ -25,8 +25,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from otaku.backend.errors import Refused
-from otaku.backend.story.settings.services import (
+from nevrland.backend.errors import Refused
+from nevrland.backend.story.settings.services import (
     StorySetting,
     StorySettingAssistantNotes,
     StorySettingEmulateTextCompletion,
@@ -36,8 +36,8 @@ from otaku.backend.story.settings.services import (
     StorySettings,
     StorySettingSharedReminder,
 )
-from otaku.prompts import Prompts
-from otaku.store.story import CompletionType, InjectionPosition, Layout, StorySettingDB
+from nevrland.prompts import Prompts
+from nevrland.store.story import CompletionType, InjectionPosition, Layout, StorySettingDB
 
 PROMPTS = replace(
     Prompts(),

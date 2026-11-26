@@ -49,7 +49,7 @@ Improvements:
 
 Renames and replacements:
 
-- The `otaku web` command is renamed to `otaku serve`, with the former command staying as an
+- The `nevrland web` command is renamed to `nevrland serve`, with the former command staying as an
   alias.
 - The `/web` command is replaced with `/set serve on|off`, and the web interface can now run
   alongside the terminal instead of blocking it.
@@ -57,9 +57,9 @@ Renames and replacements:
 
 Installing and updating:
 
-- Otaku can now also run in Docker.
-- Daily check for updates on GitHub (can be turned off in `~/.otaku/configs/config.toml`).
-- Uninstall command `otaku uninstall` that can also purge data.
+- Nevrland can now also run in Docker.
+- Daily check for updates on GitHub (can be turned off in `~/.nevrland/configs/config.toml`).
+- Uninstall command `nevrland uninstall` that can also purge data.
 
 ## [0.8.0] - 2026-10-17
 
@@ -114,7 +114,7 @@ General:
 In alpha:
 
 - Text completion. Can be enabled by adding `text_template = "plain"` under the model's section in
-  `~/.otaku/configs/models.toml`. When turned on, adds a fourth layout similar to the canvas, but
+  `~/.nevrland/configs/models.toml`. When turned on, adds a fourth layout similar to the canvas, but
   the story is sent to the engine's OpenAI-compatible text completion endpoint.
 
 ## [0.6.0] - 2026-09-26
@@ -151,12 +151,12 @@ License:
 Web interface:
 
 - The web interface can now serve over HTTPS. Turn on `https` in
-  `~/.otaku/configs/config.toml` and otaku generates a self-signed certificate, which you can
+  `~/.nevrland/configs/config.toml` and nevrland generates a self-signed certificate, which you can
   also replace with your own if you need to. Browsers will show warnings about an untrusted
   certificate. That is unavoidable with a self-signed certificate, but the encryption is real —
-  _you should turn it on if you run otaku over a public network_.
+  _you should turn it on if you run nevrland over a public network_.
 - The web interface can be password-protected — set the password in the same config file.
-  _It's also a must if you run otaku over a public network_.
+  _It's also a must if you run nevrland over a public network_.
 - Edit messages directly in the transcript by double-clicking them. Double-clicking to edit various
   fields now also works in the stories browser, but there, unlike in the transcript, not all fields
   can be edited — look for the edit button.
@@ -199,8 +199,8 @@ Bug fixes.
 
 ## [0.4.0] - 2026-09-02
 
-- Added web interface: `otaku web` opens the same session in a browser — the second frontend, over
-  the same stories, the same lore and the same commands.
+- Added web interface: `nevrland web` opens the same session in a browser — the second frontend,
+  over the same stories, the same lore and the same commands.
 - Added native Windows support (10 and 11, 64-bit only).
 - The context builder is reworked from the ground up, after `docs/context_design.md`; the new
   `max_context` setting keeps the prompt inside the window models still handle well for roleplay.
@@ -231,7 +231,7 @@ Bug fixes.
   - providers configurable directly in the model picker (`/model` or Ctrl+O);
   - `/system` accepting a file in addition to text input.
 - New commands: `/clear`, `/last`, `/balance`; command `/rename` renamed to `/title`.
-- New CLI command: `otaku update`.
+- New CLI command: `nevrland update`.
 
 ## [0.2.1] - 2026-08-01
 

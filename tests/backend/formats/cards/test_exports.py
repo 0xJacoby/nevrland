@@ -1,13 +1,13 @@
 """A card written as a file of a kind (`write_card`): the text of the file
-it was imported from with otaku's fields and tagline laid over it where
+it was imported from with nevrland's fields and tagline laid over it where
 they differ — every other word, key and extension as it came — or, with
 no file, the text written whole as V2. A PNG carries the card in both
 its V2 and its V3 chunk on the picture given, every other chunk kept; a
 CHARX is its file with its text replaced while its pictures stand, else
 built from the text and the pictures given, each listed with its type;
 a JSON is the text alone, in its own spec, else V2's. The tagline rides
-under `extensions.otaku`; the reminder is SillyTavern's depth prompt,
-its depth the card's own until otaku's changes. A card nothing was
+under `extensions.nevrland`; the reminder is SillyTavern's depth prompt,
+its depth the card's own until nevrland's changes. A card nothing was
 changed in, of the kind it came as, is its file as it came. Every file
 is built in memory."""
 
@@ -18,14 +18,14 @@ import struct
 import zipfile
 from dataclasses import replace
 
-from otaku.backend.formats.cards import (
+from nevrland.backend.formats.cards import (
     Asset,
     read_assets,
     read_card,
     read_main_picture,
     write_card,
 )
-from otaku.context.cards import CharacterProfile
+from nevrland.context.cards import CharacterProfile
 
 _PICTURE = b"\x89PNG\r\n\x1a\n"  # completed by `_png`
 _JOY = b"\x89PNG joy"
@@ -94,17 +94,17 @@ class TestJson:
         read, _ = read_card(out)
         assert read == profile
 
-    def test_the_tagline_rides_under_otakus_own_extension(self) -> None:
+    def test_the_tagline_rides_under_nevrlands_own_extension(self) -> None:
         data = _json(_v2(name="Elara"))
         profile, _ = read_card(data)
         out = _read_json(_write("json", profile, line="Keeps the forest.", original=data))
-        assert out["data"]["extensions"]["otaku"] == {"tagline": "Keeps the forest."}
+        assert out["data"]["extensions"]["nevrland"] == {"tagline": "Keeps the forest."}
 
     def test_a_tagline_emptied_leaves_no_trace(self) -> None:
-        data = _json(_v2(name="Elara", extensions={"otaku": {"tagline": "Old."}}))
+        data = _json(_v2(name="Elara", extensions={"nevrland": {"tagline": "Old."}}))
         profile, _ = read_card(data)
         out = _read_json(_write("json", profile, line="", original=data))
-        assert "otaku" not in out["data"]["extensions"]
+        assert "nevrland" not in out["data"]["extensions"]
 
 
 class TestTheReminder:

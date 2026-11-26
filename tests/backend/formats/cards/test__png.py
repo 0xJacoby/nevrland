@@ -10,7 +10,7 @@ import base64
 import json
 import struct
 
-from otaku.backend.formats.cards import read_assets, read_card
+from nevrland.backend.formats.cards import read_assets, read_card
 
 _JOY = b"\x89PNG joy"
 _INN = b"\xff\xd8\xff\xe0 inn"

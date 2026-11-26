@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from otaku.providers import (
+from nevrland.providers import (
     ALL_CLIENTS,
     DeclinedError,
     Image,

@@ -12,15 +12,15 @@ from pathlib import Path
 
 import pytest
 
-from otaku import __version__
-from otaku.backend.api import Api
-from otaku.backend.app.paths import Paths
-from otaku.backend.launch import open_app
-from otaku.settings import state as state_mod
-from otaku.terminal.prompt.session import CHAT_PLACEHOLDER
-from otaku.terminal.tty import PROMPT_CONTINUATION
+from nevrland import __version__
+from nevrland.backend.api import Api
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.launch import open_app
+from nevrland.settings import state as state_mod
+from nevrland.terminal.prompt.session import CHAT_PLACEHOLDER
+from nevrland.terminal.tty import PROMPT_CONTINUATION
 from scenarios.support import server as scripted
-from scenarios.support.harness import SPEC, run_otaku, set_config, set_config_provider
+from scenarios.support.harness import SPEC, run_nevrland, set_config, set_config_provider
 from scenarios.support.server import ModelServer
 from scenarios.support.terminal import CTRL_D, CTRL_R, ENTER, ESC, TAB, Terminal
 
@@ -107,12 +107,14 @@ class TestServe:
     def test_ctrl_r_serves_again_and_ctrl_d_stops(
         self, server: ModelServer, tmp_path: Path
     ) -> None:
-        """`otaku serve` answers the keys at the terminal it runs in: Ctrl+R
+        """`nevrland serve` answers the keys at the terminal it runs in: Ctrl+R
         stops and comes back on fresh sources — a new process, the
         address said again — and Ctrl+D stops for good, as Ctrl+C does."""
         state = tmp_path / "state"
         set_config_provider(state, server)
-        terminal = Terminal(str(state), args=("serve",), env={"OTAKU_WEB_PORT": str(_free_port())})
+        terminal = Terminal(
+            str(state), args=("serve",), env={"NEVRLAND_WEB_PORT": str(_free_port())}
+        )
         terminal.expect("Running on", timeout=20.0)
         _pressed_until(terminal, CTRL_R, "Restarting", timeout=20.0)
         _expect_count(terminal, "Running on", 2, timeout=20.0)
@@ -121,22 +123,22 @@ class TestServe:
 
     def test_any_host_beside_a_host_is_refused_before_anything_opens(self, tmp_path: Path) -> None:
         state = tmp_path / "state"
-        result = run_otaku(state, "serve", "--any-host", "--host", "127.0.0.1")
+        result = run_nevrland(state, "serve", "--any-host", "--host", "127.0.0.1")
         assert result.returncode == 2
         assert not state.exists()
 
     def test_a_port_out_of_range_is_refused_before_anything_opens(self, tmp_path: Path) -> None:
         state = tmp_path / "state"
-        result = run_otaku(state, "serve", "--port", "70000")
+        result = run_nevrland(state, "serve", "--port", "70000")
         assert result.returncode == 2
         assert not state.exists()
 
     def test_the_old_name_still_serves(self, server: ModelServer, tmp_path: Path) -> None:
-        """`otaku web`, the command's name before 0.9.0, still serves."""
+        """`nevrland web`, the command's name before 0.9.0, still serves."""
         state = tmp_path / "state"
         set_config_provider(state, server)
         port = _free_port()
-        terminal = Terminal(str(state), args=("web",), env={"OTAKU_WEB_PORT": str(port)})
+        terminal = Terminal(str(state), args=("web",), env={"NEVRLAND_WEB_PORT": str(port)})
         _waited(terminal, lambda: _listening(port))
         _pressed_until(terminal, CTRL_D, "Shutting down", timeout=20.0)
         assert terminal.wait() == 0
@@ -148,7 +150,9 @@ class TestServe:
         a line plays while it serves; `/set serve off` stops it, and the
         chat carries on."""
         port = _free_port()
-        terminal = launch_remembered(server, tmp_path / "state", env={"OTAKU_WEB_PORT": str(port)})
+        terminal = launch_remembered(
+            server, tmp_path / "state", env={"NEVRLAND_WEB_PORT": str(port)}
+        )
         terminal.send("/set serve on")
         terminal.send(ENTER, 1.0)
         _waited(terminal, lambda: _listening(port))
@@ -165,7 +169,7 @@ class TestServe:
         state = tmp_path / "state"
         set_config(state, serve=True)
         port = _free_port()
-        terminal = launch_remembered(server, state, env={"OTAKU_WEB_PORT": str(port)})
+        terminal = launch_remembered(server, state, env={"NEVRLAND_WEB_PORT": str(port)})
         _waited(terminal, lambda: _listening(port))
         assert terminal.quit() == 0
         assert not _listening(port)
@@ -174,7 +178,7 @@ class TestServe:
 class TestSigterm:
     """SIGTERM — a `docker stop`, a `kill` — is an orderly stop in both
     frontends: the chat quits as /quit does, a reply streaming kept as far
-    as it came; `otaku serve` shuts down as at the first Ctrl+C."""
+    as it came; `nevrland serve` shuts down as at the first Ctrl+C."""
 
     def test_at_the_prompt_the_chat_quits(self, server: ModelServer, tmp_path: Path) -> None:
         terminal = launch_remembered(server, tmp_path / "state")
@@ -203,11 +207,11 @@ class TestSigterm:
         finally:
             app.close()
 
-    def test_otaku_serve_shuts_down(self, server: ModelServer, tmp_path: Path) -> None:
+    def test_nevrland_serve_shuts_down(self, server: ModelServer, tmp_path: Path) -> None:
         state = tmp_path / "state"
         set_config_provider(state, server)
         port = _free_port()
-        terminal = Terminal(str(state), args=("serve",), env={"OTAKU_WEB_PORT": str(port)})
+        terminal = Terminal(str(state), args=("serve",), env={"NEVRLAND_WEB_PORT": str(port)})
         _waited(terminal, lambda: _listening(port))
         terminal.send_signal(signal.SIGTERM)
         assert terminal.wait() == 0
@@ -215,7 +219,7 @@ class TestSigterm:
 
 
 class TestUninstall:
-    """`otaku uninstall` asks before it deletes anything, and never where no
+    """`nevrland uninstall` asks before it deletes anything, and never where no
     one can answer; from a checkout, which the reader removes, it offers
     the purge alone."""
 
@@ -224,14 +228,14 @@ class TestUninstall:
     ) -> None:
         state = tmp_path / "state"
         set_config_provider(state, server)
-        result = run_otaku(state, "uninstall")
+        result = run_nevrland(state, "uninstall")
         assert result.returncode == 1
         assert (state / "configs").is_dir()
 
     def test_from_a_checkout_the_purge_alone_is_offered_and_kept_by_default(
         self, server: ModelServer, tmp_path: Path
     ) -> None:
-        # The suite runs otaku from its own checkout, which the reader removes.
+        # The suite runs nevrland from its own checkout, which the reader removes.
         state = tmp_path / "state"
         set_config_provider(state, server)
         terminal = Terminal(str(state), args=("uninstall",))
@@ -259,24 +263,24 @@ class TestUninstall:
 class TestHelpVersion:
     def test_version_prints_and_exits(self, tmp_path: Path) -> None:
         # `<program> <version>`, the line a script reads the version from.
-        result = run_otaku(tmp_path / "state", "--version")
+        result = run_nevrland(tmp_path / "state", "--version")
         assert result.returncode == 0
-        assert result.stdout == f"otaku {__version__}\n"
+        assert result.stdout == f"nevrland {__version__}\n"
 
     def test_help_names_serve_and_keeps_its_old_name_out(self, tmp_path: Path) -> None:
-        listing = run_otaku(tmp_path / "state", "--help").stdout.split("Commands:", 1)[1]
+        listing = run_nevrland(tmp_path / "state", "--help").stdout.split("Commands:", 1)[1]
         names = [row.split()[0] for row in listing.splitlines() if row.strip()]
         assert "serve" in names
         assert "web" not in names
-        assert run_otaku(tmp_path / "state", "web", "--help").returncode == 0
+        assert run_nevrland(tmp_path / "state", "web", "--help").returncode == 0
 
     def test_help_names_the_subcommands(self, tmp_path: Path) -> None:
-        result = run_otaku(tmp_path / "state", "--help")
+        result = run_nevrland(tmp_path / "state", "--help")
         assert result.returncode == 0
         assert "logs" in result.stdout
         # Descriptions print in full on one line — never shrunk to "..." —
         # and the commands list in declaration order, not alphabetically.
-        listing = run_otaku(tmp_path / "state", "logs", "--help").stdout
+        listing = run_nevrland(tmp_path / "state", "logs", "--help").stdout
         commands_block = listing.split("Commands:", 1)[1]
         assert "..." not in commands_block
         assert "Show crash tracebacks" in commands_block
@@ -469,7 +473,7 @@ def launch_remembered(
     set_config_provider(root, server)
     remember(root)
     terminal = Terminal(str(root), env=env)
-    terminal.expect("otaku")  # the banner — we are in the REPL
+    terminal.expect("nevrland")  # the banner — we are in the REPL
     return terminal
 
 

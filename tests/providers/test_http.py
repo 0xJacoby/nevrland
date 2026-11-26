@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers import UnreachableError
-from otaku.providers.http import (
+from nevrland.providers import UnreachableError
+from nevrland.providers.http import (
     Cut,
     Http,
     _is_loopback,

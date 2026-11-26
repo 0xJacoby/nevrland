@@ -8,8 +8,8 @@ exactly as typed.
 a path travel escaped; the reader is asked with them unescaped.
 """
 
-from otaku.terminal.api import RawFile
-from otaku.terminal.prompt.pictures import escape, extract_pictures, token_at, unescape
+from nevrland.terminal.api import RawFile
+from nevrland.terminal.prompt.pictures import escape, extract_pictures, token_at, unescape
 
 PICTURES = {"cat.jpg", "pics/dog.png", "my pics/cat.jpg", "~/cat.heic"}
 

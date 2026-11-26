@@ -15,7 +15,7 @@ import zlib
 
 import pytest
 
-from otaku.backend.formats.cards import CardError, has_embedded_cards, read_card
+from nevrland.backend.formats.cards import CardError, has_embedded_cards, read_card
 
 
 class TestReadCard:
@@ -166,7 +166,7 @@ class TestNormalization:
         assert card.reminder == "always hits"
 
     def test_the_reminders_depth_counts_the_readers_messages(self) -> None:
-        # SillyTavern counts every message, 0 after the last; otaku the
+        # SillyTavern counts every message, 0 after the last; nevrland the
         # reader's alone, 1 before the newest: half, rounded up, from 1.
         for st_depth, depth in ((0, 1), (1, 1), (2, 1), (3, 2), (4, 2), (5, 3), (9, 5)):
             prompt = {"depth_prompt": {"depth": st_depth, "prompt": "p"}}
@@ -176,7 +176,7 @@ class TestNormalization:
     def test_a_reminder_without_a_depth_takes_sillytaverns_default(self) -> None:
         for prompt in ({"prompt": "p"}, {"prompt": "p", "depth": "deep"}):
             card, _ = read_card(_json(_v2(name="E", extensions={"depth_prompt": prompt})))
-            assert card.reminder_depth == 2  # SillyTavern's 4, counted otaku's way
+            assert card.reminder_depth == 2  # SillyTavern's 4, counted nevrland's way
 
     def test_blank_alternate_greetings_drop(self) -> None:
         card, _ = read_card(_json(_v2(name="E", alternate_greetings=["hi", "  ", "yo"])))

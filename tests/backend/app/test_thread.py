@@ -13,8 +13,8 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from otaku.backend.app.thread import AppThread
-from otaku.backend.errors import StoppingError
+from nevrland.backend.app.thread import AppThread
+from nevrland.backend.errors import StoppingError
 
 
 @pytest.fixture

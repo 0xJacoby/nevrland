@@ -8,8 +8,8 @@ cannot show is the layout holding at widths nobody opens a terminal at,
 and no command falling out of a column at one of them.
 """
 
-from otaku.terminal import help
-from otaku.terminal.commands import COMMANDS, SHORTCUTS
+from nevrland.terminal import help
+from nevrland.terminal.commands import COMMANDS, SHORTCUTS
 
 WIDTHS = (60, 80, 100, 120, 130, 140, 160, 200, 240)
 

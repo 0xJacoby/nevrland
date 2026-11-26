@@ -3,7 +3,7 @@ for the panel, its bold opening kept bold across however many rows it
 wraps to, and the caption table naming every setting the tab draws in
 its order."""
 
-from otaku.terminal.screens.dossier.tools import _ABOUT, _LEAD, _OPENS_GROUP, _caption
+from nevrland.terminal.screens.dossier.tools import _ABOUT, _LEAD, _OPENS_GROUP, _caption
 
 BOLD = "class:preview.body bold"
 BODY = "class:preview.body"

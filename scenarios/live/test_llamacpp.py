@@ -2,7 +2,7 @@
 scripts/live-providers.sh launches it. Marked `live`; they skip
 themselves when nothing listens on the default port.
 The dictation smoke writes down a sentence spoken by this machine's
-voice with OTAKU_LIVE_LLAMACPP_DICTATION_MODEL, default its own model
+voice with NEVRLAND_LIVE_LLAMACPP_DICTATION_MODEL, default its own model
 where it takes audio (Gemma 4 E4B with its projector); it skips where no
 dictation model is offered.
 """
@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from otaku.settings.providers import ProviderConfig
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import assert_written_down, dictation_model, first_model, spoken_wav
 from scenarios.support.live import live_app as build_app
 
 URL = "http://127.0.0.1:8080/v1"
-DICTATION_MODEL = os.environ.get("OTAKU_LIVE_LLAMACPP_DICTATION_MODEL", "")
+DICTATION_MODEL = os.environ.get("NEVRLAND_LIVE_LLAMACPP_DICTATION_MODEL", "")
 
 pytestmark = pytest.mark.live
 

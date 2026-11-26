@@ -1,15 +1,17 @@
-# otaku — an LLM frontend for roleplay and creative writing
+# nevrland — an LLM frontend for roleplay and creative writing
 
-[![CI](https://github.com/0xJacoby/otaku/actions/workflows/ci.yml/badge.svg)](https://github.com/0xJacoby/otaku/actions/workflows/ci.yml)
+[![CI](https://github.com/0xJacoby/nevrland/actions/workflows/ci.yml/badge.svg)](https://github.com/0xJacoby/nevrland/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#requirements)
 
-Otaku is free and open source, runs on your own computer, needs no infrastructure, installs in one
-command, and requires minimal configuration. LLMs can be local (via llama.cpp, KoboldCpp, Ollama,
-and others) or accessed via an API service (OpenRouter, NanoGPT).
+The name comes from Peter Pan's Neverland, the world of make-believe, which suits a roleplay app.
 
-The three pillars of otaku:
+Nevrland is free and open source, runs on your own computer, needs no infrastructure, installs in
+one command, and requires minimal configuration. LLMs can be local (via llama.cpp, KoboldCpp,
+Ollama, and others) or accessed via an API service (OpenRouter, NanoGPT).
+
+The three pillars of nevrland:
 
 - **maintain writing quality** as the story grows;
 - **keep the context small**, even for long stories, without losing the details that matter;
@@ -17,21 +19,11 @@ The three pillars of otaku:
 
 Web interface:
 
-![otaku web](docs/images/capture-web.png?v=0.10.0)
+![nevrland web](docs/images/capture-web.png?v=0.10.0)
 
 Terminal interface:
 
-![otaku terminal](docs/images/capture-terminal.png?v=0.10.0)
-
-## Demo
-
-Demos are available on the [website](https://otaku.sh/):
-
-- [Web and mobile](https://otaku.sh/demo-web/)
-- [Terminal](https://otaku.sh/demo-terminal/)
-
-Both demos include two sample stories and a scripted "model", so you can actually send prompts
-and see how the UI works.
+![nevrland terminal](docs/images/capture-terminal.png?v=0.10.0)
 
 ## Features
 
@@ -100,36 +92,36 @@ Planned (a release every one to two weeks):
 ## Installation
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and git first. Then install
-otaku from this repository. _To run otaku without installing from a git checkout, see [Launch without installation](#launch-without-installation)._
+nevrland from this repository. _To run nevrland without installing from a git checkout, see [Launch without installation](#launch-without-installation)._
 
 ```bash
 # directly with uv
-uv tool install git+https://github.com/0xJacoby/otaku
+uv tool install git+https://github.com/0xJacoby/nevrland
 
 # run in Docker (only the web interface accessible)
-docker compose -f https://github.com/0xJacoby/otaku.git up -d
+docker compose -f https://github.com/0xJacoby/nevrland.git up -d
 # then open http://localhost:9600
 ```
 
 How to update:
 
 ```bash
-otaku update
+nevrland update
 ```
 
 How to uninstall:
 
 ```bash
-otaku uninstall  # also purges data on request
+nevrland uninstall  # also purges data on request
 ```
 
 ## Launch
 
 In the terminal, type one of the two commands:
 
-- `otaku` — opens the terminal UI;
-- `otaku serve` — serves the web interface at http://localhost:9600.
-- `otaku serve --any-host` — serves the web interface at http://localhost:9600, available over the network.
+- `nevrland` — opens the terminal UI;
+- `nevrland serve` — serves the web interface at http://localhost:9600.
+- `nevrland serve --any-host` — serves the web interface at http://localhost:9600, available over the network.
 
 ### Launch without installation
 
@@ -138,18 +130,18 @@ You can run the app without installing it, from the checked-out repo.
 With Python 3.11+, `venv` and `pip`:
 
 ```bash
-git clone https://github.com/0xJacoby/otaku.git
-cd otaku
+git clone https://github.com/0xJacoby/nevrland.git
+cd nevrland
 
 # macOS and Linux
 python3 -m venv .venv
 .venv/bin/pip install -e .
-.venv/bin/otaku          # or: .venv/bin/otaku serve
+.venv/bin/nevrland       # or: .venv/bin/nevrland serve
 
 # Windows
 py -m venv .venv
 .venv\Scripts\pip install -e .
-.venv\Scripts\otaku      # or: .venv\Scripts\otaku serve
+.venv\Scripts\nevrland   # or: .venv\Scripts\nevrland serve
 ```
 
 With Docker (only the web interface accessible):
@@ -161,7 +153,7 @@ docker compose up -d
 
 ## First start
 
-On first start, you choose a provider and a model. Otaku automatically detects local LLM
+On first start, you choose a provider and a model. Nevrland automatically detects local LLM
 backends, while for cloud providers (OpenRouter, NanoGPT) you have to enter their API keys.
 You can also use any OpenAI-compatible provider by specifying its URL in the Generic OpenAI
 provider.
@@ -190,7 +182,7 @@ into messages.
 You send messages as usual, as your persona; the model infers which character to play from the
 dialogue. There are helper commands — `/you`, `/me`, and `/ooc` — which only frame your prompt
 with minimal injections like "you play as …" (you can see and configure these templates in
-`~/.otaku/configs/prompts.toml`).
+`~/.nevrland/configs/prompts.toml`).
 
 Mid-prompt, there are also two helper commands: `/ooc` and `/cue`. Both wrap the text after
 them in an OOC block; the difference is that the `/ooc` block persists — right for a standing
@@ -271,7 +263,7 @@ You can use the `/context` command to see what exactly will be sent to the model
 
 ### Configuration files
 
-Everything lives in otaku's home folder — `~/.otaku` by default, or `data/` when run from a
+Everything lives in nevrland's home folder — `~/.nevrland` by default, or `data/` when run from a
 checkout:
 
 - `configs/config.toml` — context shape, extraction thresholds, encryption, backups, logs, and
@@ -279,7 +271,7 @@ checkout:
 - `configs/providers.toml` — one section per provider (URL, API key). The model picker edits it
   for you, and API keys are stored sealed.
 - `configs/integrations.toml` — the web search key, stored sealed; the Tools tab edits it for you.
-- `configs/prompts.toml` — every template otaku ever sends, editable.
+- `configs/prompts.toml` — every template nevrland ever sends, editable.
 - `configs/state.toml`, `configs/models.toml` — the app's own memory of your session and
   per-model settings.
 - `web/custom.css` and `web/fonts/` — web interface customization, if needed.
@@ -290,8 +282,8 @@ keeping the pre-edit file in `configs/backups/`. `prompts.toml` migrates the sam
 template you left unedited follows a new release's built-in, and one you've edited is never
 touched.
 
-Set `OTAKU_HOME` to run a completely separate environment:
-`OTAKU_HOME=~/.otaku-alt otaku`.
+Set `NEVRLAND_HOME` to run a completely separate environment:
+`NEVRLAND_HOME=~/.nevrland-alt nevrland`.
 
 ### Web interface settings
 
@@ -299,15 +291,15 @@ Set `OTAKU_HOME` to run a completely separate environment:
 
 By default, the web interface is available on the local machine only. You can make it available
 over the network by changing the `host` parameter in the `[web]` section of
-`~/.otaku/configs/config.toml` from `localhost` to `0.0.0.0` — or, for one run, with
-`otaku serve --any-host`.
+`~/.nevrland/configs/config.toml` from `localhost` to `0.0.0.0` — or, for one run, with
+`nevrland serve --any-host`.
 
 _If you go public, you should also consider turning on the next two parameters, `https` and
 `password`, for privacy._
 
 #### HTTPS protection
 
-The web interface can serve over HTTPS. Turn on `https` in the config file and otaku generates a
+The web interface can serve over HTTPS. Turn on `https` in the config file and nevrland generates a
 self-signed certificate, which you can also replace with your own if you need to. Browsers will
 show warnings about an untrusted certificate — that is unavoidable with a self-signed certificate,
 but the encryption is real.
@@ -319,13 +311,13 @@ same config file.
 
 ### Customizing the web interface
 
-To restyle the web interface, create `~/.otaku/web/custom.css`; it overrides styles in the bundled
-design. The custom properties it can set are listed in
+To restyle the web interface, create `~/.nevrland/web/custom.css`; it overrides styles in the
+bundled design. The custom properties it can set are listed in
 [docs/web_tokens.md](docs/web_tokens.md).
 
 ## Storage and privacy
 
-Stories live in a local SQLite database; the database is snapshotted daily into otaku's home
+Stories live in a local SQLite database; the database is snapshotted daily into nevrland's home
 folder, the last seven kept (configurable). Logs are kept for seven days (adjustable in the settings
 file).
 
@@ -349,3 +341,6 @@ focused project; contributions that keep it sharp are very welcome.
 ## License
 
 [AGPL-3.0-only](LICENSE).
+
+nevrland is a modified version of work by enclavum, changed in 2026 and distributed under
+AGPL-3.0-only.

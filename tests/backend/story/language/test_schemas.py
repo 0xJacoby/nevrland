@@ -5,7 +5,7 @@ the two halves disjoint so a menu offers the right one at the caret —
 commands no part of it — and the sentence for a line none of it frames.
 """
 
-from otaku.backend.story.language.schemas import INLINERS, OPENERS, PROSE_DESCRIPTION, opener
+from nevrland.backend.story.language.schemas import INLINERS, OPENERS, PROSE_DESCRIPTION, opener
 
 
 class TestRows:

@@ -1,0 +1,6 @@
+{
+  "name": "nevrland",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone"
+}

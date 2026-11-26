@@ -12,7 +12,7 @@ result no longer parses as TOML.
 
 import tomllib
 
-from otaku.settings.migrations.surgery import (
+from nevrland.settings.migrations.surgery import (
     apply_migrations,
     drop_key_everywhere,
     ensure_key,

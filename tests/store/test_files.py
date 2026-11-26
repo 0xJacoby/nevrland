@@ -4,7 +4,7 @@ name carries (`digest_of`) — the same bytes, the same digest, whoever
 owns the file, a thumbnail's name carrying its picture's, and an
 original's — a file kept as it came — its own."""
 
-from otaku.store.files import digest, digest_of
+from nevrland.store.files import digest, digest_of
 
 
 class TestDigest:

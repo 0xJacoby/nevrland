@@ -8,8 +8,8 @@ no flag, or no processes at all is None, so a launch never depends on
 it. `_parse_ollama_host` reads OLLAMA_HOST the way Ollama itself does.
 """
 
-from otaku.providers.clients import launched_port
-from otaku.providers.clients.ollama import _parse_ollama_host
+from nevrland.providers.clients import launched_port
+from nevrland.providers.clients.ollama import _parse_ollama_host
 
 
 class TestLaunchedPort:

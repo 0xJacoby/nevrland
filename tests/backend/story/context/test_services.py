@@ -6,8 +6,8 @@ stands apart."""
 
 from itertools import product
 
-from otaku.backend.story.context.services import separate
-from otaku.context.prompt import Provenance
+from nevrland.backend.story.context.services import separate
+from nevrland.context.prompt import Provenance
 
 HEADERS = (Provenance.HEADER, Provenance.PINNED_HEADER)
 RUNS = {

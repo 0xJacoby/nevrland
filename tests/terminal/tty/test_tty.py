@@ -7,7 +7,7 @@ a whole typed word folds too.
 
 """
 
-from otaku.terminal.tty import latin_key
+from nevrland.terminal.tty import latin_key
 
 
 class TestLatinKey:

@@ -1,4 +1,4 @@
-# otaku - top level diagrams
+# nevrland - top level diagrams
 
 Two drawings of the same program at two scales: the packages and how
 they depend on each other, and the inside of `web`, where the calls no

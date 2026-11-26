@@ -1,4 +1,4 @@
-"""Drives the real `otaku` binary in a pseudo-terminal.
+"""Drives the real `nevrland` binary in a pseudo-terminal.
 
 The truest scenarios run the actual application: keystrokes go down a pty,
 assertions read the terminal output. The output is a stream of incremental
@@ -42,7 +42,7 @@ TAB = b"\t"
 
 
 # Where the real binary's update check asks in a test: a port nothing
-# listens on, refused at once (`otaku.update.fetch_latest_version`).
+# listens on, refused at once (`nevrland.update.fetch_latest_version`).
 _NO_UPDATES = "http://127.0.0.1:9/"
 
 
@@ -64,25 +64,25 @@ class Terminal:
         rows: int = 24,
         cols: int = 80,
     ) -> None:
-        """`args` is the command line after `otaku` — none for the chat."""
+        """`args` is the command line after `nevrland` — none for the chat."""
         self._master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
         run_env = (
             os.environ
             | {
-                "OTAKU_HOME": home_folder,
+                "NEVRLAND_HOME": home_folder,
                 "TERM": "xterm-256color",
                 # Neutralized so the background is whatever a story ARMS
                 # (OSC 11), never the developer terminal's own answer.
                 "COLORFGBG": "",
                 # The update check asks a port nothing listens on, never GitHub.
-                "OTAKU_UPDATE_URL": _NO_UPDATES,
+                "NEVRLAND_UPDATE_URL": _NO_UPDATES,
             }
             | ({} if self._can_answer_cursor else {"PROMPT_TOOLKIT_NO_CPR": "1"})
             | (env or {})
         )
         self._proc = subprocess.Popen(
-            [sys.executable, "-c", "from otaku.cli import main; main()", *args],
+            [sys.executable, "-c", "from nevrland.cli import main; main()", *args],
             stdin=slave,
             stdout=slave,
             stderr=slave,
@@ -148,7 +148,7 @@ class Terminal:
         code. The keys are pressed again every two seconds while the app
         runs on, as a person would: one that lands while the app asks the
         terminal something is read with the answer and dropped
-        (`otaku.terminal.tty.ask`). The screen is read meanwhile, so an app
+        (`nevrland.terminal.tty.ask`). The screen is read meanwhile, so an app
         still drawing never blocks on a full pty."""
         try:
             deadline = time.time() + timeout

@@ -13,9 +13,9 @@ typography.
 import json
 from pathlib import Path
 
-from otaku.backend.formats.stories import EXPORT_MARKER
-from otaku.backend.formats.stories.exports import read_story
-from otaku.backend.formats.stories.imports import parse_story
+from nevrland.backend.formats.stories import EXPORT_MARKER
+from nevrland.backend.formats.stories.exports import read_story
+from nevrland.backend.formats.stories.imports import parse_story
 from scenarios.support import server as scripted
 from scenarios.support.harness import App
 
@@ -83,7 +83,7 @@ class TestImport:
         # The marker claims the native format; a failed parse must refuse,
         # never degrade the scaffolding into a plain-text story.
         broken = tmp_path / "broken.md"
-        broken.write_text("<!-- otaku export -->\nno structure here", encoding="utf-8")
+        broken.write_text("<!-- nevrland export -->\nno structure here", encoding="utf-8")
         app.play(f"/import {broken}")
         assert "to import" in capsys.readouterr().out  # refused, not imported
         assert app.story_id is None
@@ -103,7 +103,7 @@ class TestImport:
             encoding="utf-8",
         )
         app.play(f"/import {newer}")
-        assert "newer otaku" in capsys.readouterr().out
+        assert "newer nevrland" in capsys.readouterr().out
         assert app.story_id is None
         assert app.server.requests == []
 
@@ -315,7 +315,7 @@ class TestExport:
         # the format has no place for it yet: the reply that called and
         # the reply that went on are story, the result between them is not
         app.api.stories.settings.update(app.ensure_story(), "allow_system_info", enabled=True)
-        call = "```otk-system-info\n```"
+        call = "```nvl-system-info\n```"
 
         def script(body: dict) -> str:
             newest = scripted.content_text(body["messages"][-1])

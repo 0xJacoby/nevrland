@@ -2,10 +2,10 @@
 loaded. Marked `live`; they skip themselves when it isn't listening or
 nothing is loaded. The url and api key come from omlx's own settings
 file (`autoconfigure` — the same detection a first run performs), so a
-non-default port just works; OTAKU_LIVE_OMLX_URL overrides it, and
-OTAKU_LIVE_OMLX_MODEL overrides the model (default: the loaded one).
+non-default port just works; NEVRLAND_LIVE_OMLX_URL overrides it, and
+NEVRLAND_LIVE_OMLX_MODEL overrides the model (default: the loaded one).
 The dictation smoke writes down a sentence spoken by this machine's
-voice with OTAKU_LIVE_OMLX_DICTATION_MODEL, default the first speech-to-
+voice with NEVRLAND_LIVE_OMLX_DICTATION_MODEL, default the first speech-to-
 text model it serves (whisper-large-v3-turbo, parakeet); it skips where
 no dictation model is offered.
 """
@@ -16,15 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers import ModelState
-from otaku.providers.clients.omlx import OmlxClient
+from nevrland.providers import ModelState
+from nevrland.providers.clients.omlx import OmlxClient
 from scenarios.support.live import assert_written_down, dictation_model, spoken_wav
 from scenarios.support.live import live_app as build_app
 
 _AUTO = OmlxClient.autoconfigure()
-URL = os.environ.get("OTAKU_LIVE_OMLX_URL", _AUTO.url)
-MODEL = os.environ.get("OTAKU_LIVE_OMLX_MODEL", "")
-DICTATION_MODEL = os.environ.get("OTAKU_LIVE_OMLX_DICTATION_MODEL", "")
+URL = os.environ.get("NEVRLAND_LIVE_OMLX_URL", _AUTO.url)
+MODEL = os.environ.get("NEVRLAND_LIVE_OMLX_MODEL", "")
+DICTATION_MODEL = os.environ.get("NEVRLAND_LIVE_OMLX_DICTATION_MODEL", "")
 
 pytestmark = pytest.mark.live
 

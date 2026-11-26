@@ -10,8 +10,8 @@ The hasher is a stand-in: this package never reaches the real one.
 
 import tomllib
 
-from otaku.settings.config import Config
-from otaku.settings.migrations.config_file import hash_plain_password
+from nevrland.settings.config import Config
+from nevrland.settings.migrations.config_file import hash_plain_password
 
 CONFIG = (
     "[terminal]\n"

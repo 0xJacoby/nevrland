@@ -1,7 +1,7 @@
 """LM Studio smokes — the headless server (`lms server start`); a chat
 auto-loads its model just in time, so nothing needs preloading. Marked
 `live`; they skip themselves when nothing listens on the default port.
-OTAKU_LIVE_LMSTUDIO_MODEL overrides the model; by default the first
+NEVRLAND_LIVE_LMSTUDIO_MODEL overrides the model; by default the first
 listed one plays. LMSTUDIO_API_KEY carries the API token LM Studio
 requires by default since 0.4.16 — leave it unset when the requirement
 is disabled in the app.
@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from otaku.settings.providers import ProviderConfig
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import first_model
 from scenarios.support.live import live_app as build_app
 
 URL = "http://127.0.0.1:1234/v1"
-MODEL = os.environ.get("OTAKU_LIVE_LMSTUDIO_MODEL", "")
+MODEL = os.environ.get("NEVRLAND_LIVE_LMSTUDIO_MODEL", "")
 KEY = os.environ.get("LMSTUDIO_API_KEY", "")
 
 pytestmark = pytest.mark.live

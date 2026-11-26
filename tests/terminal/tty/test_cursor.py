@@ -1,7 +1,7 @@
 """The cursor simulation — the pure surface of terminal/cursor.py.
 
 The contract: `RowTracker` simulates the cursor of a VT100-family terminal
-consuming otaku's own output, and `rows` is the number of completed row
+consuming nevrland's own output, and `rows` is the number of completed row
 advances — the rows above the one the cursor is on. Wrapping happens at the
 fixed width with the real terminal's deferred wrap (filling the last column
 advances nothing until the next printable character), wide characters take
@@ -12,8 +12,8 @@ measured with its trailing newline. (Asking the real terminal lives in
 `terminal.query`, exercised by the pty scenarios.)
 """
 
-from otaku.terminal.tty import user_block
-from otaku.terminal.tty.cursor import RowTracker, measure
+from nevrland.terminal.tty import user_block
+from nevrland.terminal.tty.cursor import RowTracker, measure
 
 
 class TestRowTracker:

@@ -13,7 +13,7 @@ from typing import Any
 import httpcore
 import pytest
 
-from otaku.providers.http import _LOOPBACK_CONNECT_TIMEOUT, Cut, Http, _Backend, _Sliced
+from nevrland.providers.http import _LOOPBACK_CONNECT_TIMEOUT, Cut, Http, _Backend, _Sliced
 
 
 class TestCut:

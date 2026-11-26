@@ -6,7 +6,7 @@ with — so the cases that matter are the ones nobody runs.
 
 import pytest
 
-from otaku.console.banner import WebFacts, _is_public, address, link_target, render_web
+from nevrland.console.banner import WebFacts, _is_public, address, link_target, render_web
 
 
 class TestAddress:
@@ -49,7 +49,7 @@ class TestLinkTarget:
             assert link_target(_web(host=host)) == "http://localhost:9600", host
 
     def test_every_other_host_opens_as_the_address_reads(self) -> None:
-        for host in ("localhost", "127.0.0.1", "192.168.1.5", "otaku.local"):
+        for host in ("localhost", "127.0.0.1", "192.168.1.5", "nevrland.local"):
             settings = _web(host=host)
             assert link_target(settings) == address(settings), host
 
@@ -73,7 +73,7 @@ class TestRenderWeb:
             assert "public" not in render_web(_web(host=host)), host
 
     def test_any_other_host_is_said_to_be_public(self) -> None:
-        for host in ("0.0.0.0", "::", "192.168.1.5", "otaku.local"):
+        for host in ("0.0.0.0", "::", "192.168.1.5", "nevrland.local"):
             assert "public" in render_web(_web(host=host)), host
 
     def test_a_public_host_with_tls_and_a_password_gets_no_warning(self) -> None:
@@ -115,7 +115,7 @@ class TestPublic:
     def test_no_name_but_localhost_is_taken_on_trust(self) -> None:
         # Anything else would be a DNS call at the launch, and a name
         # that resolves to 127.0.0.1 somewhere else is not this machine.
-        for host in ("otaku.local", "localhost.localdomain", "example.com"):
+        for host in ("nevrland.local", "localhost.localdomain", "example.com"):
             assert _is_public(host), host
 
 

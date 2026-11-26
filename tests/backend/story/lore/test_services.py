@@ -6,9 +6,9 @@ character's arc so far, and a row looked up in the memory or refused."""
 
 import pytest
 
-from otaku.backend.errors import NotFound
-from otaku.backend.story.lore.services import Memory
-from otaku.store.schema import Character, Journal, Scene
+from nevrland.backend.errors import NotFound
+from nevrland.backend.story.lore.services import Memory
+from nevrland.store.schema import Character, Journal, Scene
 
 
 class TestSceneParts:

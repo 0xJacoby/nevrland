@@ -4,7 +4,7 @@ inliners filed where the mid-line menu looks them up — and `is_command`,
 what makes a typed line the terminal's: a slash word that opens nothing
 in the story's language."""
 
-from otaku.terminal.commands import COMMANDS, GROUP_LABELS, CommandType, is_command
+from nevrland.terminal.commands import COMMANDS, GROUP_LABELS, CommandType, is_command
 
 
 class TestTable:

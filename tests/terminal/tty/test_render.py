@@ -16,14 +16,14 @@ from dataclasses import replace
 
 from prompt_toolkit.utils import get_cwidth
 
-from otaku.backend.story.messages.schemas import _as_message
-from otaku.backend.story.messages.services import _listed, segments
-from otaku.backend.story.tools import ToolQuestion
-from otaku.store.schema import Message
-from otaku.store.story import StoryMode
-from otaku.terminal.api import Message as Drawn
-from otaku.terminal.tty import DIM
-from otaku.terminal.tty.render import (
+from nevrland.backend.story.messages.schemas import _as_message
+from nevrland.backend.story.messages.services import _listed, segments
+from nevrland.backend.story.tools import ToolQuestion
+from nevrland.store.schema import Message
+from nevrland.store.story import StoryMode
+from nevrland.terminal.api import Message as Drawn
+from nevrland.terminal.tty import DIM
+from nevrland.terminal.tty.render import (
     BAR,
     BlockStream,
     QuestionStream,
@@ -238,38 +238,38 @@ class TestMessage:
         assert DIM not in message("I go and rain", "user")
 
     def test_a_question_is_its_question_alone_as_a_block(self) -> None:
-        body = "The door creaks.\n```otk-question\nGo in?\n1. Yes\n2. No\n```"
+        body = "The door creaks.\n```nvl-question\nGo in?\n1. Yes\n2. No\n```"
         out = message(body, "assistant", segments=split(body), shown=QUESTIONS)
         assert out == f"The door creaks.\n\n{BAR}Go in?"
 
     def test_a_question_while_its_tool_is_off_is_left_out(self) -> None:
-        body = "The door creaks.\n```otk-question\nGo in?\n1. Yes\n```"
+        body = "The door creaks.\n```nvl-question\nGo in?\n1. Yes\n```"
         assert message(body, "assistant", segments=split(body)) == "The door creaks."
 
     def test_a_note_is_dim_while_the_story_displays_notes_and_gone_otherwise(self) -> None:
-        body = "The door creaks.\n```otk-note\nKeep the key.\n```"
+        body = "The door creaks.\n```nvl-note\nKeep the key.\n```"
         assert (
             message(body, "assistant", segments=split(body), shown=NOTES)
             == f"The door creaks.\n\n{DIM}{BAR}Keep the key.{NORMAL}"
         )
         assert message(body, "assistant", segments=split(body)) == "The door creaks."
 
-    def test_a_call_otaku_runs_draws_nothing(self) -> None:
-        body = "Let me look.\n```otk-web-search\ntides\n```"
+    def test_a_call_nevrland_runs_draws_nothing(self) -> None:
+        body = "Let me look.\n```nvl-web-search\ntides\n```"
         assert (
             message(body, "assistant", segments=split(body), shown=QUESTIONS | NOTES)
             == "Let me look."
         )
 
     def test_prose_after_a_block_is_set_apart_by_one_blank_line(self) -> None:
-        body = "```otk-note\nKey.\n```\n\n\nThen prose."
+        body = "```nvl-note\nKey.\n```\n\n\nThen prose."
         assert (
             message(body, "assistant", segments=split(body), shown=NOTES)
             == f"{DIM}{BAR}Key.{NORMAL}\n\nThen prose."
         )
 
     def test_a_block_wraps_at_the_width_given(self) -> None:
-        body = "```otk-question\nDoes Mara confess tonight, or wait for the ball?\n1. Yes\n```"
+        body = "```nvl-question\nDoes Mara confess tonight, or wait for the ball?\n1. Yes\n```"
         rows = message(body, "assistant", segments=split(body), shown=QUESTIONS, width=30).split(
             "\n"
         )
@@ -350,7 +350,7 @@ class TestFlow:
     def test_no_note_rides_the_flow_even_while_displayed(self) -> None:
         rows = [
             Message(role="user", body="One."),
-            Message(role="assistant", body="Two.\n```otk-note\nKey.\n```"),
+            Message(role="assistant", body="Two.\n```nvl-note\nKey.\n```"),
         ]
         assert flow(handed(rows)) == "One.\n\nTwo."
         assert flow(handed(rows), shown=NOTES) == "One.\n\nTwo."

@@ -4,9 +4,9 @@
 It answers as llama.cpp does, on llama.cpp's default port, so the
 `[llamacpp]` section a first run writes points here with nothing changed:
 two models, as llama.cpp's router serves several, both loaded, each a 32K
-window and seeing pictures — `otaku-test-chat`, an instruct model as most are, and
-`otaku-test-text`, the base model the novel's text wire is for once one
-hand line says so: `text_template = "plain"` under `[otaku-test-text]` in
+window and seeing pictures — `nevrland-test-chat`, an instruct model as most are, and
+`nevrland-test-text`, the base model the novel's text wire is for once one
+hand line says so: `text_template = "plain"` under `[nevrland-test-text]` in
 configs/models.toml. Pick one in the model picker, switch on the story's
 tools (questions, notes, system info, web search) on the Tools tab, and
 play.
@@ -20,7 +20,7 @@ the paragraph before it, as every reply that opens without a break does:
     1  thinking, streamed before the reply
     2  a note
     3  a question with options, ending the reply (answered, it is a past one)
-    4  system info: otaku runs it and the reply goes on after its turn
+    4  system info: nevrland runs it and the reply goes on after its turn
     5  web search: the same (without a key, its turn is the failure sentence)
     6  a long reply: paragraphs, with dialogue
     7  a continuation: the sentence goes on, sent with a leading space
@@ -55,13 +55,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scenarios.support.server import ModelServer, content_text
 
-CHAT_MODEL = "otaku-test-chat"
-TEXT_MODEL = "otaku-test-text"
+CHAT_MODEL = "nevrland-test-chat"
+TEXT_MODEL = "nevrland-test-text"
 WINDOW = 32768
 
 # The first number in a line, or a list of them separated by commas alone.
 _NUMBERS = re.compile(r"-?\d+(?:,\d+)*")
-_TOOL_CALL = re.compile(r"```otk-(system-info|web-search)\b")
+_TOOL_CALL = re.compile(r"```nvl-(system-info|web-search)\b")
 
 PARAGRAPHS = (
     "The rain had not stopped since noon. It ran down the shutters in sheets and pooled in the "
@@ -283,7 +283,7 @@ def _compose(digits: set[str], *, rounds: int) -> str | tuple[str, str]:
     everything = "0" in digits
     calls = [
         call
-        for digit, call in (("4", "```otk-system-info\n```"), ("5", _search_call()))
+        for digit, call in (("4", "```nvl-system-info\n```"), ("5", _search_call()))
         if everything or digit in digits
     ]
     first = rounds == 0
@@ -297,14 +297,14 @@ def _compose(digits: set[str], *, rounds: int) -> str | tuple[str, str]:
     if "6" in digits and first:
         parts += random.sample(PARAGRAPHS, 3)
     if (everything or "2" in digits) and first:
-        parts.append(f"```otk-note\n{random.choice(NOTES)}\n```")
+        parts.append(f"```nvl-note\n{random.choice(NOTES)}\n```")
     if rounds < len(calls):
-        # A call otaku runs ends the reply; the next round goes on after it.
+        # A call nevrland runs ends the reply; the next round goes on after it.
         parts.append(calls[rounds])
     elif everything or "3" in digits:
         question, options = random.choice(QUESTIONS)
         numbered = "\n".join(f"{n}. {option}" for n, option in enumerate(options, 1))
-        parts.append(f"```otk-question\n{question}\n{numbered}\n```")
+        parts.append(f"```nvl-question\n{question}\n{numbered}\n```")
     text = parts[0] + "".join("\n\n" + part for part in parts[1:])
     if (everything or "1" in digits) and first:
         return random.choice(THOUGHTS), text
@@ -312,7 +312,7 @@ def _compose(digits: set[str], *, rounds: int) -> str | tuple[str, str]:
 
 
 def _search_call() -> str:
-    return f"```otk-web-search\n{random.choice(SEARCHES)}\n```"
+    return f"```nvl-web-search\n{random.choice(SEARCHES)}\n```"
 
 
 if __name__ == "__main__":

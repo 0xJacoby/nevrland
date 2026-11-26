@@ -8,8 +8,8 @@
 //   cd demo/terminal && npm install pyodide@0.28.2 && node smoke.mjs
 //
 // Wheels come from the build's cache, the DEMO_CACHE demo/build_terminal.sh
-// filled (it builds otaku's wheel and downloads prompt_toolkit's) — the
-// site's demos/build.sh runs the build and then this over the same cache.
+// filled (it builds nevrland's wheel and downloads prompt_toolkit's): run
+// the build, then this over the same cache.
 import { loadPyodide } from "pyodide";
 import { readFileSync, readdirSync } from "fs";
 import { fileURLToPath } from "url";
@@ -87,7 +87,7 @@ const bridge = {
 const py = await loadPyodide({ stderr: (s) => process.stderr.write("[pyodide] " + s + "\n") });
 console.log("pyodide up; loading packages…");
 await py.loadPackage(["sqlite3", "ssl", "cryptography", "click", "httpx", "httpcore", "idna", "pillow"], { messageCallback: () => {} });
-await py.loadPackage([wheel("prompt_toolkit-"), wheel("wcwidth-"), wheel("otaku-")], {
+await py.loadPackage([wheel("prompt_toolkit-"), wheel("wcwidth-"), wheel("nevrland-")], {
   messageCallback: () => {},
 });
 py.registerJsModule("termbridge", bridge);
@@ -110,7 +110,7 @@ try {
 
 const text = strip(raw);
 const checks = [
-  ["banner/version", /otaku/i],
+  ["banner/version", /nevrland/i],
   ["landed in the sample", /The River That Forgot Its Name/],
   ["first continuation streamed", /speaking-tube carries a captain/],
   ["regenerate gave the alt take", /smell of deep stone|deciding about you|honestly wrong/],

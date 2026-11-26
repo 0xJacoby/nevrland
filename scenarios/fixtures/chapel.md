@@ -1,7 +1,7 @@
 # Часовня у болота
 
-<!-- otaku export
-otaku-version: 0.2.0
+<!-- nevrland export
+nevrland-version: 0.2.0
 format-version: 1
 model: test/test-model
 exported: 2026-07-29 12:00

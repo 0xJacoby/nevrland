@@ -28,17 +28,17 @@ import types
 import typing
 from pathlib import Path
 
-import otaku.backend.api
-from otaku.backend.api import Changed, Resource, Schema
-from otaku.backend.app.settings.resources import SettingsResource
-from otaku.backend.story.language import schemas as language
-from otaku.backend.story.messages.schemas import PlayEvent
-from otaku.terminal.commands import COMMANDS, CommandType
-from otaku.terminal.dispatch import HANDLERS
-from otaku.web import api as web_api
-from otaku.web.server import assets
+import nevrland.backend.api
+from nevrland.backend.api import Changed, Resource, Schema
+from nevrland.backend.app.settings.resources import SettingsResource
+from nevrland.backend.story.language import schemas as language
+from nevrland.backend.story.messages.schemas import PlayEvent
+from nevrland.terminal.commands import COMMANDS, CommandType
+from nevrland.terminal.dispatch import HANDLERS
+from nevrland.web import api as web_api
+from nevrland.web.server import assets
 
-PACKAGE = "otaku"
+PACKAGE = "nevrland"
 _ROOT = Path(__file__).resolve().parent.parent
 _SRC = _ROOT / PACKAGE
 _STATIC = _SRC / "web" / "static"
@@ -52,7 +52,7 @@ _STATIC = _SRC / "web" / "static"
 # and schemas' modules, never a service — or `backend.launch`, the door
 # the app is opened through.
 _ALLOWED = {
-    # `python -m otaku`: the module entry, which only calls the real one.
+    # `python -m nevrland`: the module entry, which only calls the real one.
     "__main__": {"cli"},
     "cli": {"terminal", "web", "backend.launch", "logging", "update", "envvars", "formatting"},
     # `web` because `/set serve` serves this app to a browser beside the
@@ -64,7 +64,7 @@ _ALLOWED = {
     # handed what it draws.
     "console": {"envvars", "formatting"},
     "agents": {"context", "providers", "store", "logging", "formatting"},
-    # `update` for the checkout otaku runs from, which the home folder's
+    # `update` for the checkout nevrland runs from, which the home folder's
     # default goes by (`backend.app.paths`)
     "backend": {
         "agents",
@@ -93,7 +93,7 @@ _ALLOWED = {
     "logging": {"providers", "encryption", "formatting"},
     "encryption": {"formatting"},
     "update": set(),
-    # The names of the environment variables otaku reads: a leaf, like
+    # The names of the environment variables nevrland reads: a leaf, like
     # `formatting`, for every layer that reads one.
     "envvars": set(),
     "formatting": set(),
@@ -469,8 +469,8 @@ class TestInterface:
         named = {"Api", "App", "Resource", "Schema", "Report"}
         alive = [
             name
-            for name in otaku.backend.api.__all__
-            if name not in named and not _is_inert(getattr(otaku.backend.api, name))
+            for name in nevrland.backend.api.__all__
+            if name not in named and not _is_inert(getattr(nevrland.backend.api, name))
         ]
         assert not alive, f"backend.api re-exports with behavior: {alive}"
 
@@ -581,7 +581,7 @@ class TestAppPrivacy:
         # composes the app, the samples' seeding with it; nothing else
         # touches its members — the suites included, which assert through
         # a second Store connection.
-        # the handle, never a module path (`otaku.backend…`); split: never matches itself
+        # the handle, never a module path (`nevrland.backend…`); split: never matches itself
         needle = re.compile(r"(?<![.\w])(?:app|backend)" + r"\._[a-z]")
         uses = []
         for tree in (PACKAGE, "tests", "scenarios"):
@@ -615,7 +615,7 @@ _SERVER_HELD = {
 
 
 class TestHttpSpec:
-    """`otaku/web/api.yaml` is the HTTP surface as OpenAPI, maintained by
+    """`nevrland/web/api.yaml` is the HTTP surface as OpenAPI, maintained by
     hand. Its paths and their methods are held against the code's own
     tables — the file read as text — so an endpoint added, renamed or
     dropped without the spec fails the suite. The schemas' truth stays
@@ -681,8 +681,6 @@ _ON_THE_PAGE = {
     # the layout switch in the contents rail writes the setting the
     # terminal's two modes store
     "/set mode": "PATCH /api/stories/{story}/settings/{setting}",
-    # the Support request button in the Help docket's footer opens it
-    "/support": "screen:/support",
     "/help": "screen:/help",
     # The one gap that can never be filled: this command's whole purpose
     # is to serve the page, and the reader of the page is already there.
@@ -791,7 +789,7 @@ _PAGE = {
     # ---- kit: what every part is built from
     "dom": set(),
     "format": set(),
-    # The one line otaku speaks in. A leaf, so everything with something
+    # The one line nevrland speaks in. A leaf, so everything with something
     # to say can reach it without reaching for a screen.
     "status": {"dom"},
     "prose": {"dom"},
@@ -955,10 +953,10 @@ class TestWebTheme:
     is held here."""
 
     def test_every_token_is_documented_and_nothing_more(self) -> None:
-        declared = set(re.findall(r"(--otk-[a-z-]+):", _light_block()))
+        declared = set(re.findall(r"(--nvl-[a-z-]+):", _light_block()))
         documented = set(
             re.findall(
-                r"--otk-[a-z-]+", (_ROOT / "docs" / "web_tokens.md").read_text(encoding="utf-8")
+                r"--nvl-[a-z-]+", (_ROOT / "docs" / "web_tokens.md").read_text(encoding="utf-8")
             )
         )
         assert declared == documented, (
@@ -1233,9 +1231,9 @@ def _terminal_unit(module: str) -> str:
 
 def _layer_of(module: str) -> str | None:
     """The layer whose machinery a module is — a backend group for a
-    module beside its folders (`otaku.backend.story`), elsewhere the path
-    before its first protected part, at most three deep (`otaku.web.api`,
-    `otaku.encryption`); None for a module of a surface."""
+    module beside its folders (`nevrland.backend.story`), elsewhere the path
+    before its first protected part, at most three deep (`nevrland.web.api`,
+    `nevrland.encryption`); None for a module of a surface."""
     parts = module.split(".")
     if parts[:2] == [PACKAGE, "backend"] and len(parts) > 3 and _is_machinery(*parts[2:4]):
         return ".".join(parts[:3])
@@ -1583,8 +1581,8 @@ def _light_block() -> str:
 
 
 def _dark_overrides(opener: str) -> dict[str, str]:
-    """One dark block's `--otk-*` declarations, name to value."""
+    """One dark block's `--nvl-*` declarations, name to value."""
     block = _app_css().split(opener, 1)[1].split("}", 1)[0]
     return {
-        name: value.strip() for name, value in re.findall(r"(--otk-[a-z-]+):\s*([^;]+);", block)
+        name: value.strip() for name, value in re.findall(r"(--nvl-[a-z-]+):\s*([^;]+);", block)
     }

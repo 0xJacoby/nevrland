@@ -27,8 +27,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
         with:
           python-version: "3.11"
-      - run: uv run ruff check otaku/ tests/ scenarios/
-      - run: uv run ruff format --check otaku/ tests/ scenarios/
+      - run: uv run ruff check nevrland/ tests/ scenarios/
+      - run: uv run ruff format --check nevrland/ tests/ scenarios/
       - run: uv run mypy
       # mypy checks only the branches of the platform it runs on.
       - name: mypy, as on Windows
@@ -64,18 +64,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t otaku-ci .
+      - run: docker build -t nevrland-ci .
       # The container as compose runs it (-t): the web interface.
       - name: The page answers from a running container
         run: |
-          docker run -dt --name otaku-ci -p 9600:9600 otaku-ci
+          docker run -dt --name nevrland-ci -p 9600:9600 nevrland-ci
           for attempt in $(seq 1 30); do
             if curl -fsS -o /dev/null http://127.0.0.1:9600/api/app/status; then
               exit 0
             fi
             sleep 1
           done
-          docker logs otaku-ci
+          docker logs nevrland-ci
           exit 1
 
   screen:

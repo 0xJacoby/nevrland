@@ -414,7 +414,7 @@ def _scan_stream_keys() -> None:
     Ctrl+C interrupts, Ctrl+R interrupts asking for a fresh take, and
     every other byte typed mid-stream is discarded (the watcher flushes
     the tty on exit for the same reason)."""
-    import otaku.terminal.chat.stream as chat_stream
+    import nevrland.terminal.chat.stream as chat_stream
 
     data = bytes(_queue)
     _queue.clear()
@@ -443,9 +443,9 @@ def _pace(seconds: float) -> None:
 def _build_demo_client():
     import demo_script
 
-    from otaku.providers.openai.client import OpenAIClient
-    from otaku.providers.openai.completion import OpenAICompletion, Reasoning, Text
-    from otaku.providers.openai.models import Locality, ModelInfo, ModelState, OpenAIModels
+    from nevrland.providers.openai.client import OpenAIClient
+    from nevrland.providers.openai.completion import OpenAICompletion, Reasoning, Text
+    from nevrland.providers.openai.models import Locality, ModelInfo, ModelState, OpenAIModels
 
     class DemoModels(OpenAIModels):
         def _list(self, http):
@@ -547,13 +547,13 @@ def _build_demo_client():
 
 
 def _patch_threads() -> None:
-    import otaku.terminal.chat.stream as chat_stream
-    import otaku.terminal.screens.models as screens_models
-    from otaku.agents import Worker
-    from otaku.agents.extraction import Extractor, PassResult, Report
-    from otaku.backend.app.thread import AppThread
-    from otaku.providers import smoothing
-    from otaku.providers.registry import Registry
+    import nevrland.terminal.chat.stream as chat_stream
+    import nevrland.terminal.screens.models as screens_models
+    from nevrland.agents import Worker
+    from nevrland.agents.extraction import Extractor, PassResult, Report
+    from nevrland.backend.app.thread import AppThread
+    from nevrland.providers import smoothing
+    from nevrland.providers.registry import Registry
 
     class DemoSpinner:
         """One static frame where the real spinner animates on a thread;
@@ -692,11 +692,11 @@ def _seed_home_folder(root: Path) -> None:
     one scripted provider, smoothing off (the pacing is the script's),
     idle extraction off (a browser tab has no worker thread to run it —
     /extract is the demo's door), samples on."""
-    from otaku.backend.app.paths import Paths
-    from otaku.settings import config as config_file
-    from otaku.settings import providers as providers_file
-    from otaku.settings import write_atomic
-    from otaku.settings.providers import ProviderConfig
+    from nevrland.backend.app.paths import Paths
+    from nevrland.settings import config as config_file
+    from nevrland.settings import providers as providers_file
+    from nevrland.settings import write_atomic
+    from nevrland.settings.providers import ProviderConfig
 
     paths = Paths.resolve(root)
     paths.ensure_tree()
@@ -737,13 +737,13 @@ def main() -> None:
 
     from prompt_toolkit.application import create_app_session
 
-    import otaku.terminal.dispatch as dispatch
-    import otaku.terminal.dispatch.context as dispatch_context
-    import otaku.terminal.tty as tty_mod
-    from otaku.backend import launch as backend_launch
-    from otaku.backend.api import Api, ModelRef, ModelRole
-    from otaku.providers import registry as providers_registry
-    from otaku.terminal import run as terminal_run
+    import nevrland.terminal.dispatch as dispatch
+    import nevrland.terminal.dispatch.context as dispatch_context
+    import nevrland.terminal.tty as tty_mod
+    from nevrland.backend import launch as backend_launch
+    from nevrland.backend.api import Api, ModelRef, ModelRole
+    from nevrland.providers import registry as providers_registry
+    from nevrland.terminal import run as terminal_run
 
     tty_mod.ask = _demo_ask
     # No local engines to detect: first-run and the ensure-providers
@@ -783,7 +783,7 @@ def main() -> None:
         )
     )
 
-    root = Path("/state/otaku")
+    root = Path("/state/nevrland")
     _seed_home_folder(root)
     # The visitor's "own" file, outside the home folder: the card /card
     # imports — a real file the real parser reads.

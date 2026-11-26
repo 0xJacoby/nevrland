@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from otaku import envvars
-from otaku.providers import ALL_CLIENTS
+from nevrland import envvars
+from nevrland.providers import ALL_CLIENTS
 from scenarios.support.harness import App, launch
 from scenarios.support.server import ModelServer
 
@@ -23,7 +23,7 @@ def _no_shell_keys(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
     for cls in ALL_CLIENTS.values():
         if cls.env_key:
             monkeypatch.delenv(cls.env_key, raising=False)
-    monkeypatch.delenv("OTAKU_DISABLE_UPDATE_CHECK", raising=False)
+    monkeypatch.delenv("NEVRLAND_DISABLE_UPDATE_CHECK", raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -32,7 +32,7 @@ def checkout(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Monke
     its `.env` in a throwaway checkout, which a scenario may write one
     into, and the shell's variable is cleared."""
     folder = tmp_path_factory.mktemp("checkout")
-    monkeypatch.setattr("otaku.backend.app.studio.services.checkout_folder", lambda: folder)
+    monkeypatch.setattr("nevrland.backend.app.studio.services.checkout_folder", lambda: folder)
     monkeypatch.delenv(envvars.LITELLM_API_KEY, raising=False)
     return folder
 

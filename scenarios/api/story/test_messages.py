@@ -18,7 +18,7 @@ from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 from prompt_toolkit.shortcuts import PromptSession
 
-from otaku.backend.api import (
+from nevrland.backend.api import (
     CompletionType,
     HeadMoved,
     InjectionPosition,
@@ -27,11 +27,11 @@ from otaku.backend.api import (
     Refused,
     StoryMode,
 )
-from otaku.backend.app.core.schemas import ModelInUse
-from otaku.backend.app.paths import Paths
-from otaku.backend.formats.stories import EXPORT_MARKER
-from otaku.backend.story import request as story_request
-from otaku.backend.story.messages.schemas import (
+from nevrland.backend.app.core.schemas import ModelInUse
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.formats.stories import EXPORT_MARKER
+from nevrland.backend.story import request as story_request
+from nevrland.backend.story.messages.schemas import (
     AssistantMessage,
     AssistantText,
     AssistantToolCall,
@@ -41,15 +41,15 @@ from otaku.backend.story.messages.schemas import (
     ToolMessage,
     UserMessage,
 )
-from otaku.backend.story.play import NO_PICTURE_ON_TEXT, NOTHING_TO_SEND
-from otaku.backend.story.stories.schemas import Story
-from otaku.context.assembler import JoinType, estimate_tokens
-from otaku.settings import models as models_file
-from otaku.store.schema import Message
-from otaku.terminal.commands import SHORTCUTS
-from otaku.terminal.prompt.lines import Carry, LineAssembler
-from otaku.terminal.prompt.session import build_prompt
-from otaku.terminal.tty import render
+from nevrland.backend.story.play import NO_PICTURE_ON_TEXT, NOTHING_TO_SEND
+from nevrland.backend.story.stories.schemas import Story
+from nevrland.context.assembler import JoinType, estimate_tokens
+from nevrland.settings import models as models_file
+from nevrland.store.schema import Message
+from nevrland.terminal.commands import SHORTCUTS
+from nevrland.terminal.prompt.lines import Carry, LineAssembler
+from nevrland.terminal.prompt.session import build_prompt
+from nevrland.terminal.tty import render
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config, set_config_provider
 from scenarios.support.screens import (
@@ -332,8 +332,8 @@ class TestAttribution:
             headers = sent_headers(app)
         finally:
             app.close()
-        assert headers["http-referer"] == "https://otaku.sh"
-        assert headers["x-openrouter-title"] == "otaku"
+        assert headers["http-referer"] == "https://github.com/0xJacoby/nevrland"
+        assert headers["x-openrouter-title"] == "nevrland"
         assert headers["x-openrouter-categories"] == "roleplay,creative-writing"
         # Added to the auth, never in place of it.
         assert headers["authorization"] == "Bearer scenario-key"
@@ -528,7 +528,7 @@ class TestOoc:
 
 class TestRoll:
     def test_a_roll_is_rolled_at_record_time_and_frozen(self, app: App) -> None:
-        # otaku rolls — the OS's dice, never the model's — and the numbers
+        # nevrland rolls — the OS's dice, never the model's — and the numbers
         # freeze into the turn's template as it records: the store, the
         # wire, and every later request tell the same roll.
         app.play("/roll 2d6+3 I strike at the shade.")
@@ -929,10 +929,10 @@ class TestToolCalls:
     back on the wire as prose, one of a tool this build does not know
     not at all."""
 
-    ASKED = "The door creaks.\n\n```otk-question\nGo in?\n1. Yes\n2. No\n```"
+    ASKED = "The door creaks.\n\n```nvl-question\nGo in?\n1. Yes\n2. No\n```"
 
     def test_a_call_streams_apart_from_the_prose_and_is_stored_whole(self, app: App) -> None:
-        app.server.script = lambda body: "```otk-note\na plan\n```\nThe hall glows."
+        app.server.script = lambda body: "```nvl-note\na plan\n```\nThe hall glows."
         events = list(
             app.api.stories.messages.create(
                 app.ensure_story(), line="I enter the hall.", expected_head=app.head()
@@ -943,10 +943,10 @@ class TestToolCalls:
         assert (prose, "".join(call.text for call in calls)) == ("The hall glows.", "a plan")
         assert all("```" not in e.text for e in events if isinstance(e, AssistantText))
         assert {call.name for call in calls} == {"note"}
-        assert app.messages[-1].body == "```otk-note\na plan\n```\nThe hall glows."
+        assert app.messages[-1].body == "```nvl-note\na plan\n```\nThe hall glows."
 
     def test_nothing_of_a_tool_rides_the_request(self, app: App) -> None:
-        # otaku owns the convention: no `tools` field, and the stops are
+        # nevrland owns the convention: no `tools` field, and the stops are
         # the reader's own, the tool on or off.
         app.play('/set parameter stop "The End"')
         app.api.stories.settings.update(app.ensure_story(), "allow_questions", enabled=True)
@@ -974,17 +974,17 @@ class TestToolCalls:
 
     def test_the_cut_call_is_closed_where_the_model_opened_another(self, app: App) -> None:
         app.api.stories.settings.update(app.ensure_story(), "allow_questions", enabled=True)
-        app.server.script = lambda body: "```otk-question\nGo in?\n1. Yes\n```otk-note\nlater\n```"
+        app.server.script = lambda body: "```nvl-question\nGo in?\n1. Yes\n```nvl-note\nlater\n```"
         app.server.chunk_size = 1000  # one delta for the whole reply: the cut is the parser's
         app.play("I enter the hall.")
-        assert app.messages[-1].body == "```otk-question\nGo in?\n1. Yes\n```"
+        assert app.messages[-1].body == "```nvl-question\nGo in?\n1. Yes\n```"
 
     def test_a_call_left_open_by_a_cut_reply_stays_open(self, app: App) -> None:
         app.api.stories.settings.update(app.ensure_story(), "allow_questions", enabled=True)
-        app.server.script = lambda body: "```otk-question\nGo in?"
+        app.server.script = lambda body: "```nvl-question\nGo in?"
         app.server.finish = "length"
         app.play("I enter the hall.")
-        assert app.messages[-1].body == "```otk-question\nGo in?"
+        assert app.messages[-1].body == "```nvl-question\nGo in?"
 
     def test_the_stored_reply_carries_the_call_read(self, app: App) -> None:
         app.server.script = lambda body: self.ASKED
@@ -1010,11 +1010,11 @@ class TestToolCalls:
 
     def test_a_call_of_a_tool_that_is_on_goes_back_on_the_wire_as_written(self, app: App) -> None:
         app.api.stories.settings.update(app.ensure_story(), "allow_assistant_notes", enabled=True)
-        app.server.script = lambda body: "The hall glows.\n\n```otk-note\na plan\n```"
+        app.server.script = lambda body: "The hall glows.\n\n```nvl-note\na plan\n```"
         app.play("I enter the hall.")
         app.play("I look around.")
         sent = app.server.requests[-1]["messages"]
-        assert sent[-2]["content"] == "The hall glows.\n\n```otk-note\na plan\n```"
+        assert sent[-2]["content"] == "The hall glows.\n\n```nvl-note\na plan\n```"
 
     def test_a_call_of_a_tool_that_is_off_leaves_the_wire(self, app: App) -> None:
         # Off, a tool does not exist for the model: not even its question.
@@ -1025,13 +1025,13 @@ class TestToolCalls:
         assert sent[-2]["content"] == "The door creaks."
 
     def test_a_call_of_a_tool_this_build_does_not_know_leaves_the_wire(self, app: App) -> None:
-        app.server.script = lambda body: "The hall glows.\n\n```otk-plan\nlater\n```"
+        app.server.script = lambda body: "The hall glows.\n\n```nvl-plan\nlater\n```"
         app.play("I enter the hall.")
         app.play("I look around.")
         sent = app.server.requests[-1]["messages"]
         assert sent[-2]["content"] == "The hall glows."
         # only the wire: the stored body keeps the call, fences and all
-        assert app.messages[-3].body == "The hall glows.\n\n```otk-plan\nlater\n```"
+        assert app.messages[-3].body == "The hall glows.\n\n```nvl-plan\nlater\n```"
 
 
 class TestCallsOnScreen:
@@ -1041,8 +1041,8 @@ class TestCallsOnScreen:
     set apart from the prose by a blank line — and the stream draws what
     the echo draws, so a story resumed reads as it played."""
 
-    NOTED = "The door creaks.\n\n```otk-note\nKeep the key in play.\n```\n\nIt opens."
-    ASKED = "The door creaks.\n```otk-question\nGo in?\n1. Yes\n2. No\n```"
+    NOTED = "The door creaks.\n\n```nvl-note\nKeep the key in play.\n```\n\nIt opens."
+    ASKED = "The door creaks.\n```nvl-question\nGo in?\n1. Yes\n2. No\n```"
 
     def test_a_question_streams_as_the_question_alone(self, app: App, capsys) -> None:
         app.api.stories.settings.update(app.ensure_story(), "allow_questions", enabled=True)
@@ -1093,7 +1093,7 @@ class TestAnswerMenu:
     each key a beat apart — the rows arrive asynchronously, and a queue
     of keys would outrun them."""
 
-    ASKED = "The door creaks.\n```otk-question\nGo in?\n1. Yes\n2. No\n3. Wait\n```"
+    ASKED = "The door creaks.\n```nvl-question\nGo in?\n1. Yes\n2. No\n3. Wait\n```"
 
     def test_enter_sends_the_answer_under_the_cursor(self, app: App) -> None:
         self.ask(app)
@@ -1489,8 +1489,8 @@ class TestTheCanvasOverTheChatWire:
         assert [m.role for m in app.messages] == ["user", "assistant"]
 
 
-class TestToolsOtakuRuns:
-    """A tool otaku runs — the system info tool, a fixture for the loop — ends
+class TestToolsNevrlandRuns:
+    """A tool nevrland runs — the system info tool, a fixture for the loop — ends
     the reply where its call does; the result is recorded as a TOOL turn,
     nobody's line, the tool's name its provider, and the model is asked
     again over the story as it now stands, the result framed as
@@ -1498,7 +1498,7 @@ class TestToolsOtakuRuns:
     but not asked about. Undo and regenerate take a reply with its tool
     chain as one unit, and a tool's turn counts as none of the reader's."""
 
-    CALL = "Let me check.\n```otk-system-info\n```"
+    CALL = "Let me check.\n```nvl-system-info\n```"
 
     def test_the_result_is_a_tool_turn_and_the_model_goes_on(self, server, tmp_path) -> None:
         # the framing comes FROM prompts.toml, so the file is edited
@@ -1580,7 +1580,7 @@ class TestToolsOtakuRuns:
 
     def test_web_search_without_a_key_answers_the_sentence(self, app: App) -> None:
         app.api.stories.settings.update(app.ensure_story(), "allow_web_search", enabled=True)
-        call = "```otk-web-search\ntide tables\n```"
+        call = "```nvl-web-search\ntide tables\n```"
         app.server.script = _after_the_tool("Nothing to find.", first=call, marker="Web search")
         app.play("Look it up.")
         rows = app.messages

@@ -10,7 +10,7 @@ class TestCrashContainment:
         def boom(chat: object, raw: object) -> None:
             raise RuntimeError("boom")
 
-        from otaku.terminal import dispatch
+        from nevrland.terminal import dispatch
 
         monkeypatch.setitem(dispatch.HANDLERS, "/help", boom)
         app.play("/help")

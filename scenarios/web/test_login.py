@@ -1,6 +1,6 @@
 """Signing in to the page, told on the wire.
 
-An otaku with no password asks for nothing and says so. One with a
+A nevrland with no password asks for nothing and says so. One with a
 password answers its page and its own files to anybody, and its API only
 to a browser holding the cookie a right password earns — a cookie the
 page may not read, named for the port, kept only as long as the reader
@@ -20,8 +20,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from otaku.backend.app.paths import Paths
-from otaku.web.server import auth
+from nevrland.backend.app.paths import Paths
+from nevrland.web.server import auth
 from scenarios.support.server import ModelServer
 from scenarios.web.conftest import Page, serving
 
@@ -29,7 +29,7 @@ PASSWORD = "hunter2"
 
 
 class TestNoPassword:
-    def test_an_otaku_with_no_password_asks_for_none(self, page: Page) -> None:
+    def test_an_nevrland_with_no_password_asks_for_none(self, page: Page) -> None:
         assert _ask(page, "GET", "/api/login")[2] == {"required": False, "signed_in": False}
         assert _ask(page, "GET", "/api/app")[0] == 200
 
@@ -49,7 +49,7 @@ class TestSigningIn:
         for path in ("/api/app", "/api/app/status", "/api/stories", picture, thumbnail):
             code, headers, _ = _ask(guarded, "GET", path)
             assert code == 401, path
-            # The challenge HTTP asks of every 401, in a scheme of otaku's
+            # The challenge HTTP asks of every 401, in a scheme of nevrland's
             # own: with one a browser implements, it would open its own
             # credential dialog over the page's.
             assert headers["www-authenticate"].startswith("Cookie "), path
@@ -69,7 +69,7 @@ class TestSigningIn:
         code, headers, answer = _ask(guarded, "POST", "/api/login", body={"password": PASSWORD})
         assert (code, answer) == (200, {})
         name, attributes = _cookie(headers)
-        assert name == f"otaku-{urlsplit(guarded.url).port}"
+        assert name == f"nevrland-{urlsplit(guarded.url).port}"
         assert {"HttpOnly", "SameSite=Strict", "Path=/"} <= attributes
         # Plain http: a Secure cookie would be dropped on arrival.
         assert "Secure" not in attributes
@@ -99,7 +99,7 @@ class TestSigningIn:
     def test_a_cookie_that_does_not_parse_is_refused_not_crashed_on(self, guarded: Page) -> None:
         # Under this server's own name, so each one reaches the token
         # check rather than being passed over as somebody else's cookie.
-        name = f"otaku-{urlsplit(guarded.url).port}"
+        name = f"nevrland-{urlsplit(guarded.url).port}"
         for value in ('"unterminated', "été.é.é", "a.b.c", ";;;="):
             cookie = f"{name}={value}"
             assert _ask(guarded, "GET", "/api/app", cookie=cookie)[0] == 401, cookie
@@ -167,7 +167,7 @@ class TestThePasswordOnDisk:
             token = _signed_in(before).split("=", 1)[1]
         with serving(server, tmp_path, password="another") as after:
             # The same token, under the cookie name this server reads.
-            stale = f"otaku-{urlsplit(after.url).port}={token}"
+            stale = f"nevrland-{urlsplit(after.url).port}={token}"
             assert _ask(after, "GET", "/api/app", cookie=stale)[0] == 401
             code, _, refused = _ask(after, "POST", "/api/login", body={"password": PASSWORD})
             assert code == 401 and refused["detail"]
@@ -186,7 +186,7 @@ class TestSigningInOverTls:
 
 @pytest.fixture
 def guarded(server: ModelServer, tmp_path: Path) -> Iterator[Page]:
-    """`otaku web` with `[web] password` set, over plain http."""
+    """`nevrland web` with `[web] password` set, over plain http."""
     with serving(server, tmp_path, password=PASSWORD) as page:
         yield page
 

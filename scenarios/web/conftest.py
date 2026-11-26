@@ -5,7 +5,7 @@ against `web.serve` over an app opened for it — and, as the page does,
 the story it plays held on its side (`Page.story`), made by its first
 line, since the server holds none.
 
-The app is opened as `otaku serve` opens it and served beside the test
+The app is opened as `nevrland serve` opens it and served beside the test
 (`web.run_beside`), every call running on the app's own thread
 (`backend.app.thread`). The test holds `page`, and reads the store
 through a connection of its own (`harness.read_store`), the way every
@@ -25,11 +25,11 @@ from typing import Any
 
 import pytest
 
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, ModelRef, ModelRole, Refused
-from otaku.backend.app.paths import Paths
-from otaku.store import Store
-from otaku.web import run_beside
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, ModelRef, ModelRole, Refused
+from nevrland.backend.app.paths import Paths
+from nevrland.store import Store
+from nevrland.web import run_beside
 from scenarios.support.harness import MODEL, PROVIDER, read_store, set_config, set_config_provider
 from scenarios.support.server import ModelServer
 
@@ -49,7 +49,7 @@ class Page:
         self.url = url.rstrip("/")
         self.store = store
         # What a browser would only have after clicking through: the
-        # certificate is otaku's own, so nothing can verify it. None for
+        # certificate is nevrland's own, so nothing can verify it. None for
         # a plain address, where urlopen ignores it anyway.
         self.context = context
         # The home folder, for the half of a story that is files on disk —
@@ -241,7 +241,7 @@ class Page:
 
 @pytest.fixture
 def page(server: ModelServer, tmp_path: Path) -> Iterator[Page]:
-    """`otaku web` over a fresh home folder, on a port nothing else holds.
+    """`nevrland web` over a fresh home folder, on a port nothing else holds.
     The address is the configuration's, exactly as the terminal reads
     it, and the fixture stops the server the way Ctrl+C would."""
     yield from _serving(server, tmp_path, host="127.0.0.1")
@@ -302,7 +302,7 @@ def _serving(
     root = tmp_path / "state"
     set_config_provider(root, server, name=provider)
     # A port of the OS's picking, taken and given back before the server
-    # asks for it: `otaku serve` serves where the configuration says, and
+    # asks for it: `nevrland serve` serves where the configuration says, and
     # a test that wants a free port has to find one the same way anybody
     # writing that configuration would.
     port = _free_port()
@@ -311,7 +311,7 @@ def _serving(
         type_password(root, password)
     if prepare is not None:
         prepare(root)
-    # Nothing can verify a certificate otaku signed itself, so the test
+    # Nothing can verify a certificate nevrland signed itself, so the test
     # does what a reader does at the interstitial: goes on anyway.
     context = ssl._create_unverified_context() if https else None
     app = backend_launch.open_app(root)
@@ -320,7 +320,7 @@ def _serving(
         # already remembered: an answer, never a fault.
         with contextlib.suppress(Refused):
             Api(app).app.update(models={ModelRole.WRITING: ModelRef(provider, MODEL)})
-        # The worker `otaku serve` starts as it serves.
+        # The worker `nevrland serve` starts as it serves.
         app.start_worker()
         server = run_beside(app)
         try:

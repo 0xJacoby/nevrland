@@ -1,4 +1,4 @@
-"""The generic provider's smokes: every provider otaku has a native client
+"""The generic provider's smokes: every provider nevrland has a native client
 for, reached through the protocol alone — the section named "generic",
 the provider's own url pasted in. What must hold everywhere: the models
 list, a turn streams and persists. Marked `live`; each case skips itself
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers.clients.omlx import OmlxClient
-from otaku.settings.providers import ProviderConfig
+from nevrland.providers.clients.omlx import OmlxClient
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import case_key, case_model
 from scenarios.support.live import live_app as build_app
 
@@ -29,31 +29,31 @@ CASES = [
         "ollama",
         "http://127.0.0.1:11434/v1",
         "",
-        os.environ.get("OTAKU_TEST_MODEL", "ollama/gemma3").partition("/")[2],
+        os.environ.get("NEVRLAND_TEST_MODEL", "ollama/gemma3").partition("/")[2],
     ),
     (
         "omlx",
-        os.environ.get("OTAKU_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
+        os.environ.get("NEVRLAND_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
         "",
-        os.environ.get("OTAKU_LIVE_OMLX_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_OMLX_MODEL", ""),
     ),
     (
         "lmstudio",
         "http://127.0.0.1:1234/v1",
         "LMSTUDIO_API_KEY",
-        os.environ.get("OTAKU_LIVE_LMSTUDIO_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_LMSTUDIO_MODEL", ""),
     ),
     (
         "openrouter",
         "https://openrouter.ai/api/v1",
         "OPENROUTER_API_KEY",
-        os.environ.get("OTAKU_LIVE_OPENROUTER_MODEL", "openai/gpt-4o-mini"),
+        os.environ.get("NEVRLAND_LIVE_OPENROUTER_MODEL", "openai/gpt-4o-mini"),
     ),
     (
         "nanogpt",
         "https://nano-gpt.com/api/v1",
         "NANOGPT_API_KEY",
-        os.environ.get("OTAKU_LIVE_NANOGPT_MODEL", "gpt-4o-mini"),
+        os.environ.get("NEVRLAND_LIVE_NANOGPT_MODEL", "gpt-4o-mini"),
     ),
 ]
 _REQUIRED_KEYS = {"OPENROUTER_API_KEY", "NANOGPT_API_KEY"}  # a catalog answers nothing without one

@@ -8,7 +8,7 @@ its call as a question and the answers to pick from: the question is
 everything before the first answer line; an answer line opens `1.`,
 `1)`, `a.` or `a)`; none makes the question free-form; whatever follows
 the answers that is not one is no answer; nine at most. `to_json` is
-the call as a frontend draws it. A tool otaku RUNS answers its call
+the call as a frontend draws it. A tool nevrland RUNS answers its call
 with `run(session)`, reading the session and never writing it: the
 system info tool the local time, the sky and the model's name, the web
 search tool the top results' snippets through the web search
@@ -23,8 +23,8 @@ from typing import cast
 
 import pytest
 
-from otaku.backend.app.core.services import App
-from otaku.backend.story.tools import (
+from nevrland.backend.app.core.services import App
+from nevrland.backend.story.tools import (
     TOOLS,
     Actor,
     Tool,
@@ -35,15 +35,15 @@ from otaku.backend.story.tools import (
     get_tool_label,
     read_call,
 )
-from otaku.integrations import (
+from nevrland.integrations import (
     IntegrationConfig,
     IntegrationError,
     Integrations,
     SearchResult,
     WebSearch,
 )
-from otaku.settings.integrations import IntegrationSettings
-from otaku.settings.state import ModelRef
+from nevrland.settings.integrations import IntegrationSettings
+from nevrland.settings.state import ModelRef
 
 
 class TestAsk:
@@ -171,10 +171,10 @@ class TestLabel:
 
 
 class TestRun:
-    """`Tool.run` — the result of a call of a tool otaku runs, the TOOL
+    """`Tool.run` — the result of a call of a tool nevrland runs, the TOOL
     turn's text, read off the session."""
 
-    def test_only_a_tool_otaku_runs_has_a_result(self) -> None:
+    def test_only_a_tool_nevrland_runs_has_a_result(self) -> None:
         for tool in TOOLS.values():
             if tool.actor is Actor.SYSTEM:
                 assert isinstance(tool("").run(_app(_founded())), str), tool.name

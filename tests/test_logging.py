@@ -9,7 +9,7 @@ shapes the `--list` rows, one dashed day and its size each.
 
 from datetime import datetime
 
-from otaku.logging import dashed, day_rows, elide_pictures, parts_text, resolve_day
+from nevrland.logging import dashed, day_rows, elide_pictures, parts_text, resolve_day
 
 
 class TestResolveDay:

@@ -5,10 +5,10 @@ RUN ?= uv run
 .PHONY: lint format typecheck tests scenarios regressions integrations mock-model share stable
 
 lint:
-	$(RUN) ruff check otaku/ tests/ scenarios/
+	$(RUN) ruff check nevrland/ tests/ scenarios/
 
 format:
-	$(RUN) ruff format otaku/ tests/ scenarios/
+	$(RUN) ruff format nevrland/ tests/ scenarios/
 
 typecheck:
 	$(RUN) mypy
@@ -27,7 +27,7 @@ regressions:
 	$(RUN) pytest scenarios/ -m slow
 
 # The integrations against the real services they ask (scenarios/integrations):
-# the card sites, web search under the keys set, the support desk.
+# the card sites, web search under the keys set.
 integrations:
 	$(RUN) pytest scenarios/ -m integration
 
@@ -36,7 +36,7 @@ integrations:
 # PORT=… moves it, PACE=… sets the seconds between streamed pieces. It runs
 # on the project's conda env's own interpreter, not through `conda run`, so
 # Ctrl+C reaches it alone and it ends quietly.
-MOCK_MODEL_PYTHON ?= $(shell conda run -n otaku python -c 'import sys; print(sys.executable)')
+MOCK_MODEL_PYTHON ?= $(shell conda run -n nevrland python -c 'import sys; print(sys.executable)')
 mock-model:
 	@$(MOCK_MODEL_PYTHON) scripts/mock_model.py $(if $(PORT),--port $(PORT)) $(if $(PACE),--pace $(PACE))
 
@@ -50,11 +50,11 @@ share:
 	@address=$$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | cut -d' ' -f1); \
 	test -n "$$address" || { echo "No network address found."; exit 1; }; \
 	wheel=$$(basename build/share/*.whl); \
-	echo; echo "  uv tool install --reinstall \"otaku @ http://$$address:$(SHARE_PORT)/$$wheel\""; echo; \
+	echo; echo "  uv tool install --reinstall \"nevrland @ http://$$address:$(SHARE_PORT)/$$wheel\""; echo; \
 	python3 -m http.server $(SHARE_PORT) --bind $$address --directory build/share
 
-# Announce a release to every installed otaku's update check: the `stable`
-# tag, at which they read otaku/__init__.py (`otaku.update`), moved to
+# Announce a release to every installed nevrland's update check: the `stable`
+# tag, at which they read nevrland/__init__.py (`nevrland.update`), moved to
 # vVERSION — a release already tagged on GitHub. Force-pushes that one tag
 # and nothing else; GitHub may serve the previous file for 5 minutes.
 stable:
@@ -63,4 +63,4 @@ stable:
 	@git fetch --quiet origin tag "v$(VERSION)"
 	git tag -f stable "v$(VERSION)^{}"
 	git push -f origin refs/tags/stable
-	@echo "Clients now read: $$(curl -fsS https://raw.githubusercontent.com/enclavum/otaku/stable/otaku/__init__.py | grep '^__version__')"
+	@echo "Clients now read: $$(curl -fsS https://raw.githubusercontent.com/0xJacoby/nevrland/stable/nevrland/__init__.py | grep '^__version__')"

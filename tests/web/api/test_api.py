@@ -9,8 +9,8 @@ import re
 
 import pytest
 
-from otaku.web import api
-from otaku.web.api import _merged
+from nevrland.web import api
+from nevrland.web.api import _merged
 
 _SEGMENT = re.compile(r"[a-z]+(-[a-z]+)*|\{[a-z_]+\}")
 

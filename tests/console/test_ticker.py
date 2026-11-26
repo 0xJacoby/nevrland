@@ -1,4 +1,4 @@
-"""What may reach the terminal from the tail under `otaku serve`.
+"""What may reach the terminal from the tail under `nevrland serve`.
 
 The lines it draws are made from bytes off a socket — any page in any
 browser can ask a loopback server for a path of escape sequences — so
@@ -16,8 +16,8 @@ import io
 
 import pytest
 
-from otaku.console import ERASE_BELOW
-from otaku.console.ticker import Ticker
+from nevrland.console import ERASE_BELOW
+from nevrland.console.ticker import Ticker
 
 
 class TestWhatIsShown:
@@ -43,9 +43,9 @@ class TestWhatIsShown:
         assert "GET /· 404" in _drawn("GET /\x07 404")
 
     def test_the_app_s_own_punctuation_is_printable(self) -> None:
-        # The sentences that come through here carry otaku's own
+        # The sentences that come through here carry nevrland's own
         # typography, and none of it is a control character.
-        said = "web request — RuntimeError, in ~/.otaku/logs"
+        said = "web request — RuntimeError, in ~/.nevrland/logs"
         assert said in _drawn(said)
 
 

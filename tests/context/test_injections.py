@@ -11,9 +11,9 @@ system injection is the system message's, never placed. Only a story
 with no rows at all sends one on its own.
 """
 
-from otaku.context.injections import Injection, inject_into_tail, system_injections
-from otaku.store.schema import Message
-from otaku.store.story import InjectionPosition
+from nevrland.context.injections import Injection, inject_into_tail, system_injections
+from nevrland.store.schema import Message
+from nevrland.store.story import InjectionPosition
 
 ONE = Injection("one", "One.", InjectionPosition(1))
 TWO = Injection("two", "Two.", InjectionPosition(2))

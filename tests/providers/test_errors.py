@@ -3,7 +3,7 @@ failure came from, and `str(e)` the sentence a frontend may show."""
 
 import pytest
 
-from otaku.providers import (
+from nevrland.providers import (
     DeclinedError,
     ProviderError,
     StatusError,

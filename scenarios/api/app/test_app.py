@@ -15,14 +15,14 @@ from pathlib import Path
 
 import pytest
 
-import otaku
-from otaku import __version__
-from otaku import update as updater
-from otaku.backend.api import ModelRef, ModelRole, Refused
-from otaku.backend.app.core.schemas import AppInfo, ModelInUse
-from otaku.backend.app.paths import Paths
-from otaku.settings import state as state_file
-from otaku.terminal.screens import models as screen_models
+import nevrland
+from nevrland import __version__
+from nevrland import update as updater
+from nevrland.backend.api import ModelRef, ModelRole, Refused
+from nevrland.backend.app.core.schemas import AppInfo, ModelInUse
+from nevrland.backend.app.paths import Paths
+from nevrland.settings import state as state_file
+from nevrland.terminal.screens import models as screen_models
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config, set_config_provider
 from scenarios.support.server import ModelServer
@@ -313,7 +313,7 @@ class TestDictationModel:
 class TestUpdateCheck:
     """Once more than 24 hours have passed since the last ask, the moment
     taken before asking; the answer named on the NEXT launch's banner,
-    where it is later than this otaku."""
+    where it is later than this nevrland."""
 
     def test_the_answer_is_named_on_the_next_launch_only(self, app: App) -> None:
         asked = _Asker("99.0.0")
@@ -360,7 +360,7 @@ class TestUpdateCheck:
         assert _state(app).update_checked_at == ""
 
     def test_turned_off_by_the_environment_it_never_asks(self, app: App, monkeypatch) -> None:
-        monkeypatch.setenv("OTAKU_DISABLE_UPDATE_CHECK", "1")  # over config.toml's true
+        monkeypatch.setenv("NEVRLAND_DISABLE_UPDATE_CHECK", "1")  # over config.toml's true
         asked = _Asker("99.0.0")
         app.backend.check_for_update(asked)
         time.sleep(0.2)
@@ -368,7 +368,7 @@ class TestUpdateCheck:
         assert _state(app).update_checked_at == ""
 
     def test_the_variable_set_blank_leaves_it_on(self, app: App, monkeypatch) -> None:
-        monkeypatch.setenv("OTAKU_DISABLE_UPDATE_CHECK", " ")
+        monkeypatch.setenv("NEVRLAND_DISABLE_UPDATE_CHECK", " ")
         asked = _Asker(None)
         app.backend.check_for_update(asked)
         _waited(lambda: asked.times == 1)
@@ -395,12 +395,12 @@ class TestUpdateCheck:
         assert relaunched.api.app.get().launch_facts.newer_version == ""
         relaunched.close()
 
-    def test_otakus_own_init_reads_as_its_version(self, monkeypatch) -> None:
+    def test_nevrlands_own_init_reads_as_its_version(self, monkeypatch) -> None:
         # The promise to every installed copy: the file keeps its place and
         # its `__version__` line its shape, or old clients stop seeing updates.
-        init = Path(otaku.__file__).parent / "__init__.py"
+        init = Path(nevrland.__file__).parent / "__init__.py"
         with _Serving(init.read_text(encoding="utf-8")) as url:
-            monkeypatch.setenv("OTAKU_UPDATE_URL", url)
+            monkeypatch.setenv("NEVRLAND_UPDATE_URL", url)
             assert updater.fetch_latest_version() == __version__
 
     def test_githubs_page_for_the_file_reads_by_either_copy_of_its_line(self, monkeypatch) -> None:
@@ -416,7 +416,7 @@ class TestUpdateCheck:
         )
         for page in (json_copy + drawn_code, json_copy, drawn_code):
             with _Serving(f"<html><body>{page}</body></html>") as url:
-                monkeypatch.setenv("OTAKU_UPDATE_URL", url)
+                monkeypatch.setenv("NEVRLAND_UPDATE_URL", url)
                 assert updater.fetch_latest_version() == "1.2.3", page
 
     def test_no_answer_where_the_file_is_not_in_shape_or_out_of_reach(self, monkeypatch) -> None:
@@ -426,9 +426,9 @@ class TestUpdateCheck:
             "<html>Not Found</html>",
         ):
             with _Serving(body) as url:
-                monkeypatch.setenv("OTAKU_UPDATE_URL", url)
+                monkeypatch.setenv("NEVRLAND_UPDATE_URL", url)
                 assert updater.fetch_latest_version() is None, body
-        monkeypatch.setenv("OTAKU_UPDATE_URL", "http://127.0.0.1:9/")
+        monkeypatch.setenv("NEVRLAND_UPDATE_URL", "http://127.0.0.1:9/")
         assert updater.fetch_latest_version() is None
 
 
@@ -521,7 +521,7 @@ class _Serving:
 
     def __enter__(self) -> str:
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
-        return f"http://127.0.0.1:{self._server.server_address[1]}/otaku/__init__.py"
+        return f"http://127.0.0.1:{self._server.server_address[1]}/nevrland/__init__.py"
 
     def __exit__(self, *_: object) -> None:
         self._server.shutdown()

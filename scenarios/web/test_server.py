@@ -20,16 +20,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-import pytest
-
-from otaku.backend.api import Layout
-from otaku.backend.app.models.services import PARAMETERS, THINK_MENU
-from otaku.backend.app.paths import Paths
-from otaku.backend.codex.cards.services import NEW_CARD_NAME
-from otaku.integrations import SupportDesk
-from otaku.settings import models as models_file
-from otaku.store.files import Owner
-from otaku.store.schema import Message
+from nevrland.backend.api import Layout
+from nevrland.backend.app.models.services import PARAMETERS, THINK_MENU
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.codex.cards.services import NEW_CARD_NAME
+from nevrland.settings import models as models_file
+from nevrland.store.files import Owner
+from nevrland.store.schema import Message
 from scenarios.support import server as scripted
 from scenarios.support.harness import MODEL, set_config, set_config_provider
 from scenarios.support.server import ModelServer
@@ -41,7 +38,7 @@ CAT = Path(__file__).parent.parent / "fixtures" / "cat.jpg"
 
 class TestServing:
     def test_the_page_and_everything_it_needs_are_served(self, page: Page) -> None:
-        assert b"<title>otaku</title>" in page.get("/")
+        assert b"<title>nevrland</title>" in page.get("/")
         screens = ("/js/screens/stories.js", "/js/screens/dossier.js", "/js/play/held.js")
         for asset in ("/app.css", "/app.js", *screens):
             assert page.status(asset) == 200, asset
@@ -123,7 +120,7 @@ class TestServing:
 
 class TestTheHeartbeat:
     """`/api/app/status` is how a tab that is asking for nothing else
-    learns that otaku stopped — and what the backend is doing while
+    learns that nevrland stopped — and what the backend is doing while
     nobody asked. It is in neither lane, and the difference shows exactly
     when the app's thread is not free."""
 
@@ -246,7 +243,7 @@ class TestReading:
         # unsetting none is a no-op, and says so
         assert page.patch("/api/app", {"models": {"extraction": None}})["notice"]
 
-    def test_a_role_otaku_has_not_or_a_model_not_named_by_its_parts_is_400(
+    def test_a_role_nevrland_has_not_or_a_model_not_named_by_its_parts_is_400(
         self, page: Page
     ) -> None:
         # The page's fault; the model in use unset is the backend's refusal.
@@ -580,7 +577,7 @@ class TestPlaying:
         # pieces, the landed message arrives in segments with the call
         # read — and the story's messages carry the same, for a page
         # opening on it.
-        server.script = lambda body: "The door creaks.\n```otk-question\nGo in?\n1. Yes\n```"
+        server.script = lambda body: "The door creaks.\n```nvl-question\nGo in?\n1. Yes\n```"
         events = page.play("I enter the hall.")
         calls = [event for event in events if event["type"] == "assistant_tool_call"]
         assert calls and all(event["tool"] == "question" for event in calls)
@@ -1191,7 +1188,7 @@ class TestWhoIsAsking:
     def test_following_a_link_from_another_site_opens_the_page(self, page: Page) -> None:
         # A read moves nothing and its answer cannot be seen from the page
         # that caused it, so it is not asked where it came from — or a
-        # reader could not open otaku from a link somewhere else.
+        # reader could not open nevrland from a link somewhere else.
         navigated = {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}
         assert page.status("/", headers=navigated) == 200
         fetched = {"Sec-Fetch-Site": "cross-site", "Origin": "http://elsewhere.example"}
@@ -1303,14 +1300,14 @@ class TestThePicker:
 
 
 class TestOpenToTheNetwork:
-    """`[web] host = 0.0.0.0` is the documented way to reach otaku from
+    """`[web] host = 0.0.0.0` is the documented way to reach nevrland from
     another machine. The rebinding guard must not be what stops it: a
     wildcard bind has already decided to answer everyone, and the
-    address a LAN client names is one otaku cannot know."""
+    address a LAN client names is one nevrland cannot know."""
 
     def test_a_wildcard_bind_answers_to_any_name(self, wide: Page) -> None:
         assert wide.status("/", headers={"Host": "192.168.178.21:9600"}) == 200
-        assert wide.status("/api/app", headers={"Host": "otaku.lan"}) == 200
+        assert wide.status("/api/app", headers={"Host": "nevrland.lan"}) == 200
 
     def test_a_write_from_the_app_one_port_over_is_still_refused(self, wide: Page) -> None:
         # The neighbour this guard is for: another app on the same host,
@@ -1319,7 +1316,7 @@ class TestOpenToTheNetwork:
             wide.status(
                 "/api/providers/generic",
                 method="PATCH",
-                headers={"Host": "otaku.lan:9600", "Origin": "http://otaku.lan:8080"},
+                headers={"Host": "nevrland.lan:9600", "Origin": "http://nevrland.lan:8080"},
                 data=b'{"url": "http://attacker.example/v1"}',
             )
             == 403
@@ -1331,7 +1328,7 @@ class TestOpenToTheNetwork:
             wide.status(
                 f"/api/stories/{story}",
                 method="PATCH",
-                headers={"Host": "otaku.lan:9600", "Origin": "http://otaku.lan:9600"},
+                headers={"Host": "nevrland.lan:9600", "Origin": "http://nevrland.lan:9600"},
                 data=b'{"title": "From the page itself"}',
             )
             == 200
@@ -1342,7 +1339,7 @@ class TestStopping:
     def test_a_request_that_outlives_the_serving_is_answered(self, page: Page) -> None:
         """A browser holds its connection open, so a request can arrive
         after the serving is over. Not a crash and not a wait: the
-        reader stopped otaku, which is an answer a request can get."""
+        reader stopped nevrland, which is an answer a request can get."""
         where = urlsplit(page.url)
         held = HTTPConnection(where.hostname, where.port, timeout=10)
         held.request("GET", "/api/app")
@@ -1692,24 +1689,26 @@ class TestWebSearchKeyOverTheWire:
         again = page.patch(path, {"api_key": ""})
         assert again["notice"] and again["value"] == {"has_key": False}
 
-    def test_the_prompts_of_the_tools_otaku_runs_are_read_at_their_paths(self, page: Page) -> None:
+    def test_the_prompts_of_the_tools_nevrland_runs_are_read_at_their_paths(
+        self, page: Page
+    ) -> None:
         for tool in ("system-info", "web-search"):
             assert page.get(f"/api/tools/{tool}/prompt")["text"]
 
 
 class TestToolMessagesOverTheWire:
-    """A tool otaku runs, as the page sees it: the call streams named,
+    """A tool nevrland runs, as the page sees it: the call streams named,
     with who acts on it and what the status row says; the result lands
     as a message of its own with the label the page draws; the reply that
     goes on lands after it."""
 
-    def test_a_tool_otaku_runs_lands_as_a_message_the_page_names(
+    def test_a_tool_nevrland_runs_lands_as_a_message_the_page_names(
         self, page: Page, server: ModelServer
     ) -> None:
         story = page.made()
         answer = page.patch(f"/api/stories/{story}/settings/allow_system_info", {"enabled": True})
         assert answer["value"]["enabled"] is True
-        call = "```otk-system-info\n```"
+        call = "```nvl-system-info\n```"
 
         def script(body: dict) -> str:
             newest = scripted.content_text(body["messages"][-1])
@@ -1747,39 +1746,6 @@ class TestToolMessagesOverTheWire:
         assert rows[-1]["body"] == "It is late."
         # the reply holding the call and the result are one unit with the reply
         assert rows[-1]["reply_start_id"] == rows[-3]["id"]
-
-
-class TestSupportOverTheWire:
-    """The support docket's request: its message and its email apart,
-    posted to the desk; a refusal is an answer, and a body without a
-    message is a bad request."""
-
-    @pytest.fixture(autouse=True)
-    def _desk_at_the_scripted_server(
-        self, server: ModelServer, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """The desk at the scripted server's door — set before the page's
-        app binds it to its endpoint."""
-        monkeypatch.setattr(
-            SupportDesk, "endpoint", server.url.removesuffix("/v1") + "/api/support"
-        )
-
-    def test_a_request_reaches_the_desk_and_a_refusal_is_an_answer(
-        self, page: Page, server: ModelServer
-    ) -> None:
-        path = "/api/integrations/support-requests"
-        answer = page.post(path, {"body": "The canvas froze.", "email": "me@example.com"})
-        assert answer["notice"] and answer["value"] is None
-        assert server.posts[-1] == "/api/support"
-        assert server.requests[-1] == {"message": "The canvas froze.", "email": "me@example.com"}
-        # no address, none sent; one that is none, refused before anything leaves
-        page.post(path, {"body": "Thanks."})
-        assert server.requests[-1] == {"message": "Thanks."}
-        sent = len(server.posts)
-        assert page.refused("POST", path, {"body": "Hi", "email": "me@localhost"})["status"] == 422
-        assert page.refused("POST", path, {"body": "  "})["status"] == 422
-        assert len(server.posts) == sent
-        assert page.status(path, method="POST", data=b'{"email": "me@example.com"}') == 400
 
 
 def _hang_up_in_the_wait(page: Page, server: ModelServer) -> None:

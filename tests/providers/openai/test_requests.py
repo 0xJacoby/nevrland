@@ -5,8 +5,8 @@ import base64
 from dataclasses import dataclass
 from typing import Any
 
-from otaku.providers import Image
-from otaku.providers.openai.requests import chat_completion_body, text_completion_body
+from nevrland.providers import Image
+from nevrland.providers.openai.requests import chat_completion_body, text_completion_body
 
 
 @dataclass(frozen=True)

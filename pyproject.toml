@@ -3,13 +3,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "otaku"
+name = "nevrland"
 dynamic = ["version"]
 description = "LLM frontend for roleplay and creative writing"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "enclavum", email = "support@otaku.sh" }]
+authors = [{ name = "enclavum" }]
 requires-python = ">=3.11"
 # The GitHub repository topics.
 keywords = [
@@ -34,7 +34,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
     "Topic :: Games/Entertainment :: Role-Playing",
 ]
-# Floor = the version otaku is tested against, cap = the next major: both
+# Floor = the version nevrland is tested against, cap = the next major: both
 # bounds mean something, and neither describes an install nobody performs.
 dependencies = [
     "click>=8.4,<9.0",
@@ -53,12 +53,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://otaku.sh"
-Repository = "https://github.com/enclavum/otaku"
-Issues = "https://github.com/enclavum/otaku/issues"
+Homepage = "https://github.com/0xJacoby/nevrland"
+Repository = "https://github.com/0xJacoby/nevrland"
+Issues = "https://github.com/0xJacoby/nevrland/issues"
 
 [project.scripts]
-otaku = "otaku.cli:main"
+nevrland = "nevrland.cli:main"
 
 [dependency-groups]
 dev = [
@@ -68,12 +68,12 @@ dev = [
     "ruff>=0.16,<0.17",
 ]
 
-# The one source of the version is the code: otaku/__init__.py.__version__.
+# The one source of the version is the code: nevrland/__init__.py.__version__.
 [tool.hatch.version]
-path = "otaku/__init__.py"
+path = "nevrland/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["otaku"]
+packages = ["nevrland"]
 
 # The README's pictures are for GitHub and the container's files for a
 # checkout, not for the source tarball.
@@ -84,26 +84,26 @@ exclude = ["/docs/images/", "/Dockerfile", "/compose.yaml", "/.dockerignore"]
 line-length = 100
 # The supported floor, not the interpreter in use: syntax newer than this
 # (PEP 695 generics, PEP 758 unparenthesized excepts) is a SyntaxError on
-# the older versions otaku supports, and only this catches it here.
+# the older versions nevrland supports, and only this catches it here.
 target-version = "py311"
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "N", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.per-file-ignores]
-"otaku/store/*" = ["E501"]
-"otaku/terminal/commands.py" = ["E501"]
-"otaku/settings/config.py" = ["E501"]
-"otaku/settings/state.py" = ["E501"]
+"nevrland/store/*" = ["E501"]
+"nevrland/terminal/commands.py" = ["E501"]
+"nevrland/settings/config.py" = ["E501"]
+"nevrland/settings/state.py" = ["E501"]
 # The dispatcher's `do_GET`, `do_POST`, …: http.server dispatches on the
 # method's name, spelled as the verb is.
-"otaku/web/server/__init__.py" = ["N802"]
+"nevrland/web/server/__init__.py" = ["N802"]
 "tests/*" = ["RUF001"]
 "scenarios/*" = ["RUF001"]
 
 [tool.mypy]
 strict = true
-files = ["otaku"]
+files = ["nevrland"]
 python_version = "3.11"  # type-check against the floor, not the interpreter in use
 
 [tool.pytest.ini_options]

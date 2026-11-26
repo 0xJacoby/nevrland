@@ -8,7 +8,7 @@ story and its words with the model, a chapter into its heading — which
 rows may be pinned (`can_pin`), what a tool's message is called
 (`tool_label`), and the question the story stands on (`posed_question`)."""
 
-from otaku.backend.story.messages.services import (
+from nevrland.backend.story.messages.services import (
     can_pin,
     join_type,
     next_join,
@@ -16,9 +16,9 @@ from otaku.backend.story.messages.services import (
     segments,
     tool_label,
 )
-from otaku.context.assembler import JoinType
-from otaku.store.schema import Message
-from otaku.store.story import Layout, StoryMode
+from nevrland.context.assembler import JoinType
+from nevrland.store.schema import Message
+from nevrland.store.story import Layout, StoryMode
 
 STORY = StoryMode.STORY
 QUESTIONS = frozenset({"question"})
@@ -95,7 +95,7 @@ class TestNextJoin:
 
 class TestSegments:
     def test_prose_and_each_call_as_its_tools_facts(self) -> None:
-        body = "Creak.\n```otk-question\nGo in?\n1. Yes\n```"
+        body = "Creak.\n```nvl-question\nGo in?\n1. Yes\n```"
         assert segments(reply(body)) == [
             {"kind": "prose", "text": "Creak."},
             {
@@ -110,12 +110,12 @@ class TestSegments:
         ]
 
     def test_a_call_of_a_tool_this_build_does_not_have_is_a_call_all_the_same(self) -> None:
-        assert segments(reply("```otk-plan\nlater\n```")) == [
+        assert segments(reply("```nvl-plan\nlater\n```")) == [
             {"kind": "tool_call", "tool": "plan", "text": "later"}
         ]
 
-    def test_a_call_otaku_runs_carries_who_acts_on_it(self) -> None:
-        (call,) = segments(reply("```otk-web-search\ntides\n```"))
+    def test_a_call_nevrland_runs_carries_who_acts_on_it(self) -> None:
+        (call,) = segments(reply("```nvl-web-search\ntides\n```"))
         assert (call["tool"], call["label"], call["actor"]) == (
             "web-search",
             "Web search",
@@ -136,8 +136,8 @@ class TestSegments:
             {"kind": "ooc", "text": " Mara"},
         ]
         # a fence in a line is no call: a line is not a reply
-        assert segments(line("```otk-note\nx\n```")) == [
-            {"kind": "prose", "text": "```otk-note\nx\n```"}
+        assert segments(line("```nvl-note\nx\n```")) == [
+            {"kind": "prose", "text": "```nvl-note\nx\n```"}
         ]
 
     def test_a_chapter_splits_into_its_numbered_heading(self) -> None:
@@ -165,7 +165,7 @@ class TestToolLabel:
     def test_a_tool_message_is_named_for_the_reader_and_every_other_is_not(self) -> None:
         result = Message(role="tool", kind="tool", body="Time: now", provider="system-info")
         assert tool_label(result) == "System info call"
-        assert tool_label(Message(role="assistant", body="```otk-system-info\n```")) is None
+        assert tool_label(Message(role="assistant", body="```nvl-system-info\n```")) is None
         assert tool_label(Message(role="user", body="What time is it?")) is None
 
 
@@ -175,23 +175,23 @@ class TestPosedQuestion:
     a question, nothing after it but notes and whitespace."""
 
     def test_a_reply_ending_on_a_question(self) -> None:
-        body = "The door.\n```otk-question\nGo in?\n1. Yes\n2. No\n```"
+        body = "The door.\n```nvl-question\nGo in?\n1. Yes\n2. No\n```"
         found = posed_question(reply(body), QUESTIONS)
         assert found is not None and (found.question, found.options) == ("Go in?", ("Yes", "No"))
 
     def test_none_while_the_questions_tool_is_off(self) -> None:
-        assert posed_question(reply("```otk-question\nGo in?\n1. Yes\n```"), frozenset()) is None
+        assert posed_question(reply("```nvl-question\nGo in?\n1. Yes\n```"), frozenset()) is None
 
     def test_notes_and_whitespace_after_it_do_not_answer_it(self) -> None:
-        body = "```otk-question\nGo in?\n1. Yes\n```\n```otk-note\nKey.\n```\n\n"
+        body = "```nvl-question\nGo in?\n1. Yes\n```\n```nvl-note\nKey.\n```\n\n"
         assert posed_question(reply(body), QUESTIONS) is not None
 
     def test_prose_after_it_means_the_model_went_on(self) -> None:
-        body = "```otk-question\nGo in?\n1. Yes\n```\nIt opens."
+        body = "```nvl-question\nGo in?\n1. Yes\n```\nIt opens."
         assert posed_question(reply(body), QUESTIONS) is None
 
     def test_a_call_of_a_tool_this_build_does_not_know_after_it_means_it_went_on(self) -> None:
-        body = "```otk-question\nGo in?\n1. Yes\n```\n```otk-plan\nlater\n```"
+        body = "```nvl-question\nGo in?\n1. Yes\n```\n```nvl-plan\nlater\n```"
         assert posed_question(reply(body), QUESTIONS) is None
 
     def test_a_line_of_the_readers_or_no_message_means_none(self) -> None:

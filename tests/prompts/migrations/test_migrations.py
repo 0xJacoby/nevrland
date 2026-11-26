@@ -5,10 +5,10 @@ compare values, never the spelling."""
 
 import tomllib
 
-from otaku.formatting import toml_string
-from otaku.prompts import DEFAULTS
-from otaku.prompts.migrations import PAST, refresh_template, rename_template
-from otaku.settings.migrations.surgery import apply_migrations
+from nevrland.formatting import toml_string
+from nevrland.prompts import DEFAULTS
+from nevrland.prompts.migrations import PAST, refresh_template, rename_template
+from nevrland.settings.migrations.surgery import apply_migrations
 
 # The superseded shipped texts the cases start from, and the built-ins
 # they follow.

@@ -3,9 +3,9 @@ a level is spelled on each knob an engine reads."""
 
 import pytest
 
-from otaku.providers import reasoning
-from otaku.providers.openai.models import ModelCapabilities
-from otaku.providers.openai.reasoning import (
+from nevrland.providers import reasoning
+from nevrland.providers.openai.models import ModelCapabilities
+from nevrland.providers.openai.reasoning import (
     ALL_EFFORT_LEVELS,
     BUDGET_KNOB,
     BUDGET_MAX_TOKENS_KNOB,

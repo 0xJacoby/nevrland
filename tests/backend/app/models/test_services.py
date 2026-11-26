@@ -7,7 +7,7 @@ template a story's request is rendered in, over the text wire alone."""
 
 import pytest
 
-from otaku.backend.app.models.services import (
+from nevrland.backend.app.models.services import (
     EFFORT_LEVELS,
     PARAMETERS,
     THINK_MENU,
@@ -15,11 +15,11 @@ from otaku.backend.app.models.services import (
     parameter_text,
     parse_stops,
 )
-from otaku.providers.openai.completion import PROTOCOL_PARAMS
-from otaku.providers.openai.templates import PLAIN, TEXT_TEMPLATES, TextTemplate
-from otaku.providers.registry import ALL_CLIENTS
-from otaku.settings.models import THINK_UNSET
-from otaku.store.story import Layout
+from nevrland.providers.openai.completion import PROTOCOL_PARAMS
+from nevrland.providers.openai.templates import PLAIN, TEXT_TEMPLATES, TextTemplate
+from nevrland.providers.registry import ALL_CLIENTS
+from nevrland.settings.models import THINK_UNSET
+from nevrland.store.story import Layout
 
 
 class TestThinkVocabulary:

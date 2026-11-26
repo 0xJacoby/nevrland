@@ -7,10 +7,10 @@ suite's (`scenarios/integrations/test_cards.py`)."""
 
 import pytest
 
-from otaku.integrations import Cards, CardSourceError
-from otaku.settings.integrations import IntegrationConfig
+from nevrland.integrations import Cards, CardSourceError
+from nevrland.settings.integrations import IntegrationConfig
 
-_AGENT = "otaku/test"
+_AGENT = "nevrland/test"
 
 
 class TestSites:

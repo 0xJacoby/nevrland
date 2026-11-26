@@ -19,13 +19,13 @@ from pathlib import Path
 
 import pytest
 
-from otaku.backend.api import Api, Layout, Refused
-from otaku.backend.app.paths import Paths
-from otaku.backend.codex.cards.schemas import RawFile
-from otaku.store.pictures import Attachment
-from otaku.store.schema import Message
-from otaku.terminal.api.prompts import read_prompt
-from otaku.terminal.screens import stories as screen_stories
+from nevrland.backend.api import Api, Layout, Refused
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.codex.cards.schemas import RawFile
+from nevrland.store.pictures import Attachment
+from nevrland.store.schema import Message
+from nevrland.terminal.api.prompts import read_prompt
+from nevrland.terminal.screens import stories as screen_stories
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config
 from scenarios.support.screens import (
@@ -887,7 +887,7 @@ def with_prompt(root, server) -> App:
     """The app over a prompts.toml whose questions prompt is `HOW_TO_ASK`."""
     paths = Paths.resolve(root)
     paths.ensure_tree()
-    # LF, as otaku writes it: a CRLF file is healed with a backup of its own.
+    # LF, as nevrland writes it: a CRLF file is healed with a backup of its own.
     paths.prompts_file.write_text(
         f'tool_questions_prompt = "{HOW_TO_ASK}"\n', encoding="utf-8", newline="\n"
     )

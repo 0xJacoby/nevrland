@@ -10,16 +10,16 @@ terminal's rule under the summary and at each separator."""
 from collections.abc import Mapping
 from itertools import pairwise
 
-from otaku.backend.story.context.schemas import ContextPart, ContextSeparator, as_context_report
-from otaku.backend.story.context.services import Preview, separate
-from otaku.context.prompt import (
+from nevrland.backend.story.context.schemas import ContextPart, ContextSeparator, as_context_report
+from nevrland.backend.story.context.services import Preview, separate
+from nevrland.context.prompt import (
     AssembledPrompt,
     PromptPiece,
     PromptPieceMetadata,
     Provenance,
     WirePicture,
 )
-from otaku.store.story import InjectionPosition
+from nevrland.store.story import InjectionPosition
 
 CAT = WirePicture(b"cat", "image/jpeg")
 AT_SYSTEM = InjectionPosition()

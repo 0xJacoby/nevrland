@@ -1,14 +1,12 @@
 #!/bin/sh
-# The reverse of install.sh, for testing installs on a machine made clean
-# again. Dev tooling: lives in scripts/, never served, never advertised.
+# Uninstalls nevrland, for testing installs on a machine made clean again.
+# Dev tooling: lives in scripts/, never served, never advertised.
 #
-# Removes only what uv owns. An otaku installed by Homebrew or pipx is
-# reported with its owner's own uninstall command instead. Stories and
-# settings in ~/.otaku are never touched, and the PATH line install.sh
-# may have added to a shell rc is left alone — shared config, harmless,
-# and rc surgery is not worth the risk in a test helper.
+# Removes only what uv owns. A nevrland installed by pipx is reported with
+# its owner's own uninstall command instead. Stories and settings in
+# ~/.nevrland are never touched.
 #
-#   scripts/uninstall.sh         remove otaku
+#   scripts/uninstall.sh         remove nevrland
 #   scripts/uninstall.sh --uv    also remove uv itself: binaries, managed
 #                                pythons, tools, cache — any OTHER uv
 #                                tools on the machine go with it
@@ -26,20 +24,19 @@ for arg in "$@"; do
     esac
 done
 
-# Foreign owners keep their otaku: removing it is their command's job.
-if _otaku=$(command -v otaku 2>/dev/null); then
-    _real=$(readlink -f "$_otaku" 2>/dev/null || echo "$_otaku")
+# Foreign owners keep their nevrland: removing it is their command's job.
+if _nevrland=$(command -v nevrland 2>/dev/null); then
+    _real=$(readlink -f "$_nevrland" 2>/dev/null || echo "$_nevrland")
     case "$_real" in
-        */Cellar/*) die "Homebrew owns this otaku — remove it with: brew uninstall otaku" ;;
-        */pipx/*)   die "pipx owns this otaku — remove it with: pipx uninstall otaku" ;;
+        */pipx/*) die "pipx owns this nevrland — remove it with: pipx uninstall nevrland" ;;
     esac
 fi
 
-if command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | grep -q '^otaku '; then
-    uv tool uninstall otaku
-    say "otaku removed"
+if command -v uv >/dev/null 2>&1 && uv tool list 2>/dev/null | grep -q '^nevrland '; then
+    uv tool uninstall nevrland
+    say "nevrland removed"
 else
-    say "no uv-installed otaku found"
+    say "no uv-installed nevrland found"
 fi
 
 if [ "$REMOVE_UV" = 1 ]; then
@@ -56,4 +53,4 @@ if [ "$REMOVE_UV" = 1 ]; then
     fi
 fi
 
-say "Stories and settings in ~/.otaku are untouched."
+say "Stories and settings in ~/.nevrland are untouched."

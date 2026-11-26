@@ -14,7 +14,7 @@ slot alone.
 
 The shipped themes' contract is that they are COMPLETE and correctly
 SPLIT: a surface naming a role gets a color for it on either background;
-what otaku paints turns over with the background, and what it leaves to
+what nevrland paints turns over with the background, and what it leaves to
 the terminal is the same answer in both.
 """
 
@@ -23,8 +23,8 @@ from dataclasses import fields
 
 import pytest
 
-from otaku.settings.config import TerminalSettings
-from otaku.terminal.tty.theme import (
+from nevrland.settings.config import TerminalSettings
+from nevrland.terminal.tty.theme import (
     _BACKGROUND,
     _CURRENT,
     DARK,
@@ -104,8 +104,8 @@ class TestThemes:
                     continue  # a weight, not a color
                 assert shade.fg and shade.bg and shade.style, f"{name}.{field.name}"
 
-    def test_what_otaku_chooses_turns_over_with_the_background(self) -> None:
-        # A color otaku picks rather than inherits has to be picked for the
+    def test_what_nevrland_chooses_turns_over_with_the_background(self) -> None:
+        # A color nevrland picks rather than inherits has to be picked for the
         # background it lands on, or one of the two makes it unreadable.
         for role in ("raised", "ink", "selection", "band"):
             assert getattr(LIGHT, role) != getattr(DARK, role), role

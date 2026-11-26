@@ -10,31 +10,20 @@ search section of integrations.toml, which names no engine, and lives in
 the app at once; "" forgets it; a section a hand edit dropped is founded
 by the save. The value goes in and never comes back out through a read:
 `web_search.get` says only whether a key is held.
-
-A support request: the reader's message, and the address to answer at
-where one is given, posted to otaku.sh's support desk with the app
-naming itself and its release — the desk answers 204, which is no answer
-to read. What the desk would drop is refused before anything leaves: an
-empty or too long message, an address that is none; a desk that fails
-is a refusal too. `/support TEXT` sends the line whole, an address in it
-included.
 """
 
 import tomllib
 
 import pytest
 
-from otaku import __version__
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, Refused
-from otaku.backend.app.integrations.schemas import WebSearch
-from otaku.encryption import unseal
-from otaku.integrations import ImageGeneration, SupportDesk, web_search
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api
+from nevrland.backend.app.integrations.schemas import WebSearch
+from nevrland.encryption import unseal
+from nevrland.integrations import ImageGeneration, web_search
 from scenarios.api.story.test_messages import _after_the_tool
 from scenarios.support.harness import App
 from scenarios.support.server import ModelServer
-
-DESK = "/api/support"
 
 SEARCH = "/search"
 
@@ -98,56 +87,11 @@ class TestWebSearchKey:
         assert _unsealed(app, file["web_search"]["api_key"]) == "tvly-x"
 
 
-class TestSupport:
-    def test_a_request_is_posted_with_its_address_and_the_app_named(self, app: App) -> None:
-        app.api.integrations.support_requests.create(
-            body="  The canvas froze.  ", email=" me@example.com "
-        )
-        assert app.server.posts[-1] == DESK
-        assert app.server.requests[-1] == {
-            "message": "The canvas froze.",
-            "email": "me@example.com",
-        }
-        assert app.server.request_headers[-1]["User-Agent"] == f"otaku/{__version__}"
-
-    def test_without_an_address_none_is_sent(self, app: App) -> None:
-        app.api.integrations.support_requests.create(body="Thanks for the canvas.")
-        assert app.server.requests[-1] == {"message": "Thanks for the canvas."}
-
-    def test_what_the_desk_would_drop_is_refused_before_anything_leaves(self, app: App) -> None:
-        for body, email in (
-            ("", ""),
-            ("   \n", ""),
-            ("x" * (SupportDesk.max_message + 1), ""),
-            ("Hi", "me@localhost"),
-            ("Hi", "me"),
-            ("Hi", "a b@c.de"),
-            ("Hi", "x" * 195 + "@a.com"),
-        ):
-            with pytest.raises(Refused):
-                app.api.integrations.support_requests.create(body=body, email=email)
-        assert DESK not in app.server.posts
-        # at the limit, it goes
-        app.api.integrations.support_requests.create(body="x" * SupportDesk.max_message)
-        assert app.server.posts[-1] == DESK
-
-    def test_a_desk_that_fails_is_a_refusal(self, app: App) -> None:
-        app.server.support_status = 500
-        with pytest.raises(Refused):
-            app.api.integrations.support_requests.create(body="Hi")
-
-    def test_the_command_sends_the_line_whole(self, app: App) -> None:
-        app.play("/support The canvas froze — me@example.com")
-        assert app.server.posts[-1] == DESK
-        assert app.server.requests[-1] == {"message": "The canvas froze — me@example.com"}
-
-
 @pytest.fixture(autouse=True)
 def _services_at_the_scripted_server(server: ModelServer, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The support desk and the search engine at the scripted server's
-    door, never the internet — set before the app binds them."""
+    """The search engine at the scripted server's door, never the
+    internet — set before the app binds it."""
     door = server.url.removesuffix("/v1")
-    monkeypatch.setattr(SupportDesk, "endpoint", door + DESK)
     monkeypatch.setattr(web_search, "_TAVILY_ENDPOINT", door + SEARCH)
 
 
@@ -160,7 +104,7 @@ def _key_a_search_sends(app: App) -> str:
     for a search: a story with the tool on, a line played."""
     app.api.stories.settings.update(app.ensure_story(), "allow_web_search", enabled=True)
     app.server.script = _after_the_tool(
-        "Nothing to find.", first="```otk-web-search\ntides\n```", marker="Web search"
+        "Nothing to find.", first="```nvl-web-search\ntides\n```", marker="Web search"
     )
     app.play("Look it up.")
     asked = app.server.posts.index(SEARCH)

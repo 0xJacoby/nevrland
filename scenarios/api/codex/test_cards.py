@@ -22,12 +22,12 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from otaku.backend.api import Conflict, Invalid, NotFound, Refused
-from otaku.backend.codex.cards.schemas import RawFile
-from otaku.backend.codex.cards.services import NEW_CARD_NAME
-from otaku.backend.formats.cards import pack_charx, read_assets, read_card
-from otaku.store.pictures import CardPictureKind
-from otaku.store.schema import Message
+from nevrland.backend.api import Conflict, Invalid, NotFound, Refused
+from nevrland.backend.codex.cards.schemas import RawFile
+from nevrland.backend.codex.cards.services import NEW_CARD_NAME
+from nevrland.backend.formats.cards import pack_charx, read_assets, read_card
+from nevrland.store.pictures import CardPictureKind
+from nevrland.store.schema import Message
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config_provider
 from scenarios.support.server import ModelServer
@@ -368,7 +368,7 @@ class TestExport:
             data = app.api.cards.export.get(card.id, format=kind).data
             assert read_card(data)[0].description == "A guardian, edited.", kind
         text = json.loads(app.api.cards.export.get(card.id, format="json").data)
-        assert text["data"]["extensions"]["otaku"]["tagline"] == "Keeps the glade."
+        assert text["data"]["extensions"]["nevrland"]["tagline"] == "Keeps the glade."
         # the file it came as stays as it came
         assert app.api.cards.export.get(card.id, format="original").data == SERAPHINA.read_bytes()
 

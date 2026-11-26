@@ -9,17 +9,17 @@ on:
 
 jobs:
   build:
-    if: github.repository == 'enclavum/otaku'
+    if: github.repository == '0xJacoby/nevrland'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.2.0
-      - name: The tag names the version in otaku/__init__.py
+      - name: The tag names the version in nevrland/__init__.py
         run: |
-          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' otaku/__init__.py)
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' nevrland/__init__.py)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "The tag is $GITHUB_REF_NAME, but otaku/__init__.py says $version."
+            echo "The tag is $GITHUB_REF_NAME, but nevrland/__init__.py says $version."
             exit 1
           fi
       - run: uv build

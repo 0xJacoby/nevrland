@@ -23,23 +23,23 @@ import subprocess
 import sys
 from pathlib import Path
 
-from otaku import encryption
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, Layout, ModelRef, ModelRole
-from otaku.backend.api import App as BackendApp
-from otaku.backend.app.models.schemas import ModelSettings
-from otaku.backend.app.paths import Paths
-from otaku.backend.story.messages.schemas import Message
-from otaku.backend.story.settings.schemas import DEFAULT_LAYOUT
-from otaku.encryption import seal
-from otaku.settings import config as config_file
-from otaku.settings import providers as providers_file
-from otaku.settings import write_atomic
-from otaku.settings.providers import ProviderConfig
-from otaku.store import Store
-from otaku.terminal import run
-from otaku.terminal.chat import landing
-from otaku.terminal.chat.chat import Chat
+from nevrland import encryption
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, Layout, ModelRef, ModelRole
+from nevrland.backend.api import App as BackendApp
+from nevrland.backend.app.models.schemas import ModelSettings
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.story.messages.schemas import Message
+from nevrland.backend.story.settings.schemas import DEFAULT_LAYOUT
+from nevrland.encryption import seal
+from nevrland.settings import config as config_file
+from nevrland.settings import providers as providers_file
+from nevrland.settings import write_atomic
+from nevrland.settings.providers import ProviderConfig
+from nevrland.store import Store
+from nevrland.terminal import run
+from nevrland.terminal.chat import landing
+from nevrland.terminal.chat.chat import Chat
 from scenarios.support.server import ModelServer
 
 PROVIDER = "generic"
@@ -156,20 +156,20 @@ def launch(root: Path, server: ModelServer, *, spec: str | None = SPEC) -> App:
     return App(root, server, spec=spec)
 
 
-def run_otaku(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    """`otaku ARGS` over the home folder at `root`, run for real and
+def run_nevrland(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    """`nevrland ARGS` over the home folder at `root`, run for real and
     captured — for the subcommands that print and exit; the pty driver
     (`terminal.py`) owns the interactive journeys."""
     return subprocess.run(
-        [sys.executable, "-c", "from otaku.cli import main; main()", *args],
+        [sys.executable, "-c", "from nevrland.cli import main; main()", *args],
         capture_output=True,
         encoding="utf-8",
         timeout=30,
         env={
             **os.environ,
-            "OTAKU_HOME": str(root),
+            "NEVRLAND_HOME": str(root),
             "COLUMNS": "200",
-            "OTAKU_UPDATE_URL": "http://127.0.0.1:9/",  # never GitHub
+            "NEVRLAND_UPDATE_URL": "http://127.0.0.1:9/",  # never GitHub
         },
         check=False,
     )

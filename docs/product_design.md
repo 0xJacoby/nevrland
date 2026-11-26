@@ -1,4 +1,4 @@
-# otaku - top level product design
+# nevrland - top level product design
 
 **Note: the document is partly outdated.**
 
@@ -11,15 +11,15 @@ it from any message into a new one.
 
 All messages typed in the prompt input are sent as they are to the LLM. There are several
 commands that are shortcuts to common prompts and format the entered prompt — /me, /you and
-/ooc. They just take their corresponding prompt injection from ~/.otaku/configs/prompts.toml and
+/ooc. They just take their corresponding prompt injection from ~/.nevrland/configs/prompts.toml and
 enclose the prompt you input.
 
 ## Lore extraction and summaries
 
-When the user is idle for 5 minutes, otaku starts a background process that extracts lore from
+When the user is idle for 5 minutes, nevrland starts a background process that extracts lore from
 the messages that haven't been processed before. What is extracted:
 
-* **Scenes** — messages are grouped into scenes (see settings in ~/.otaku/configs/config.toml),
+* **Scenes** — messages are grouped into scenes (see settings in ~/.nevrland/configs/config.toml),
   excluding imported cards (see below). For each scene, it extracts:
   * the scene summary,
   * the history up to the scene.
@@ -40,7 +40,7 @@ To view the extracted lore, you can use the /lore and /cast commands.
 
 ## Context building
 
-Otaku doesn't rebuild the context, except for replacing older messages with summaries (see
+Nevrland doesn't rebuild the context, except for replacing older messages with summaries (see
 below). Every prompt is appended when it is sent and then keeps its place.
 
 The first 20 and approximately the last 150 messages are always sent to the LLM verbatim, to
@@ -55,7 +55,7 @@ The exact context composition, case by case, is described in [context_design.md]
 Cards are imported into each story individually, and there is no central store for them. A story
 can hold as many imported cards as needed, and cards can be imported mid-story. With the `/card`
 command, the user provides a path to a card file (PNG or JSON) and, optionally, an alternative
-name. At import, otaku does three things:
+name. At import, nevrland does three things:
 
 * _the imported card becomes a prompt_: the card's description, message examples, and so on are
   combined into one prompt (there is a template for that), which is then sent as an OOC message;
@@ -80,8 +80,8 @@ encryption by setting a parameter in config.toml.
 
 ## Environment separation
 
-You can create a completely separate environment by setting OTAKU_HOME and running the app
-this way: `OTAKU_HOME=~/.otaku-alt otaku`.
+You can create a completely separate environment by setting NEVRLAND_HOME and running the app
+this way: `NEVRLAND_HOME=~/.nevrland-alt nevrland`.
 
 ## Reserved for future versions
 

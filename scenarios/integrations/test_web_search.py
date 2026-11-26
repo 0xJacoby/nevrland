@@ -5,7 +5,7 @@ title, and snippets the model would read."""
 
 import pytest
 
-from otaku.integrations import IntegrationConfig, WebSearch
+from nevrland.integrations import IntegrationConfig, WebSearch
 from scenarios.support.live import require_env
 
 pytestmark = [pytest.mark.live, pytest.mark.integration]

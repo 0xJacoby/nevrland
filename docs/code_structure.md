@@ -1,4 +1,4 @@
-# otaku — code structure
+# nevrland — code structure
 
 How the code is laid out: the layers, the packages inside each, and the rules that keep them apart.
 What a module owns is its docstring's; this is the map the docstrings hang on.
@@ -7,7 +7,7 @@ What a module owns is its docstring's; this is the map the docstrings hang on.
 
 Each package imports only the packages after its arrow, besides the standard library, the declared
 dependencies, and the two leaves every package may import, which the table leaves out: `envvars`
-(the names of the environment variables otaku reads) and `formatting`:
+(the names of the environment variables nevrland reads) and `formatting`:
 
     cli          → terminal, web, backend.launch, logging, update
     terminal     → console, backend.api, web
@@ -37,7 +37,7 @@ serve the app it holds beside the chat (`/set serve`); the web knows nothing of 
       api.py      the facade: `Api`, and the vocabulary its resources share
       base.py     what every resource and schema is built on, and what a write takes and answers
       errors.py   the refusals, raised below and caught above
-      formats/    the story document and the foreign formats: every wild file otaku reads
+      formats/    the story document and the foreign formats: every wild file nevrland reads
       launch.py   one home folder opened as the app
       samples/    the sample stories, their pictures and cards, seeded at a first launch
       app/  codex/  story/    the groups of resource folders
@@ -71,7 +71,7 @@ holds:
       providers      the providers            lore       its memory
       models         a provider's models,     cards      a character card brought in
                      a model's settings       images     the pictures painted of it
-      integrations   web search, support      context    its next request
+      integrations   web search               context    its next request
       history        the lines submitted      transfer   the story in and out as a document
       pictures       a picture in, and back   prompts    what its settings send
       reports        the tokens, the run,     language   the story's language
@@ -272,7 +272,7 @@ that knows both at work, and `run` the one that starts it.
                        around the transcript, the transcript
       js/screens/      what opens over the page: the story browser, the dossier and its Tools tab,
                        All characters and its card picker, the model picker, the settings slip,
-                       the reports, the transfers, help and support, the sign-in
+                       the reports, the transfers, help, the sign-in
       js/commands.js   what a row of the contents opens, and the doors the play goes through
       js/composer.js   one line in
       js/dictation.js  what is said, written down into that line
@@ -386,13 +386,12 @@ declares is filled by its subclasses, and the `App`'s members are the domain's.
 ## The HTTP surface
 
 Over HTTP the interface keeps its shape: a route for every call path, under `/api`, the method the
-verb, a row id in a path digits. A collection answers `{"items": […]}` and a write
-`{"value": …, "notice": …}`; a thing made answers 201 and names where it lives in `Location`,
-work started answers 202 and names where it is polled. An answer inside a story carries the head the
-story stands at as its `ETag` — `"0"` before the first message — but a stream's and a deleted
-story's. A write that moves the head names the one it moves from in `If-Match`: 428 without it, 412
-with the head where it stands now. Whatever is not a payload is a problem body. `otaku/web/api.yaml`
-lists every route.
+verb, a row id in a path digits. A collection answers `{"items": […]}` and a write `{"value": …,
+"notice": …}`; a thing made answers 201 and names where it lives in `Location`, work started answers
+202 and names where it is polled. An answer inside a story carries the head the story stands at as
+its `ETag` — `"0"` before the first message — but a stream's and a deleted story's. A write that
+moves the head names the one it moves from in `If-Match`: 428 without it, 412 with the head where it
+stands now. Whatever is not a payload is a problem body. `nevrland/web/api.yaml` lists every route.
 
 ## Tests
 

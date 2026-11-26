@@ -29,10 +29,10 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, Refused
-from otaku.encryption import unseal
-from otaku.providers import (
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, Refused
+from nevrland.encryption import unseal
+from nevrland.providers import (
     ALL_CLIENTS,
     Chunk,
     DeclinedError,
@@ -55,19 +55,19 @@ from otaku.providers import (
     UnreachableError,
     probe,
 )
-from otaku.providers.clients.generic import GenericClient
-from otaku.providers.clients.koboldcpp import KoboldCppClient
-from otaku.providers.clients.llamacpp import LlamaCppClient
-from otaku.providers.clients.lmstudio import LmStudioClient
-from otaku.providers.clients.nanogpt import NanoGptClient
-from otaku.providers.clients.ollama import OllamaClient
-from otaku.providers.clients.omlx import OmlxClient
-from otaku.providers.clients.openrouter import OpenRouterClient
-from otaku.providers.openai.completion import PROTOCOL_PARAMS, SAMPLER_PARAMS
-from otaku.providers.openai.reasoning import ALL_EFFORT_LEVELS
-from otaku.terminal.screens import models as screen_models
-from otaku.terminal.tty import clipboard
-from otaku.web import cert
+from nevrland.providers.clients.generic import GenericClient
+from nevrland.providers.clients.koboldcpp import KoboldCppClient
+from nevrland.providers.clients.llamacpp import LlamaCppClient
+from nevrland.providers.clients.lmstudio import LmStudioClient
+from nevrland.providers.clients.nanogpt import NanoGptClient
+from nevrland.providers.clients.ollama import OllamaClient
+from nevrland.providers.clients.omlx import OmlxClient
+from nevrland.providers.clients.openrouter import OpenRouterClient
+from nevrland.providers.openai.completion import PROTOCOL_PARAMS, SAMPLER_PARAMS
+from nevrland.providers.openai.reasoning import ALL_EFFORT_LEVELS
+from nevrland.terminal.screens import models as screen_models
+from nevrland.terminal.tty import clipboard
+from nevrland.web import cert
 from scenarios.api.app.test_app import _DOWN, _in_use, _model, _window
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config_provider

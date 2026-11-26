@@ -13,18 +13,18 @@ import tomllib
 
 import pytest
 
-from otaku.backend.api import (
+from nevrland.backend.api import (
     CompletionType,
     InjectionPosition,
     Layout,
     Refused,
 )
-from otaku.backend.app.integrations.schemas import WebSearch
-from otaku.backend.app.paths import Paths
-from otaku.backend.story.settings.schemas import LAYOUT_SETTING, StorySetting
-from otaku.settings import models as models_file
-from otaku.store.story import StorySettingDB
-from otaku.terminal.screens import dossier as screen_dossier
+from nevrland.backend.app.integrations.schemas import WebSearch
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.story.settings.schemas import LAYOUT_SETTING, StorySetting
+from nevrland.settings import models as models_file
+from nevrland.store.story import StorySettingDB
+from nevrland.terminal.screens import dossier as screen_dossier
 from scenarios.api.app.test_app import _in_use
 from scenarios.api.story.test_stories import (
     HOW_TO_ASK,

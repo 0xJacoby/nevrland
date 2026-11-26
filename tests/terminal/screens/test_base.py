@@ -5,7 +5,7 @@ paragraph breaks the previews rely on — and never returns fewer lines
 than the input has.
 """
 
-from otaku.terminal.screens.base import wrap_text
+from nevrland.terminal.screens.base import wrap_text
 
 
 class TestWrapText:

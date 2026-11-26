@@ -18,12 +18,12 @@ from typing import Any
 
 import pytest
 
-from otaku.backend.api import ModelRef, ModelRole, Refused
-from otaku.backend.app.paths import Paths
-from otaku.backend.formats.stories import exports, imports
-from otaku.backend.story.lore.schemas import Extraction
-from otaku.store.schema import Message
-from otaku.terminal.screens import dossier as screen_dossier
+from nevrland.backend.api import ModelRef, ModelRole, Refused
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.formats.stories import exports, imports
+from nevrland.backend.story.lore.schemas import Extraction
+from nevrland.store.schema import Message
+from nevrland.terminal.screens import dossier as screen_dossier
 from scenarios.api.story.test_pictures import _cat, _play, _seeing
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config, set_config_provider
@@ -200,22 +200,22 @@ class TestExtract:
         # analysis model never sees it, tags and all, while the prose
         # around it and the numbering stay whole; the story keeps the
         # reply exactly as it streamed.
-        reply = "She nods.\n\n```otk-note\nReveal the letter next turn.\n```"
+        reply = "She nods.\n\n```nvl-note\nReveal the letter next turn.\n```"
         app.server.script = chat_script(reply)
         for i in range(3):
             app.play(f"Turn number {i}.")
         app.play("/extract")
         analyst = next(p for p in lore_calls(app) if "You are a story analyst" in p)
-        assert "otk-note" not in analyst
+        assert "nvl-note" not in analyst
         assert "Reveal the letter" not in analyst
         assert "[6] She nods." in analyst
         assert app.store.stories.get_messages(app.story_id)[-1].body == reply
 
     def test_a_tool_turn_is_invisible_to_the_pass(self, app: App) -> None:
-        # A tool otaku ran left its result as a turn of its own — not the
+        # A tool nevrland ran left its result as a turn of its own — not the
         # scene: the analyst never sees it, and the numbering skips it.
         app.api.stories.settings.update(app.ensure_story(), "allow_system_info", enabled=True)
-        call = "```otk-system-info\n```"
+        call = "```nvl-system-info\n```"
 
         def script(body: dict[str, Any]) -> str:
             newest = scripted.content_text(body["messages"][-1])
@@ -385,7 +385,7 @@ class TestIdleScheduling:
             scene_min_messages=2,
             idle_seconds=0.1,
         )
-        server.script = chat_script("Fine.\n```otk-note\n" + "x" * 400 + "\n```")
+        server.script = chat_script("Fine.\n```nvl-note\n" + "x" * 400 + "\n```")
         app = launch(tmp_path / "state", server)
         try:
             for i in range(3):
@@ -650,7 +650,7 @@ class TestFailedPass:
             def run(self, **kwargs: Any) -> None:
                 raise RuntimeError("boom")
 
-        monkeypatch.setattr("otaku.agents.Extractor", Exploding)
+        monkeypatch.setattr("nevrland.agents.Extractor", Exploding)
         app.play("I enter the hall.")
         capsys.readouterr()
         app.play("/extract")
@@ -679,7 +679,7 @@ class TestHealing:
         path = tmp_path / "chapel-holed.md"
         path.write_text(
             exports.render_story(
-                holed, otaku_version="0", model="test/test-model", exported="2026-07-30 12:00"
+                holed, nevrland_version="0", model="test/test-model", exported="2026-07-30 12:00"
             ),
             encoding="utf-8",
         )

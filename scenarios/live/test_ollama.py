@@ -3,11 +3,11 @@
 Marked `live` (deselect with `-m "not live"`); they skip themselves when
 ollama isn't listening or the model isn't pulled. The server is assumed
 to be running with its model available; the spec comes from
-OTAKU_TEST_MODEL, default ollama/gemma3. A small model's output is not
-deterministic, so these assert that otaku behaves — streams, persists,
+NEVRLAND_TEST_MODEL, default ollama/gemma3. A small model's output is not
+deterministic, so these assert that nevrland behaves — streams, persists,
 survives an extraction attempt — not that the model answers well.
 The dictation smoke writes down a sentence spoken by this machine's
-voice with OTAKU_LIVE_OLLAMA_DICTATION_MODEL, default the first model it
+voice with NEVRLAND_LIVE_OLLAMA_DICTATION_MODEL, default the first model it
 files for dictation (one that takes audio: gemma4:e4b); it skips where
 no dictation model is offered.
 """
@@ -18,13 +18,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from otaku.settings.providers import ProviderConfig
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import assert_written_down, dictation_model, spoken_wav
 from scenarios.support.live import live_app as build_app
 
-SPEC = os.environ.get("OTAKU_TEST_MODEL", "ollama/gemma3")
+SPEC = os.environ.get("NEVRLAND_TEST_MODEL", "ollama/gemma3")
 URL = "http://127.0.0.1:11434/v1"
-DICTATION_MODEL = os.environ.get("OTAKU_LIVE_OLLAMA_DICTATION_MODEL", "")
+DICTATION_MODEL = os.environ.get("NEVRLAND_LIVE_OLLAMA_DICTATION_MODEL", "")
 
 pytestmark = pytest.mark.live
 

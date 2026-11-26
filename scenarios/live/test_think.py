@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers.clients.omlx import OmlxClient
-from otaku.settings.providers import ProviderConfig
+from nevrland.providers.clients.omlx import OmlxClient
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import case_key, case_model
 from scenarios.support.live import live_app as build_app
 
@@ -49,35 +49,35 @@ CASES = [
         "ollama",
         "http://127.0.0.1:11434/v1",
         "",
-        os.environ.get("OTAKU_TEST_MODEL", "ollama/gemma3").partition("/")[2],
+        os.environ.get("NEVRLAND_TEST_MODEL", "ollama/gemma3").partition("/")[2],
         EFFORT,
     ),
     (
         "omlx",
-        os.environ.get("OTAKU_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
+        os.environ.get("NEVRLAND_LIVE_OMLX_URL", OmlxClient.autoconfigure().url),
         "",
-        os.environ.get("OTAKU_LIVE_OMLX_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_OMLX_MODEL", ""),
         OMLX,
     ),
     (
         "lmstudio",
         "http://127.0.0.1:1234/v1",
         "LMSTUDIO_API_KEY",
-        os.environ.get("OTAKU_LIVE_LMSTUDIO_MODEL", ""),
+        os.environ.get("NEVRLAND_LIVE_LMSTUDIO_MODEL", ""),
         EFFORT,
     ),
     (
         "openrouter",
         "https://openrouter.ai/api/v1",
         "OPENROUTER_API_KEY",
-        os.environ.get("OTAKU_LIVE_OPENROUTER_MODEL", "openai/gpt-4o-mini"),
+        os.environ.get("NEVRLAND_LIVE_OPENROUTER_MODEL", "openai/gpt-4o-mini"),
         EFFORT,
     ),
     (
         "nanogpt",
         "https://nano-gpt.com/api/v1",
         "NANOGPT_API_KEY",
-        os.environ.get("OTAKU_LIVE_NANOGPT_MODEL", "gpt-4o-mini"),
+        os.environ.get("NEVRLAND_LIVE_NANOGPT_MODEL", "gpt-4o-mini"),
         EFFORT,
     ),
 ]
@@ -143,9 +143,8 @@ def _levels(app) -> tuple[str, str]:  # type: ignore[no-untyped-def]
     nothing to smoke: the case skips, and names a model that does."""
     words = app.model_settings().choices.levels
     if words == ("unset",):
-        pytest.skip(
-            f"{app.api.app.get().model.name} takes no thinking level (OTAKU_LIVE_<PROVIDER>_MODEL)"
-        )
+        name = app.api.app.get().model.name
+        pytest.skip(f"{name} takes no thinking level (NEVRLAND_LIVE_<PROVIDER>_MODEL)")
     return ("off", "on") if "off" in words else ("none", "high")
 
 
@@ -174,7 +173,7 @@ def _expected(knobs: frozenset[str], level: str) -> dict[str, object]:
 def _carried(app, provider: str) -> dict[str, object]:  # type: ignore[no-untyped-def]
     """The thinking fields on the LAST turn request that left for
     `provider`, from the home folder's request log. A 400 on the knob makes
-    otaku send the turn again without it, so the turn's FIRST request is
+    nevrland send the turn again without it, so the turn's FIRST request is
     the one read: the knobs are what left, whatever the provider said."""
     bodies = []
     for path in sorted(app.paths.logs_dir.glob("requests-*.jsonl")):

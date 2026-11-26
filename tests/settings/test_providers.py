@@ -3,7 +3,7 @@ one top-level [name] section per provider, round-trip exact."""
 
 import tomllib
 
-from otaku.settings.providers import ProviderConfig, render
+from nevrland.settings.providers import ProviderConfig, render
 
 
 class TestRender:

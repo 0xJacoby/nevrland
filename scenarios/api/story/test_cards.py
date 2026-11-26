@@ -23,10 +23,10 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from otaku.backend.api import HeadMoved, Refused
-from otaku.backend.codex.cards.schemas import RawFile
-from otaku.backend.story import request
-from otaku.store.pictures import Attachment
+from nevrland.backend.api import HeadMoved, Refused
+from nevrland.backend.codex.cards.schemas import RawFile
+from nevrland.backend.story import request
+from nevrland.store.pictures import Attachment
 from scenarios.support.harness import App
 from scenarios.support.site import Site, serving
 

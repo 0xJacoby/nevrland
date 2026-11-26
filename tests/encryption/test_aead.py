@@ -8,7 +8,7 @@ tampered or truncated value is refused rather than misread. `PlainCipher`
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from otaku.encryption import Cipher, EncryptionError, PlainCipher
+from nevrland.encryption import Cipher, EncryptionError, PlainCipher
 
 KEY = b"k" * 32
 OTHER_KEY = b"o" * 32

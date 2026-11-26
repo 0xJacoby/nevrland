@@ -9,7 +9,7 @@ the fragment itself starts with a dot, directories shown with a trailing
 `/`, ordered by casefolded name.
 """
 
-from otaku.terminal.prompt.completion import matches, split
+from nevrland.terminal.prompt.completion import matches, split
 
 
 class TestSplit:

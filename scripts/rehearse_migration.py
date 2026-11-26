@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Upgrade rehearsal: a PUBLISHED otaku creates real state, this build opens it.
+"""Upgrade rehearsal: a PUBLISHED nevrland creates real state, this build opens it.
 
 The three migration frameworks — settings, database schema, export format —
 are only ever exercised against synthetic fixtures by the suites. This drives
-the real thing: an old release from PyPI plays a real story through a pty,
+the real thing: an old release from the repository plays a real story through a pty,
 then the local build launches on that home folder and every promise is checked.
 
     python scripts/rehearse_migration.py                # the whole matrix
-    python scripts/rehearse_migration.py 0.2.2          # one version, plain
-    python scripts/rehearse_migration.py 0.2.2 --encrypted
+    python scripts/rehearse_migration.py 0.11.0         # one version, plain
+    python scripts/rehearse_migration.py 0.11.0 --encrypted
 
-Needs `uv` on PATH and a network connection (PyPI, once per version). Nothing
-touches the developer's own otaku home folder or model servers: every run
-gets a throwaway home folder — named by OTAKU_HOME for this build and by
-OTAKU_CONFIG_DIR, the one name a release before 0.10.0 reads — and every
+Needs `uv` on PATH and a network connection (GitHub, once per version). Nothing
+touches the developer's own nevrland home folder or model servers: every run
+gets a throwaway home folder, named by NEVRLAND_HOME, and every
 provider url in the seeded config is dead-ended except the scripted server
 the suites already use.
 
@@ -47,46 +46,29 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from otaku.store.schema import SCHEMA_VERSION as CURRENT_SCHEMA  # noqa: E402
+from nevrland.store.schema import SCHEMA_VERSION as CURRENT_SCHEMA  # noqa: E402
 from scenarios.support.server import ModelServer  # noqa: E402
 
-# Every published release this build claims to migrate. 0.2.0 and earlier
-# require Python >= 3.14 and are out of scope. A release already on the
-# current schema is still rehearsed — the settings, the export and the
-# read-back all matter — it simply has no ladder to run.
-VERSIONS = (
-    "0.2.1",
-    "0.2.2",
-    "0.3.0",
-    "0.4.0",
-    "0.4.1",
-    "0.4.2",
-    "0.4.3",
-    "0.5.0",
-    "0.6.0",
-    "0.7.0",
-    "0.8.0",
-    "0.9.0",
-)
+# Every release this build claims to migrate, by its version, each the
+# repository's `vX.Y.Z` tag. None is released yet.
+VERSIONS: tuple[str, ...] = ()
 PROVIDER, MODEL = "generic", "test-model"
-WORK = Path(os.environ.get("REHEARSAL_DIR", "/tmp/otaku-rehearsal"))
+WORK = Path(os.environ.get("REHEARSAL_DIR", "/tmp/nevrland-rehearsal"))
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b[78]|\x1b\][^\x07]*\x07")
 _BG_QUERY = b"\x1b]11;?"
 ENTER = b"\r"
 
 
-class Otaku:
-    """One otaku run in a pty — any binary, so an old release and this build
+class Nevrland:
+    """One nevrland run in a pty — any binary, so an old release and this build
     are driven the same way."""
 
     def __init__(self, binary: str, home_folder: str, *, rows: int = 40, cols: int = 100) -> None:
         self._master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
         env = os.environ | {
-            # this build reads the first; a release before 0.10.0 the second alone
-            "OTAKU_HOME": home_folder,
-            "OTAKU_CONFIG_DIR": home_folder,
+            "NEVRLAND_HOME": home_folder,
             "TERM": "xterm-256color",
             "COLORFGBG": "",
         }
@@ -176,7 +158,7 @@ class Report:
 def run_in_venv(python: str, code: str, *, check: bool = False) -> subprocess.CompletedProcess:
     """Run `code` under a venv's own interpreter. `-P` and a neutral cwd keep
     the working tree off sys.path — without them a venv python started in the
-    repo imports the SOURCE otaku, and the rehearsal silently tests this
+    repo imports the SOURCE nevrland, and the rehearsal silently tests this
     build against itself."""
     return subprocess.run(
         [python, "-P", "-c", code], cwd=str(WORK), check=check, capture_output=True, text=True
@@ -197,7 +179,7 @@ def _fresh_venv(venv: Path) -> None:
 def install(version: str) -> tuple[str, str]:
     """The published release in its own venv; returns (binary, python)."""
     venv = WORK / f"v{version.replace('.', '')}"
-    if not (venv / "bin/otaku").exists() or not (venv / "pyvenv.cfg").exists():
+    if not (venv / "bin/nevrland").exists() or not (venv / "pyvenv.cfg").exists():
         _fresh_venv(venv)
         subprocess.run(
             [
@@ -207,19 +189,19 @@ def install(version: str) -> tuple[str, str]:
                 "-q",
                 "--python",
                 str(venv / "bin/python"),
-                f"otaku=={version}",
+                f"nevrland @ git+https://github.com/0xJacoby/nevrland@v{version}",
             ],
             check=True,
         )
-    return str(venv / "bin/otaku"), str(venv / "bin/python")
+    return str(venv / "bin/nevrland"), str(venv / "bin/python")
 
 
 def install_current() -> str:
     """This working tree, built and installed into its own venv."""
     venv = WORK / "current"
     subprocess.run(["uv", "build", "--quiet"], cwd=REPO, check=True)
-    version = (REPO / "otaku/__init__.py").read_text().split('__version__ = "')[1].split('"')[0]
-    wheel = REPO / f"dist/otaku-{version}-py3-none-any.whl"
+    version = (REPO / "nevrland/__init__.py").read_text().split('__version__ = "')[1].split('"')[0]
+    wheel = REPO / f"dist/nevrland-{version}-py3-none-any.whl"
     _fresh_venv(venv)
     subprocess.run(
         [
@@ -234,34 +216,19 @@ def install_current() -> str:
         ],
         check=True,
     )
-    return str(venv / "bin/otaku")
+    return str(venv / "bin/nevrland")
 
 
-def seed_config(python: str, root: Path, server_url: str, *, version: str, encrypted: bool) -> None:
+def seed_config(python: str, root: Path, server_url: str, *, encrypted: bool) -> None:
     """The old release writes its OWN default config (its shape, no network),
     then every provider url is dead-ended and the scripted one added. The
-    snippet is the OLD release's api — never this build's: `otaku.app`
-    up to 0.3.0, the backend's launch module from 0.4.0 on, its paths in
-    the domain package from 0.8.0, in the app's folder from 0.9.0."""
-    released = tuple(int(n) for n in version.split("."))
-    if released < (0, 4, 0):
-        code = (
-            "from otaku.paths import Paths;"
-            "from otaku.app import load_config;"
-            f"load_config(Paths.resolve({str(root)!r}))"
-        )
-    else:
-        if released >= (0, 9, 0):
-            paths = "otaku.backend.app.paths"
-        elif released >= (0, 8, 0):
-            paths = "otaku.backend.domain.app._paths"
-        else:
-            paths = "otaku.backend.paths"
-        code = (
-            f"from {paths} import Paths;"
-            "from otaku.backend.launch import _load_config;"
-            f"_load_config(Paths.resolve({str(root)!r}))"
-        )
+    snippet is the OLD release's api — never this build's: a release that
+    moves either module gets its own branch here."""
+    code = (
+        "from nevrland.backend.app.paths import Paths;"
+        "from nevrland.backend.launch import _load_config;"
+        f"_load_config(Paths.resolve({str(root)!r}))"
+    )
     run_in_venv(python, code, check=True)
 
     for name in ("config.toml", "providers.toml"):
@@ -293,13 +260,13 @@ def old_session(binary: str, root: Path, version: str, export_to: Path) -> None:
     """A real story on the old release: messages, a title, a system prompt, a
     forced extraction (scene + cast + journals), and an export."""
     print(f"\n--- {version}: playing a real story ---")
-    t = Otaku(binary, str(root))
-    t.expect("otaku")
+    t = Nevrland(binary, str(root))
+    t.expect("nevrland")
     t.line("The keeper meets me at the gate.")
     t.expect("light went out")
     t.line("I follow her inside.")
     t.expect("light went out")
-    t.line("/rename The Gate" if version == "0.2.1" else "/title The Gate")
+    t.line("/title The Gate")
     t.line("/system You are the narrator of a quiet, careful story.")
     t.line("/extract", settle=6.0)
     t.expect("closed", timeout=45)
@@ -316,10 +283,10 @@ def read_through_app(current: str, root: Path) -> dict:
     python = str(Path(current).parent / "python")
     code = (
         "import json;"
-        "from otaku.backend.app.paths import Paths;"
-        "from otaku.encryption import unlock;"
-        "from otaku.settings import config as config_file;"
-        "from otaku.store import Store;"
+        "from nevrland.backend.app.paths import Paths;"
+        "from nevrland.encryption import unlock;"
+        "from nevrland.settings import config as config_file;"
+        "from nevrland.store import Store;"
         f"p = Paths.resolve({str(root)!r});"
         "cfg = config_file.load(p.config_file);"
         "c = unlock(cfg.encryption.provider, keys_file=p.keys_file, kek_file=p.kek_file,"
@@ -447,8 +414,8 @@ def settings_texts(root: Path) -> dict[str, str]:
 def verify_convergence(current: str, root: Path, report: Report) -> None:
     print("\n--- a second launch changes nothing ---")
     before = {p.name: p.read_bytes() for p in sorted((root / "configs").glob("*.toml"))}
-    t = Otaku(current, str(root))
-    t.expect("otaku")
+    t = Nevrland(current, str(root))
+    t.expect("nevrland")
     t.settle(1.0)
     transcript = t.transcript
     t.quit()
@@ -466,8 +433,8 @@ def verify_export(current: str, root: Path, doc: Path, report: Report) -> None:
     lines = doc.read_text().splitlines()
     declared = [row for row in lines if row.startswith("format-version:")]
     print(f"    the document declares {declared}")
-    t = Otaku(current, str(root))
-    t.expect("otaku")
+    t = Nevrland(current, str(root))
+    t.expect("nevrland")
     t.line(f"/import {doc}", settle=4.0)
     imported = True
     try:
@@ -493,7 +460,7 @@ def rehearse(version: str, current: str, *, encrypted: bool) -> Report:
     binary, python = install(version)
     server = ModelServer()
     try:
-        seed_config(python, root, server.url, version=version, encrypted=encrypted)
+        seed_config(python, root, server.url, encrypted=encrypted)
         old_session(binary, root, version, doc)
         conn = sqlite3.connect(root / "database/history.db")
         stamped = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0]
@@ -501,11 +468,11 @@ def rehearse(version: str, current: str, *, encrypted: bool) -> Report:
         settings_before = settings_texts(root)
 
         print(f"\n--- this build opens the state {version} left (schema v{stamped}) ---")
-        t = Otaku(current, str(root))
-        t.expect("otaku")
+        t = Nevrland(current, str(root))
+        t.expect("nevrland")
         t.settle(1.5)
         transcript = t.transcript
-        report.check("the app launches on the migrated state", "otaku" in transcript)
+        report.check("the app launches on the migrated state", "nevrland" in transcript)
         if stamped != CURRENT_SCHEMA:
             report.check(
                 f"the ladder reports v{stamped} → v{CURRENT_SCHEMA}",

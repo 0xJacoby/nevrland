@@ -67,7 +67,7 @@ def main() -> int:
     if chrome is None:
         print("capture: no Chrome or Chromium found", file=sys.stderr)
         return 1
-    work = Path(tempfile.mkdtemp(prefix="otaku-capture-"))
+    work = Path(tempfile.mkdtemp(prefix="nevrland-capture-"))
     try:
         target = work / "demo-web"
         subprocess.run(["bash", str(REPO / "demo" / "build_web.sh"), str(target)], check=True)
@@ -175,10 +175,10 @@ def _chrome() -> str | None:
 
 
 def _version() -> str:
-    text = (REPO / "otaku" / "__init__.py").read_text(encoding="utf-8")
+    text = (REPO / "nevrland" / "__init__.py").read_text(encoding="utf-8")
     match = re.search(r'^__version__ = "([^"]+)"', text, re.M)
     if match is None:
-        raise SystemExit("capture: no __version__ in otaku/__init__.py")
+        raise SystemExit("capture: no __version__ in nevrland/__init__.py")
     return match.group(1)
 
 

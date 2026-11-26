@@ -1,8 +1,8 @@
-# otaku — context building
+# nevrland — context building
 
 ## Settings
 
-The settings live in `~/.otaku/configs/config.toml` under `[context]`. All numbers in this
+The settings live in `~/.nevrland/configs/config.toml` under `[context]`. All numbers in this
 document are the default values from the config and can be changed.
 
 The **verbatim threshold** the cases below compare the message count against is the sum of the

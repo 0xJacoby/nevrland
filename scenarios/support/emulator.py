@@ -27,8 +27,8 @@ from typing import Any
 
 import pyte
 
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, Layout, ModelRef, ModelRole
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, Layout, ModelRef, ModelRole
 from scenarios.support.harness import set_config_provider
 from scenarios.support.server import ModelServer
 from scenarios.support.terminal import Terminal

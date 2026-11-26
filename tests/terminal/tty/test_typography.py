@@ -22,9 +22,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from otaku.settings.config import TerminalSettings
-from otaku.terminal.tty.theme import _CURRENT, color, theme, use
-from otaku.terminal.tty.typography import (
+from nevrland.settings.config import TerminalSettings
+from nevrland.terminal.tty.theme import _CURRENT, color, theme, use
+from nevrland.terminal.tty.typography import (
     Streamer,
     command_pieces,
     highlight_commands,

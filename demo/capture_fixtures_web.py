@@ -3,7 +3,7 @@
 sample stories.
 
 The app is opened over a THROWAWAY home folder this script creates and
-deletes — never anyone's real ~/.otaku — so a regeneration can never
+deletes — never anyone's real ~/.nevrland — so a regeneration can never
 capture personal library content into a committed file. The scenario
 suite's scripted server stands in for an engine, so the app has a real
 context window (32K — the demo's own model claims the same in
@@ -14,7 +14,7 @@ over HTTP — the body as sent and, inside a story, the head its `ETag`
 named — so the demo seeds from exactly what the page reads. The harness
 provider's names and the throwaway path are scrubbed before writing.
 
-Run from the repo root:  conda run -n otaku python demo/capture_fixtures_web.py
+Run from the repo root:  conda run -n nevrland python demo/capture_fixtures_web.py
 """
 
 import json
@@ -31,9 +31,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, ModelRef, ModelRole
-from otaku.web import run_beside
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, ModelRef, ModelRole
+from nevrland.web import run_beside
 from scenarios.support.harness import set_config, set_config_provider
 from scenarios.support.server import ModelServer
 
@@ -65,7 +65,7 @@ def main() -> None:
     # the harness holds it loaded.
     server.loaded.add(MODEL)
     try:
-        with tempfile.TemporaryDirectory(prefix="otaku-demo-fixtures-") as root_str:
+        with tempfile.TemporaryDirectory(prefix="nevrland-demo-fixtures-") as root_str:
             root = Path(root_str)
             set_config(root, seed_sample=True)
             set_config_provider(root, server, name=ENGINE)
@@ -192,7 +192,7 @@ def _write(fixtures: dict[str, Any], root_str: str, engine_url: str) -> None:
         text = json.dumps(_pin_timestamps(payload), ensure_ascii=False, indent=1)
         # The throwaway root must not reach a committed file — nor would any
         # real path belong in a payload the page seeds from.
-        text = text.replace(root_str, "~/.otaku").replace(str(Path.home()), "~")
+        text = text.replace(root_str, "~/.nevrland").replace(str(Path.home()), "~")
         # The scripted engine's port is the OS's pick: the engine's own
         # default stands in, so a rerun writes the same bytes.
         text = text.replace(engine_url, "http://localhost:11434/v1")
@@ -237,7 +237,7 @@ def _pin_timestamps(payload: Any) -> Any:
 
 
 class _served:
-    """`otaku serve` over `root` on a free port, served beside the capture
+    """`nevrland serve` over `root` on a free port, served beside the capture
     (`web.run_beside`) and stopped on exit."""
 
     def __init__(self, root: Path) -> None:

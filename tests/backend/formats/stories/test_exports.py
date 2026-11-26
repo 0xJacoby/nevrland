@@ -5,8 +5,8 @@ Rendering is exercised end to end by the round-trip in
 story gets no heading, and a pin is written after the kind.
 """
 
-from otaku.backend.formats.stories import ExportedMessage, ExportedStory
-from otaku.backend.formats.stories.exports import render_story
+from nevrland.backend.formats.stories import ExportedMessage, ExportedStory
+from nevrland.backend.formats.stories.exports import render_story
 
 
 class TestRenderStory:
@@ -32,5 +32,5 @@ class TestRenderStory:
 
 def render(export: ExportedStory) -> str:
     return render_story(
-        export, otaku_version="0.2.0", model="omlx/test", exported="2026-07-29 12:00"
+        export, nevrland_version="0.2.0", model="omlx/test", exported="2026-07-29 12:00"
     )

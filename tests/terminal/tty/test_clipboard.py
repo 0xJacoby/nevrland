@@ -1,6 +1,6 @@
 """Flattening pasted text for a one-line field."""
 
-from otaku.terminal.tty.clipboard import one_line
+from nevrland.terminal.tty.clipboard import one_line
 
 
 class TestOneLine:

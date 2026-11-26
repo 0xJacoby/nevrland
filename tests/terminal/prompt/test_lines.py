@@ -15,7 +15,7 @@ settled here: a block keeps the whitespace at its edges, because
 someone who opened one to lay text out meant the layout.
 """
 
-from otaku.terminal.prompt.lines import Carry, LineAssembler
+from nevrland.terminal.prompt.lines import Carry, LineAssembler
 
 
 class TestCarry:

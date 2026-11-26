@@ -1,20 +1,20 @@
 ---
 paths:
-  - "otaku/settings/**/*"
-  - "otaku/prompts/**/*"
-  - "otaku/backend/launch.py"
-  - "otaku/backend/app/core/*.py"
-  - "otaku/backend/app/paths.py"
-  - "otaku/backend/app/settings/*.py"
-  - "otaku/backend/app/providers/*.py"
-  - "otaku/backend/app/integrations/*.py"
-  - "otaku/backend/story/prompts/*.py"
-  - "otaku/agents/__init__.py"
-  - "otaku/terminal/screens/models/**/*"
-  - "otaku/web/static/js/screens/models.js"
-  - "otaku/store/migrations/**/*"
-  - "otaku/store/schema.py"
-  - "otaku/backend/formats/**/*"
+  - "nevrland/settings/**/*"
+  - "nevrland/prompts/**/*"
+  - "nevrland/backend/launch.py"
+  - "nevrland/backend/app/core/*.py"
+  - "nevrland/backend/app/paths.py"
+  - "nevrland/backend/app/settings/*.py"
+  - "nevrland/backend/app/providers/*.py"
+  - "nevrland/backend/app/integrations/*.py"
+  - "nevrland/backend/story/prompts/*.py"
+  - "nevrland/agents/__init__.py"
+  - "nevrland/terminal/screens/models/**/*"
+  - "nevrland/web/static/js/screens/models.js"
+  - "nevrland/store/migrations/**/*"
+  - "nevrland/store/schema.py"
+  - "nevrland/backend/formats/**/*"
   - "scripts/rehearse_migration.py"
 ---
 
@@ -29,14 +29,14 @@ place — the settings migrations, and a value a file owns written from
 inside the app (a provider's url and key, the web search key, the image
 studio's url and key, the context limit, a prompt) — every edit riding
 `settings.commit`.
-`state.toml` and `models.toml` are otaku's own, rewritten whole.
+`state.toml` and `models.toml` are nevrland's own, rewritten whole.
 config.toml, state.toml, prompts.toml and models.toml are read as they
 stand; providers.toml and integrations.toml are read at launch and held,
 the app's own edits changing file and memory together, a hand edit seen
 at the next launch. A write that cannot land is refused (`Unavailable`)
 and changes nothing; the story to resume is the one best-effort write.
 
-Every model otaku remembers is PINNED for a role
+Every model nevrland remembers is PINNED for a role
 (`settings.state.ModelRole`), one key each under state.toml's
 `[models]`, through one write, `api.app.update(models={role: …})`, and
 read back as `/app`'s `models`. The `writing` role is the model in use,
@@ -58,19 +58,19 @@ refused. A new purpose is a new role, never a field of its own.
 Three compatibility frameworks, one per artifact that outlives a
 release — a format change lands inside one of them, never beside them:
 
-- **Settings** (`otaku/settings/migrations`, prompts.toml's in
-  `otaku/prompts/migrations`) — convergent, rerun at every launch,
+- **Settings** (`nevrland/settings/migrations`, prompts.toml's in
+  `nevrland/prompts/migrations`) — convergent, rerun at every launch,
   self-healing. A change to a built-in template
-  (`otaku/prompts/templates/framing_card.txt`) lands with the text it
+  (`nevrland/prompts/templates/framing_card.txt`) lands with the text it
   replaces, frozen from the last release tag beside the migrations under
   the same name, the version appended
-  (`otaku/prompts/migrations/framing_card-0.7.0.txt`): the refresh that
+  (`nevrland/prompts/migrations/framing_card-0.7.0.txt`): the refresh that
   carries it to the prompts.toml files still holding the old text is
   built from that folder, and a template changed without it stays old in
   every existing file — no test can tell.
-- **Database** (`otaku/store/migrations`) — the versioned ladder, its
+- **Database** (`nevrland/store/migrations`) — the versioned ladder, its
   package docstring the whole of it.
-- **Export format** (`otaku/backend/formats`) — the import
+- **Export format** (`nevrland/backend/formats`) — the import
   parser is the upward migration.
 
 Before a release, all three are exercised against REAL artifacts of the

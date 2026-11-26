@@ -6,11 +6,11 @@
 #
 #   DEMO_CACHE=<dir> demo/build_terminal.sh <target-dir>
 #
-# One PIECE of the demos' one procedure, the site repo's demos/build.sh
-# (see demo/build_web.sh): the target is always named, and the downloads
+# One PIECE of the demos' one procedure (demo/README.md): the target is
+# always named, and the downloads
 # — pyodide, xterm.js, the wheels — are cached where DEMO_CACHE says,
 # never inside this repo; delete that directory to refetch. RUN names the
-# python that builds otaku's wheel (the otaku environment's).
+# python that builds nevrland's wheel (the nevrland environment's).
 #
 # The page uses SharedArrayBuffer, so wherever it is deployed the two
 # isolation headers must ride along on every response under it:
@@ -93,20 +93,20 @@ if [ ! -f "$CACHE/prompt_toolkit-${PTK_VERSION}-py3-none-any.whl" ]; then
   $RUN -m pip download --no-deps -q -d "$CACHE" "prompt_toolkit==${PTK_VERSION}"
 fi
 [ -f "$CACHE"/wcwidth-*-py3-none-any.whl ] || $RUN -m pip download --no-deps -q -d "$CACHE" wcwidth
-rm -f "$CACHE"/otaku-*-py3-none-any.whl
+rm -f "$CACHE"/nevrland-*-py3-none-any.whl
 $RUN -m pip wheel --no-deps -q -w "$CACHE" .
-cp "$CACHE/prompt_toolkit-${PTK_VERSION}-py3-none-any.whl" "$CACHE"/wcwidth-*-py3-none-any.whl "$CACHE"/otaku-*-py3-none-any.whl "$TARGET/wheels/"
+cp "$CACHE/prompt_toolkit-${PTK_VERSION}-py3-none-any.whl" "$CACHE"/wcwidth-*-py3-none-any.whl "$CACHE"/nevrland-*-py3-none-any.whl "$TARGET/wheels/"
 
 # main.js names the wheels it hands the worker; keep them true to what landed.
 WCWIDTH="$(basename "$(ls "$TARGET"/wheels/wcwidth-*-py3-none-any.whl)")"
-OTAKU="$(basename "$(ls "$TARGET"/wheels/otaku-*-py3-none-any.whl)")"
-python3 - "$TARGET/main.js" "$WCWIDTH" "$OTAKU" <<'EOF'
+NEVRLAND="$(basename "$(ls "$TARGET"/wheels/nevrland-*-py3-none-any.whl)")"
+python3 - "$TARGET/main.js" "$WCWIDTH" "$NEVRLAND" <<'EOF'
 import re, sys
 from pathlib import Path
 page = Path(sys.argv[1])
 text = page.read_text()
 text = re.sub(r"wcwidth-[^\"]+\.whl", sys.argv[2], text)
-text = re.sub(r"otaku-[^\"]+\.whl", sys.argv[3], text)
+text = re.sub(r"nevrland-[^\"]+\.whl", sys.argv[3], text)
 page.write_text(text)
 EOF
 

@@ -12,7 +12,7 @@ one row, never `ESC[0A`, which a terminal reads as one.
 
 import pytest
 
-from otaku.terminal.chat.ledger import ScreenLedger
+from nevrland.terminal.chat.ledger import ScreenLedger
 
 RESET = "\x1b[0m"
 

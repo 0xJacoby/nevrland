@@ -1,11 +1,11 @@
 """The installation's reports: /usage counts the tokens spent, /balance
-what each account has left, /info what otaku knows of this run.
+what each account has left, /info what nevrland knows of this run.
 """
 
 import re
 
-from otaku.backend.app.reports.schemas import InfoReport
-from otaku.formatting import format_context
+from nevrland.backend.app.reports.schemas import InfoReport
+from nevrland.formatting import format_context
 from scenarios.support import server as scripted
 from scenarios.support.harness import App, launch, set_config, set_config_provider
 

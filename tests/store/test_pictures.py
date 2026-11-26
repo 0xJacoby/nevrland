@@ -11,7 +11,7 @@ sweep extracts). A picture of one kind is another's file and measure
 
 import json
 
-from otaku.store.pictures import Attachment, CardPicture, CardPictureKind
+from nevrland.store.pictures import Attachment, CardPicture, CardPictureKind
 
 CAT = Attachment(file="pic-0001-20260918-a3f9c1e2.jpg", width=1568, height=1043, size=312044)
 DOG = Attachment(file="pic-0001-20260918-7b02d4ee.png", width=800, height=600, size=90210)

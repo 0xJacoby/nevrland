@@ -13,7 +13,7 @@
 # Ollama (:11434) and oMLX (:8000) are assumed to be running already,
 # each with a model loaded. A reasoning model that sees — Gemma 4 E4B
 # Q4_0 (~4.6 GB) with its projector (~560 MB) — is downloaded on first
-# use into $OTAKU_LIVE_MODELS_DIR (default ~/models/otaku-live) and
+# use into $NEVRLAND_LIVE_MODELS_DIR (default ~/models/nevrland-live) and
 # shared by llama-server and koboldcpp: the thinking smokes need a
 # model with a switch, the image smoke one that takes a photo. The
 # dictation smokes take one path each: llama-server writes down through
@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-MODELS_DIR="${OTAKU_LIVE_MODELS_DIR:-$HOME/models/otaku-live}"
+MODELS_DIR="${NEVRLAND_LIVE_MODELS_DIR:-$HOME/models/nevrland-live}"
 GGUF="$MODELS_DIR/gemma-4-E4B-it-Q4_0.gguf"
 MMPROJ="$MODELS_DIR/mmproj-gemma-4-E4B-it-Q8_0.gguf"
 WHISPER="$MODELS_DIR/ggml-base.en-q5_1.bin"
@@ -65,14 +65,14 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "llama-server on :8080 (log: /tmp/otaku-live-llamacpp.log)"
+echo "llama-server on :8080 (log: /tmp/nevrland-live-llamacpp.log)"
 llama-server -m "$GGUF" --mmproj "$MMPROJ" -c 8192 --jinja --host 127.0.0.1 --port 8080 \
-    >/tmp/otaku-live-llamacpp.log 2>&1 &
+    >/tmp/nevrland-live-llamacpp.log 2>&1 &
 pids+=($!)
 
-echo "koboldcpp on :5001 (log: /tmp/otaku-live-koboldcpp.log)"
+echo "koboldcpp on :5001 (log: /tmp/nevrland-live-koboldcpp.log)"
 koboldcpp --model "$GGUF" --mmproj "$MMPROJ" --whispermodel "$WHISPER" --host 127.0.0.1 \
-    --port 5001 --contextsize 8192 --quiet >/tmp/otaku-live-koboldcpp.log 2>&1 &
+    --port 5001 --contextsize 8192 --quiet >/tmp/nevrland-live-koboldcpp.log 2>&1 &
 pids+=($!)
 
 if command -v lms >/dev/null 2>&1; then
@@ -91,7 +91,7 @@ if command -v lms >/dev/null 2>&1; then
         echo "  LM Studio requires an API token (its 0.4.16+ default): disable the"
         echo "  requirement in the app's Developer settings, or create a token there —"
         echo "  export it as LMSTUDIO_API_KEY for the live smokes, and set it as"
-        echo "  LM Studio's api key in otaku's model picker for interactive use."
+        echo "  LM Studio's api key in nevrland's model picker for interactive use."
     fi
 else
     echo "LM Studio: no lms CLI on PATH — its smokes will skip"

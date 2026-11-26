@@ -5,7 +5,7 @@ url row only where there is a url, and the key."""
 
 import tomllib
 
-from otaku.settings.integrations import IntegrationConfig, render, section_block
+from nevrland.settings.integrations import IntegrationConfig, render, section_block
 
 
 class TestRender:

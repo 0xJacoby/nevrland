@@ -10,8 +10,8 @@ it leaves the line open — is the menu's rule, held beside the menu that
 acts on it.
 """
 
-from otaku.terminal.commands import COMMANDS, CommandType
-from otaku.terminal.dispatch import find, raw_argument, unknown_notice
+from nevrland.terminal.commands import COMMANDS, CommandType
+from nevrland.terminal.dispatch import find, raw_argument, unknown_notice
 
 
 class TestFind:

@@ -17,7 +17,7 @@ import json
 
 import pytest
 
-from otaku.backend.formats.stories import (
+from nevrland.backend.formats.stories import (
     EXPORT_FORMAT_VERSION,
     ExportedCharacter,
     ExportedJournal,
@@ -25,8 +25,8 @@ from otaku.backend.formats.stories import (
     ExportedScene,
     ExportedStory,
 )
-from otaku.backend.formats.stories.exports import render_story
-from otaku.backend.formats.stories.imports import (
+from nevrland.backend.formats.stories.exports import render_story
+from nevrland.backend.formats.stories.imports import (
     NewerFormatError,
     UnknownFormatError,
     UnreadableFileError,
@@ -191,7 +191,7 @@ class TestFormatVersion:
         # block; the parser IS the upward migration, so it lands as the
         # newest scene's own history.
         doc = (
-            "<!-- otaku export\nformat-version: 2\n-->\n\n## Story\n\n"
+            "<!-- nevrland export\nformat-version: 2\n-->\n\n## Story\n\n"
             "### Story so far\n\nA guest arrived.\n\n## Scenes\n\n"
             "### 1 · One\n- **Messages:** 1\n\nIt happened.\n\n"
             "## Messages\n\n### 1 · user\nHi.\n"
@@ -241,7 +241,7 @@ class TestReadStoryFile:
                 read_story_file(text, name)
             assert refused.value.kind == kind
 
-    def test_a_document_a_newer_otaku_wrote_is_refused(self) -> None:
+    def test_a_document_a_newer_nevrland_wrote_is_refused(self) -> None:
         newer = _with_version(render(FULL), f"format-version: {EXPORT_FORMAT_VERSION + 1}")
         with pytest.raises(NewerFormatError):
             read_story_file(newer, "chapel.md")
@@ -253,7 +253,7 @@ class TestMessageHeaders:
     absent rather than corrupting the message."""
 
     def parse_one(self, header: str) -> ExportedMessage:
-        doc = f"<!-- otaku export\n-->\n\n## Messages\n\n### {header}\nBody.\n"
+        doc = f"<!-- nevrland export\n-->\n\n## Messages\n\n### {header}\nBody.\n"
         parsed = parse_story(doc)
         assert parsed is not None and len(parsed.messages) == 1
         return parsed.messages[0]
@@ -302,7 +302,7 @@ class TestMessageHeaders:
         # The pin follows the kind, as the export writes it; any other
         # spelling leaves the message out rather than guessing at it.
         for header in ("1 · user (pinned, ooc)", "1 · user (ooc pinned)", "1 · user (starred)"):
-            doc = f"<!-- otaku export\n-->\n\n## Messages\n\n### {header}\nBody.\n"
+            doc = f"<!-- nevrland export\n-->\n\n## Messages\n\n### {header}\nBody.\n"
             parsed = parse_story(doc)
             assert parsed is not None and len(parsed.messages) == 0, header
 
@@ -319,7 +319,7 @@ class TestMessageHeaders:
 
 def render(export: ExportedStory) -> str:
     return render_story(
-        export, otaku_version="0.2.0", model="omlx/test", exported="2026-07-29 12:00"
+        export, nevrland_version="0.2.0", model="omlx/test", exported="2026-07-29 12:00"
     )
 
 

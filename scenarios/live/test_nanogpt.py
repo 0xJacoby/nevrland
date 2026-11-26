@@ -1,9 +1,9 @@
 """NanoGPT smokes — the real catalog, the account balance, and one
 short prompt to a popular cheap model (a fraction of a cent). Marked
 `live`; they skip themselves when NANOGPT_API_KEY is not set. The model
-comes from OTAKU_LIVE_NANOGPT_MODEL, default gpt-4o-mini.
+comes from NEVRLAND_LIVE_NANOGPT_MODEL, default gpt-4o-mini.
 The dictation smoke writes down a sentence spoken by this machine's
-voice with OTAKU_LIVE_NANOGPT_DICTATION_MODEL, default Whisper-Large-V3;
+voice with NEVRLAND_LIVE_NANOGPT_DICTATION_MODEL, default Whisper-Large-V3;
 it skips where no dictation model is offered.
 """
 
@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from otaku.providers.clients.nanogpt import NanoGptClient
-from otaku.settings.providers import ProviderConfig
+from nevrland.providers.clients.nanogpt import NanoGptClient
+from nevrland.settings.providers import ProviderConfig
 from scenarios.support.live import assert_written_down, dictation_model, require_env, spoken_wav
 from scenarios.support.live import live_app as build_app
 
 URL = "https://nano-gpt.com/api/v1"
-MODEL = os.environ.get("OTAKU_LIVE_NANOGPT_MODEL", "gpt-4o-mini")
-DICTATION_MODEL = os.environ.get("OTAKU_LIVE_NANOGPT_DICTATION_MODEL", "Whisper-Large-V3")
+MODEL = os.environ.get("NEVRLAND_LIVE_NANOGPT_MODEL", "gpt-4o-mini")
+DICTATION_MODEL = os.environ.get("NEVRLAND_LIVE_NANOGPT_DICTATION_MODEL", "Whisper-Large-V3")
 
 pytestmark = pytest.mark.live
 

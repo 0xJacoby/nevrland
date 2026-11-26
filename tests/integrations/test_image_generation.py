@@ -6,8 +6,8 @@ import base64
 
 import pytest
 
-from otaku.integrations import ImageGeneration, IntegrationConfig, IntegrationError
-from otaku.integrations.image_generation import (
+from nevrland.integrations import ImageGeneration, IntegrationConfig, IntegrationError
+from nevrland.integrations.image_generation import (
     IMAGE_MODEL,
     chat_url,
     error_of,

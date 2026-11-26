@@ -24,15 +24,15 @@ from dataclasses import dataclass, replace
 
 import pytest
 
-from otaku.context.assembler import (
+from nevrland.context.assembler import (
     ContextOverflowError,
     ContextShape,
     assemble_story,
     context_in_force,
     get_join_type,
 )
-from otaku.context.injections import Injection
-from otaku.context.prompt import (
+from nevrland.context.injections import Injection
+from nevrland.context.prompt import (
     IMAGE_TOKENS_ESTIMATE,
     AssembledPrompt,
     JoinType,
@@ -40,17 +40,17 @@ from otaku.context.prompt import (
     Provenance,
     WirePicture,
 )
-from otaku.context.tools import ToolSet
-from otaku.providers import PicturesRide
-from otaku.store.pictures import Attachment
-from otaku.store.schema import Character, Message, Scene
-from otaku.store.story import InjectionPosition, StoryMode
+from nevrland.context.tools import ToolSet
+from nevrland.providers import PicturesRide
+from nevrland.store.pictures import Attachment
+from nevrland.store.schema import Character, Message, Scene
+from nevrland.store.story import InjectionPosition, StoryMode
 
 CAT = Attachment(file="pic-0001-20260918-a3f9c1e2.jpg", width=2, height=2, size=3)
 CAT_PICTURE = WirePicture(b"cat", "image/jpeg")
 NO_TOOLS = ToolSet()  # every call leaves the wire
 # A reply that is one call of the questions tool and nothing else.
-QUESTION = "```otk-question\nGo on?\n1. Yes\n2. No\n```"
+QUESTION = "```nvl-question\nGo on?\n1. Yes\n2. No\n```"
 
 
 def assemble(
@@ -1006,13 +1006,13 @@ class TestTheTextWire:
     def test_a_tool_turn_is_a_paragraph_of_its_own_framed_as_the_model_reads_it(self) -> None:
         rows = [
             user("Look it up."),
-            assistant("```otk-search\ntides\n```"),
+            assistant("```nvl-search\ntides\n```"),
             tool("Tides: high at six."),
             assistant(" It is six."),
         ]
         prompt = assemble("", rows, None, tool_set=ToolSet(on=frozenset({"search"})))
         assert prompt.as_story_text() == (
-            "Look it up.\n\n```otk-search\ntides\n```\n\n"
+            "Look it up.\n\n```nvl-search\ntides\n```\n\n"
             "<<search: Tides: high at six.>>\n\nIt is six."
         )
 
@@ -1029,7 +1029,7 @@ class TestToolCalls:
 
     def test_a_call_of_a_tool_that_is_on_goes_as_written(self) -> None:
         prompt = assemble("", noted(), 8192, tool_set=ToolSet(on=frozenset({"note"})))
-        assert prompt.as_chat()[1].body == "Two.\n\n```otk-note\nthe seal\n```"
+        assert prompt.as_chat()[1].body == "Two.\n\n```nvl-note\nthe seal\n```"
 
     def test_a_call_of_any_other_tool_leaves_the_wire(self) -> None:
         prompt = assemble("", noted(), 8192, tool_set=NO_TOOLS)
@@ -1057,14 +1057,14 @@ class TestToolCalls:
         # framing prompts.toml's
         rows = [
             user("Look it up."),
-            assistant("```otk-search\ntides\n```"),
+            assistant("```nvl-search\ntides\n```"),
             tool("Tides: high at six."),
             assistant("It is six."),
         ]
         prompt = assemble("", rows, 8192, tool_set=ToolSet(on=frozenset({"search"})))
         assert [(m.role, m.body) for m in prompt.as_chat()] == [
             ("user", "Look it up."),
-            ("assistant", "```otk-search\ntides\n```"),
+            ("assistant", "```nvl-search\ntides\n```"),
             ("user", "<<search: Tides: high at six.>>"),
             ("assistant", "It is six."),
         ]
@@ -1236,7 +1236,7 @@ def exchange() -> list[Message]:
 
 def noted() -> list[Message]:
     """An exchange whose reply carries a note."""
-    return [user("One."), assistant("Two.\n\n```otk-note\nthe seal\n```"), user("Three.")]
+    return [user("One."), assistant("Two.\n\n```nvl-note\nthe seal\n```"), user("Three.")]
 
 
 def end(text: str, depth: int = 1) -> Injection:

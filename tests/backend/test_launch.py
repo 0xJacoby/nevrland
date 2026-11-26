@@ -1,10 +1,10 @@
 """The launch's reading of the update check: the version found announced
-is named on the banner only where it is later than this otaku, compared
+is named on the banner only where it is later than this nevrland, compared
 number by number."""
 
 import pytest
 
-from otaku.backend import launch
+from nevrland.backend import launch
 
 
 class TestNewerVersion:

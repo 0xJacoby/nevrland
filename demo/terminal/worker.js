@@ -57,7 +57,7 @@ onmessage = async (event) => {
     await py.loadPackage(["sqlite3", "ssl", "cryptography", "click", "httpx", "httpcore", "idna", "pillow"], {
       messageCallback: () => {},
     });
-    post("status", { text: "installing otaku…" });
+    post("status", { text: "installing nevrland…" });
     await py.loadPackage(message.wheels, { messageCallback: () => {} });
     py.registerJsModule("termbridge", bridge);
     py.FS.mkdirTree("/demo");

@@ -3,9 +3,9 @@ it can do composed as one object."""
 
 import pytest
 
-from otaku.providers import KeySource, Locality, ProviderCapabilities, ProviderConfig
-from otaku.providers.openai.client import OpenAIClient
-from otaku.providers.openai.completion import PROTOCOL_PARAMS
+from nevrland.providers import KeySource, Locality, ProviderCapabilities, ProviderConfig
+from nevrland.providers.openai.client import OpenAIClient
+from nevrland.providers.openai.completion import PROTOCOL_PARAMS
 
 
 class _Engine(OpenAIClient):
@@ -18,7 +18,7 @@ class _Catalog(OpenAIClient):
     id = "catalog"
     label = "Catalog"
     locality = Locality.REMOTE
-    env_key = "OTAKU_TEST_CATALOG_KEY"
+    env_key = "NEVRLAND_TEST_CATALOG_KEY"
 
 
 class _Somewhere(OpenAIClient):

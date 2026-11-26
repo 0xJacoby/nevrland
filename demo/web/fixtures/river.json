@@ -469,7 +469,7 @@
   {
    "id": 18,
    "role": "assistant",
-   "body": "The lantern shows what the dark would not. On the map, the red line you drew runs on past the lock and up the hill, into country you have never surveyed. On the floor, the water runs the same way.\n\n\"Well?\" says the voice from the culvert. \"Are you coming?\"\n\n```otk-question\nDo you follow the water into the culvert?\n1. I go in, lantern first\n2. I ask the voice its name before I move\n3. I climb out and go back for Tallis\n```",
+   "body": "The lantern shows what the dark would not. On the map, the red line you drew runs on past the lock and up the hill, into country you have never surveyed. On the floor, the water runs the same way.\n\n\"Well?\" says the voice from the culvert. \"Are you coming?\"\n\n```nvl-question\nDo you follow the water into the culvert?\n1. I go in, lantern first\n2. I ask the voice its name before I move\n3. I climb out and go back for Tallis\n```",
    "kind": "dialogue",
    "template": null,
    "speaker": null,
@@ -1202,7 +1202,7 @@
    {
     "kind": "part",
     "role": "user",
-    "body": "((OOC: You may ask the reader ONE question when a choice is theirs to make rather than\nyours. Write it as the last thing in your reply, in a fenced code block marked\notk-question: the question on the first line, then the answers for the reader\nto pick from as numbered lines, at least two. Like this, from an unrelated\nstory:\n\n```otk-question\nDoes Mara confess tonight, or wait for the ball?\n1. She confesses tonight\n2. She waits for the ball\n3. She confesses, but to the wrong person\n```\n\nThe reader's next message is the answer.\n\nClose the block before anything else follows, never put a block inside another,\nand stop after the closing fence. Never mention the block's marker. Never write\nit outside the block itself.))",
+    "body": "((OOC: You may ask the reader ONE question when a choice is theirs to make rather than\nyours. Write it as the last thing in your reply, in a fenced code block marked\nnvl-question: the question on the first line, then the answers for the reader\nto pick from as numbered lines, at least two. Like this, from an unrelated\nstory:\n\n```nvl-question\nDoes Mara confess tonight, or wait for the ball?\n1. She confesses tonight\n2. She waits for the ball\n3. She confesses, but to the wrong person\n```\n\nThe reader's next message is the answer.\n\nClose the block before anything else follows, never put a block inside another,\nand stop after the closing fence. Never mention the block's marker. Never write\nit outside the block itself.))",
     "pictures": 0,
     "provenance": "injection",
     "scene_num": null,
@@ -1331,7 +1331,7 @@
    {
     "kind": "part",
     "role": "assistant",
-    "body": "The lantern shows what the dark would not. On the map, the red line you drew runs on past the lock and up the hill, into country you have never surveyed. On the floor, the water runs the same way.\n\n\"Well?\" says the voice from the culvert. \"Are you coming?\"\n\n```otk-question\nDo you follow the water into the culvert?\n1. I go in, lantern first\n2. I ask the voice its name before I move\n3. I climb out and go back for Tallis\n```",
+    "body": "The lantern shows what the dark would not. On the map, the red line you drew runs on past the lock and up the hill, into country you have never surveyed. On the floor, the water runs the same way.\n\n\"Well?\" says the voice from the culvert. \"Are you coming?\"\n\n```nvl-question\nDo you follow the water into the culvert?\n1. I go in, lantern first\n2. I ask the voice its name before I move\n3. I climb out and go back for Tallis\n```",
     "pictures": 0,
     "provenance": "message",
     "scene_num": null,

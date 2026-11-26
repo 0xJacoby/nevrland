@@ -5,7 +5,7 @@
    page, its scripts, the fixtures — passes through to the static host
    untouched.
 
-   The router mirrors `otaku/web/api` route for route — the same method
+   The router mirrors `nevrland/web/api` route for route — the same method
    and path template, `ROUTES` and `STREAMS` — and the answers mirror the
    product's: a collection as `{items}`, a write as `{value, notice}`, an
    entity made 201 and work started 202, each with its `Location`; an
@@ -62,7 +62,6 @@ const ROUTES = {
   "GET /api/integrations/cards": () => items(store.cardSites()),
   "GET /api/integrations/web-search": () => store.webSearch(),
   "PATCH /api/integrations/web-search": (p, q, b) => changed(store.updateWebSearch(need(b, "api_key"))),
-  "POST /api/integrations/support-requests": (p, q, b) => changed(store.supportRequest(need(b, "body"))),
   // the image studio
   "GET /api/studio": () => store.studio(),
   "PATCH /api/studio": () => changed(store.updateStudio()),
@@ -228,7 +227,7 @@ const _NUMERIC = ["story", "message", "scene", "character", "journal", "card"];
    so a literal segment is never eaten by a parameter. A row id matches
    DIGITS, as the product's router matches it: a page that lost its story
    addresses `/api/stories/null/…`, and the demo 404s it exactly where
-   otaku does. */
+   nevrland does. */
 const compile = (table, stream) =>
   Object.entries(table).map(([key, call]) => {
     const [method, template] = key.split(" ");
@@ -434,7 +433,7 @@ const etag = (head) => `"${head ?? 0}"`;
 // ---------- character cards ----------
 
 /* The real import, one layer down: the parse mirrors
-   `otaku/backend/formats/cards.py` — the PNG text chunks and JSON,
+   `nevrland/backend/formats/cards.py` — the PNG text chunks and JSON,
    ccv3 preferred, the same allowlist, the same refusal sentences — and the
    flow mirrors `web.api.story.cards`: the file vetted with
    `?validate_only=true` and nothing stored, then imported by the same
@@ -515,7 +514,7 @@ function _normalizeCard(payload) {
     typeof extensions.depth_prompt === "object"
       ? extensions.depth_prompt
       : {};
-  // SillyTavern counts every message, otaku the reader's
+  // SillyTavern counts every message, nevrland the reader's
   // (`backend.formats.cards._reminder_depth`)
   const depth = Number.isInteger(prompt.depth) ? prompt.depth : 4;
   return {
@@ -968,10 +967,10 @@ window.fetch = async (input, init = {}) => {
   // The three the server holds itself, out of both lanes.
   if (path === "/api/app/status" && method === "GET") return json(store.status());
   if (path === "/api/login") {
-    // The demo asks for no password: the product's answers for an otaku
+    // The demo asks for no password: the product's answers for a nevrland
     // with none set — nothing to sign in to, and every attempt refused.
     if (method === "GET") return json({ required: false, signed_in: false });
-    if (method === "POST") return problem(409, "This otaku asks for no password.");
+    if (method === "POST") return problem(409, "This nevrland asks for no password.");
     return problem(405);
   }
   let body = {};
@@ -1067,7 +1066,7 @@ window.EventSource = class {
 // the reader-stylesheet contract, dogfooded.
 const ribbon = document.createElement("a");
 ribbon.className = "demo-ribbon";
-ribbon.href = "https://otaku.sh";
+ribbon.href = "https://github.com/0xJacoby/nevrland";
 ribbon.target = "_blank";
 ribbon.rel = "noopener";
 ribbon.textContent = "demo";

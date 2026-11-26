@@ -1,7 +1,7 @@
-"""The launch itself (`otaku.app`): the home folder it opens, the key
+"""The launch itself (`nevrland.app`): the home folder it opens, the key
 ceremony and what it seals, the backup snapshots and the logs it prunes,
 what a delete leaves in the database, resuming over a story that is
-gone, and the purge that `otaku uninstall` asks for.
+gone, and the purge that `nevrland uninstall` asks for.
 
 Encryption runs the real path end to end — the "command" KEK provider
 with a scripted retrieve_command — so these stories prove the core
@@ -24,43 +24,43 @@ from pathlib import Path
 
 import pytest
 
-from otaku import encryption, envvars
-from otaku import logging as otaku_logging
-from otaku import prompts as prompts_mod
-from otaku.backend import launch as backend_launch
-from otaku.backend.api import Api, ModelRef, ModelRole
-from otaku.backend.app import paths as paths_mod
-from otaku.backend.app.paths import Paths
-from otaku.backend.app.pictures import services as backend_files
-from otaku.backend.story.messages.schemas import RawFile
-from otaku.cli import resolve_root
-from otaku.encryption import Cipher, EncryptionError, PlainCipher
-from otaku.formatting import toml_string
-from otaku.prompts.migrations import PAST
-from otaku.settings import config as config_mod
-from otaku.settings import providers as providers_mod
-from otaku.settings.migrations import surgery
-from otaku.store import DatabaseError, Store, is_encrypted
-from otaku.store import migrations as store_migrations
-from otaku.store.database import Database, check_value
-from otaku.store.files import FileStore, Owner
-from otaku.store.migrations import v2 as store_v2
-from otaku.store.migrations import v3 as store_v3
-from otaku.store.migrations import v4 as store_v4
-from otaku.store.migrations import v5 as store_v5
-from otaku.store.migrations import v6 as store_v6
-from otaku.store.migrations import v10 as store_v10
-from otaku.store.migrations import v11 as store_v11
-from otaku.store.migrations import v12 as store_v12
-from otaku.store.migrations import v13 as store_v13
-from otaku.store.migrations import v14 as store_v14
-from otaku.store.migrations import v15 as store_v15
-from otaku.store.pictures import Attachment, CardPicture, CardPictureKind
-from otaku.store.schema import SCHEMA_DDL, SCHEMA_VERSION, Message
-from otaku.store.story import StoryMode, StorySettingDB
-from otaku.terminal.tty import BOLD, RESET
+from nevrland import encryption, envvars
+from nevrland import logging as nevrland_logging
+from nevrland import prompts as prompts_mod
+from nevrland.backend import launch as backend_launch
+from nevrland.backend.api import Api, ModelRef, ModelRole
+from nevrland.backend.app import paths as paths_mod
+from nevrland.backend.app.paths import Paths
+from nevrland.backend.app.pictures import services as backend_files
+from nevrland.backend.story.messages.schemas import RawFile
+from nevrland.cli import resolve_root
+from nevrland.encryption import Cipher, EncryptionError, PlainCipher
+from nevrland.formatting import toml_string
+from nevrland.prompts.migrations import PAST
+from nevrland.settings import config as config_mod
+from nevrland.settings import providers as providers_mod
+from nevrland.settings.migrations import surgery
+from nevrland.store import DatabaseError, Store, is_encrypted
+from nevrland.store import migrations as store_migrations
+from nevrland.store.database import Database, check_value
+from nevrland.store.files import FileStore, Owner
+from nevrland.store.migrations import v2 as store_v2
+from nevrland.store.migrations import v3 as store_v3
+from nevrland.store.migrations import v4 as store_v4
+from nevrland.store.migrations import v5 as store_v5
+from nevrland.store.migrations import v6 as store_v6
+from nevrland.store.migrations import v10 as store_v10
+from nevrland.store.migrations import v11 as store_v11
+from nevrland.store.migrations import v12 as store_v12
+from nevrland.store.migrations import v13 as store_v13
+from nevrland.store.migrations import v14 as store_v14
+from nevrland.store.migrations import v15 as store_v15
+from nevrland.store.pictures import Attachment, CardPicture, CardPictureKind
+from nevrland.store.schema import SCHEMA_DDL, SCHEMA_VERSION, Message
+from nevrland.store.story import StoryMode, StorySettingDB
+from nevrland.terminal.tty import BOLD, RESET
 from scenarios.support import server as scripted
-from scenarios.support.harness import App, launch, run_otaku, set_config, set_config_provider
+from scenarios.support.harness import App, launch, run_nevrland, set_config, set_config_provider
 from scenarios.support.server import ModelServer
 
 FILES_KEY = b"k" * 32  # the folder scenarios' raw keys; KEY below is the config's base64
@@ -86,29 +86,29 @@ OTHER_KEY = base64.b64encode(b"x" * 32).decode()
 
 
 class TestHomeFolder:
-    """Where otaku keeps everything: the folder the environment names,
-    the first of `OTAKU_HOME`, `OTAKU_DATA_DIR` and `OTAKU_CONFIG_DIR`
-    set; else a git checkout's own `data/` once it has one, `~/.otaku`
-    where it exists, a checkout's `data/`, and `~/.otaku`."""
+    """Where nevrland keeps everything: the folder the environment names,
+    the first of `NEVRLAND_HOME`, `NEVRLAND_DATA_DIR` and `NEVRLAND_CONFIG_DIR`
+    set; else a git checkout's own `data/` once it has one, `~/.nevrland`
+    where it exists, a checkout's `data/`, and `~/.nevrland`."""
 
-    def test_otaku_home_comes_before_the_older_names(self, monkeypatch, tmp_path) -> None:
+    def test_nevrland_home_comes_before_the_older_names(self, monkeypatch, tmp_path) -> None:
         _names_home(
             monkeypatch,
-            OTAKU_HOME=str(tmp_path / "home"),
-            OTAKU_DATA_DIR=str(tmp_path / "data"),
-            OTAKU_CONFIG_DIR=str(tmp_path / "config"),
+            NEVRLAND_HOME=str(tmp_path / "home"),
+            NEVRLAND_DATA_DIR=str(tmp_path / "data"),
+            NEVRLAND_CONFIG_DIR=str(tmp_path / "config"),
         )
         assert resolve_root() == tmp_path / "home"
 
     def test_the_older_names_follow_in_their_order(self, monkeypatch, tmp_path) -> None:
         _names_home(
             monkeypatch,
-            OTAKU_HOME="",
-            OTAKU_DATA_DIR=str(tmp_path / "data"),
-            OTAKU_CONFIG_DIR=str(tmp_path / "config"),
+            NEVRLAND_HOME="",
+            NEVRLAND_DATA_DIR=str(tmp_path / "data"),
+            NEVRLAND_CONFIG_DIR=str(tmp_path / "config"),
         )
         assert resolve_root() == tmp_path / "data"
-        _names_home(monkeypatch, OTAKU_CONFIG_DIR=str(tmp_path / "config"))
+        _names_home(monkeypatch, NEVRLAND_CONFIG_DIR=str(tmp_path / "config"))
         assert resolve_root() == tmp_path / "config"
 
     def test_none_set_leaves_the_folder_to_the_defaults(self, monkeypatch) -> None:
@@ -194,7 +194,7 @@ class TestEncryption:
         app = launch(root, server)
         app.play("I enter the hall.")
         app.close()
-        result = run_otaku(root, "logs", "requests")
+        result = run_nevrland(root, "logs", "requests")
         assert result.returncode == 0
         assert "I enter the hall." in result.stdout
 
@@ -315,7 +315,8 @@ class TestLogs:
         _plant_logs(logs_dir, ages=(0, 6, 7))
         app = launch(root, server)
         app.play("I enter the hall.")
-        backend_launch.system_log(root).record("app update finished")  # what `otaku update` writes
+        # what `nevrland update` writes
+        backend_launch.system_log(root).record("app update finished")
         app.close()
         assert _log_days(logs_dir) == {"error": {_day(0), _day(6)}}
 
@@ -356,7 +357,7 @@ class TestRequestLog:
         app.play("I enter the hall.")
         log = backend_launch.request_log(app.paths.root)
         stamp = datetime.now().astimezone().strftime("%Y%m%d")
-        page = "".join(otaku_logging.render_requests(log, stamp))
+        page = "".join(nevrland_logging.render_requests(log, stamp))
         assert "=== summary" in page
         assert "chat" in page.split("=== summary")[1]
 
@@ -388,7 +389,7 @@ class TestDatabaseGuard:
 class TestDeletedContent:
     """A delete leaves no trace of what it removed in the database file;
     a launch rewrites a file a quarter free — what deletes left there
-    before, gone — unless another otaku is writing to it, and says so."""
+    before, gone — unless another nevrland is writing to it, and says so."""
 
     def test_a_deleted_storys_text_leaves_the_file(self, app: App) -> None:
         marker = f"Vermilion-{secrets.token_hex(8)}"
@@ -400,7 +401,7 @@ class TestDeletedContent:
         app.close()
         assert marker.encode() not in app.paths.database_file.read_bytes()
         # SQLite builds differ in what a delete leaves by default: every
-        # connection otaku opens says it itself.
+        # connection nevrland opens says it itself.
         conn = Database.connect(app.paths.database_file)
         try:
             assert conn.execute("PRAGMA secure_delete").fetchone()[0] == 1
@@ -441,7 +442,7 @@ class TestDeletedContent:
             db.close()
         assert _free_pages(paths.database_file) == free > 0
 
-    def test_another_otaku_writing_puts_it_off_to_the_next_launch(self, tmp_path) -> None:
+    def test_another_nevrland_writing_puts_it_off_to_the_next_launch(self, tmp_path) -> None:
         paths = _state(tmp_path)
         Database.open(paths.database_file, PlainCipher(), backups_dir=paths.backups_dir).close()
         _left_by_old_deletes(paths.database_file, rows=1500)
@@ -454,7 +455,7 @@ class TestDeletedContent:
             skipped = db.vacuum()
             assert time.monotonic() - started < 1  # never waits for the writer
             assert skipped is not None and not skipped.show  # the log's alone
-            # Later writes still wait for another otaku, as before.
+            # Later writes still wait for another nevrland, as before.
             assert db.conn.execute("PRAGMA busy_timeout").fetchone()[0] > 0
             other.execute("COMMIT")
             assert _free_pages(paths.database_file) == free
@@ -616,7 +617,7 @@ class TestSchemaMigration:
         conn.execute("UPDATE meta SET value = '99' WHERE key = 'schema_version'")
         conn.commit()
         conn.close()
-        with pytest.raises(DatabaseError, match="newer otaku"):
+        with pytest.raises(DatabaseError, match="newer nevrland"):
             _open(paths)
 
     def test_a_failed_step_leaves_version_1_unharmed(self, tmp_path, monkeypatch) -> None:
@@ -639,7 +640,7 @@ class TestSchemaMigration:
         fixture built FROM the constant can never make. Skips where the
         tag is not reachable (a shallow clone, an sdist)."""
         proc = subprocess.run(
-            ["git", "show", "v0.2.2:otaku/store/schema.py"],
+            ["git", "show", "v0.2.2:nevrland/store/schema.py"],
             capture_output=True,
             encoding="utf-8",
             check=False,
@@ -666,7 +667,7 @@ class TestSchemaMigration:
         """The same non-circular check for step 5's precondition, against
         the schema the v0.5.0 tag shipped (version 4)."""
         proc = subprocess.run(
-            ["git", "show", "v0.5.0:otaku/store/schema.py"],
+            ["git", "show", "v0.5.0:nevrland/store/schema.py"],
             capture_output=True,
             encoding="utf-8",
             check=False,
@@ -682,7 +683,7 @@ class TestSchemaMigration:
         """Step 10's precondition against the schema the v0.7.0 tag shipped
         (version 9): the cast the codex link is appended to."""
         proc = subprocess.run(
-            ["git", "show", "v0.7.0:otaku/store/schema.py"],
+            ["git", "show", "v0.7.0:nevrland/store/schema.py"],
             capture_output=True,
             encoding="utf-8",
             check=False,
@@ -698,7 +699,7 @@ class TestSchemaMigration:
         """Step 15's precondition against the schema the v0.9.0 tag shipped
         (version 14): the cards the original file is appended to."""
         proc = subprocess.run(
-            ["git", "show", "v0.9.0:otaku/store/schema.py"],
+            ["git", "show", "v0.9.0:nevrland/store/schema.py"],
             capture_output=True,
             encoding="utf-8",
             check=False,
@@ -1677,7 +1678,7 @@ class TestFirstLaunch:
 
 
 class TestPurge:
-    """The home folder deleted — otaku's own folders, and the folder
+    """The home folder deleted — nevrland's own folders, and the folder
     itself where they were all it held — with its keys in the OS keychain."""
 
     def test_a_used_home_folder_is_gone(self, app: App) -> None:
@@ -1869,14 +1870,14 @@ def _names_home(monkeypatch, **named: str) -> None:
 def _machine(
     monkeypatch, tmp_path, *, is_checkout: bool, own_made: bool, default_made: bool
 ) -> tuple:
-    """A machine whose user folder holds `~/.otaku` where `default_made`,
-    with otaku run from a git checkout where `is_checkout` — holding its
+    """A machine whose user folder holds `~/.nevrland` where `default_made`,
+    with nevrland run from a git checkout where `is_checkout` — holding its
     own `data/` where `own_made` — or from an install; returns the two
     folders."""
     user = tmp_path / "user"
     monkeypatch.setenv("HOME", str(user))
     monkeypatch.setenv("USERPROFILE", str(user))
-    default_folder = user / ".otaku"
+    default_folder = user / ".nevrland"
     if default_made:
         default_folder.mkdir(parents=True)
     checkout_folder = tmp_path / "checkout"

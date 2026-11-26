@@ -11,7 +11,13 @@ was written in, as the `mode` column records it.
 import json
 from dataclasses import replace
 
-from otaku.store.story import CompletionType, InjectionPosition, Layout, StoryMode, StorySettingDB
+from nevrland.store.story import (
+    CompletionType,
+    InjectionPosition,
+    Layout,
+    StoryMode,
+    StorySettingDB,
+)
 
 ASKING = StorySettingDB("allow_questions", enabled=True)
 
