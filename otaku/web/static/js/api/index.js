@@ -48,5 +48,6 @@ export const api = {
   pictures: app.pictures,
   history: app.history,
   integrations: app.integrations,
+  studio: app.studio,
   language: story.language,
 };

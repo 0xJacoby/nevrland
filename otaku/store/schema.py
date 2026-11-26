@@ -160,6 +160,9 @@ CREATE TABLE history (                   -- the REPL's Up/Down input history, ca
     created_at TEXT NOT NULL
 );
 
+-- The image studio's texts live here too, under 'studio_art_style',
+-- 'studio_positive' and 'studio_negative'. Said outside the statement:
+-- SQLite keeps a statement's own comments, which migrated databases share.
 CREATE TABLE settings (                  -- settings that stories share; the texts that may need sealing
     key        TEXT PRIMARY KEY,         -- 'shared_reminder'
     value      BLOB NOT NULL,            -- sealed; an emptied value deletes its row

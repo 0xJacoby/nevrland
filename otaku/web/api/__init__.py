@@ -15,7 +15,7 @@ these tables and carries the result, and nothing else.
 The package mirrors the backend's resource folders, three packages of
 twins: `app`, the installation (`core`, the app itself, `machine`,
 `settings`, `providers`, `models`, `integrations`, `history`, `pictures`,
-`reports`), `codex`,
+`reports`, `studio`), `codex`,
 what every story may draw on (`cards`), and `story`, a story and what it
 holds (`stories`, `settings`, `messages`, `lore`, `cards`, `context`,
 `transfer`, `prompts`, `language`) — each module translating its twin's
@@ -98,6 +98,7 @@ from otaku.web.api.app import (
     pictures,
     providers,
     reports,
+    studio,
 )
 from otaku.web.api.app import settings as app_settings
 from otaku.web.api.codex import cards as codex_cards
@@ -172,6 +173,7 @@ __all__ = [
     "reports",
     "stories",
     "story_settings",
+    "studio",
     "transfer",
 ]
 
@@ -210,6 +212,7 @@ ROUTES: dict[tuple[str, str], Route] = _merged(
     history.ROUTES,
     pictures.ROUTES,
     reports.ROUTES,
+    studio.ROUTES,
     codex_cards.ROUTES,
     stories.ROUTES,
     story_settings.ROUTES,

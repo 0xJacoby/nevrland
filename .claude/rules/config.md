@@ -26,8 +26,9 @@ The app writes `configs/config.toml`, `configs/providers.toml` and
 `configs/integrations.toml` once at first run, and `configs/prompts.toml`'s
 stub whenever the file is absent; after that it only edits them in
 place — the settings migrations, and a value a file owns written from
-inside the app (a provider's url and key, the web search key, the
-context limit, a prompt) — every edit riding `settings.commit`.
+inside the app (a provider's url and key, the web search key, the image
+studio's url and key, the context limit, a prompt) — every edit riding
+`settings.commit`.
 `state.toml` and `models.toml` are otaku's own, rewritten whole.
 config.toml, state.toml, prompts.toml and models.toml are read as they
 stand; providers.toml and integrations.toml are read at launch and held,

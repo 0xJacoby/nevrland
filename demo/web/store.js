@@ -533,6 +533,41 @@ export function supportRequest(body) {
   throw conflict(NOT_IN_DEMO("Sending a support request"));
 }
 
+// ---------- the image studio ----------
+
+/* The studio as an install founds it (`app.studio.services`), copied: no
+   key, no reference photo, and nothing of it saved. */
+export function studio() {
+  return {
+    resolution: "1K",
+    aspect_ratio: "16:9",
+    scene_messages: 10,
+    with_last_image: false,
+    with_avatars: false,
+    art_style: "",
+    positive: "",
+    negative: "",
+    url: "http://localhost:4000/openrouter/v1/images",
+    key_source: "",
+    resolutions: ["1K", "2K", "4K"],
+    aspect_ratios: ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"],
+    image_model: "google/gemini-nano-banana-2.1",
+    prompt_model: "google/gemini-3.8-flash",
+  };
+}
+
+export function updateStudio() {
+  throw conflict(NOT_IN_DEMO("Saving the image studio's settings"));
+}
+
+export function addReference() {
+  throw conflict(NOT_IN_DEMO("Adding a reference photo"));
+}
+
+export function noReference() {
+  throw notFound("No such reference photo.");
+}
+
 // ---------- providers and models ----------
 
 /* The panel: the demo's own provider, then the supported eight as a tab

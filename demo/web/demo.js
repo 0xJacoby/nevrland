@@ -63,6 +63,13 @@ const ROUTES = {
   "GET /api/integrations/web-search": () => store.webSearch(),
   "PATCH /api/integrations/web-search": (p, q, b) => changed(store.updateWebSearch(need(b, "api_key"))),
   "POST /api/integrations/support-requests": (p, q, b) => changed(store.supportRequest(need(b, "body"))),
+  // the image studio
+  "GET /api/studio": () => store.studio(),
+  "PATCH /api/studio": () => changed(store.updateStudio()),
+  "GET /api/studio/references": () => items([]),
+  "POST /api/studio/references": () => changed(store.addReference()),
+  "GET /api/studio/references/{reference}": () => store.noReference(),
+  "DELETE /api/studio/references/{reference}": () => store.noReference(),
   // providers and models
   "GET /api/providers": (p, q) => store.providers(q.get("scope") ?? ""),
   "GET /api/providers/{provider}": (p) => store.provider(p.provider),

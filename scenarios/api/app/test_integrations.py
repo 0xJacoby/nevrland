@@ -29,7 +29,7 @@ from otaku.backend import launch as backend_launch
 from otaku.backend.api import Api, Refused
 from otaku.backend.app.integrations.schemas import WebSearch
 from otaku.encryption import unseal
-from otaku.integrations import SupportDesk, web_search
+from otaku.integrations import ImageGeneration, SupportDesk, web_search
 from scenarios.api.story.test_messages import _after_the_tool
 from scenarios.support.harness import App
 from scenarios.support.server import ModelServer
@@ -52,7 +52,10 @@ class TestWebSearchKey:
     def test_nothing_stands_until_a_key_is_saved(self, app: App) -> None:
         assert app.api.integrations.web_search.get() == WebSearch(False)
         file = tomllib.loads(app.paths.integrations_file.read_text(encoding="utf-8"))
-        assert file == {"web_search": {"api_key": ""}}
+        assert file == {
+            "web_search": {"api_key": ""},
+            "image_generation": {"url": ImageGeneration.endpoint, "api_key": ""},
+        }
 
     def test_a_key_is_sealed_into_the_one_section_whichever_engines(self, app: App) -> None:
         for key in ("tvly-dev-123", "0f3a-2b"):
@@ -61,8 +64,9 @@ class TestWebSearchKey:
             raw = app.paths.integrations_file.read_text(encoding="utf-8")
             assert key not in raw  # never plain in the file
             file = tomllib.loads(raw)
-            # one section, no engine named in it
-            assert set(file) == {"web_search"} and set(file["web_search"]) == {"api_key"}
+            # one section of its own, no engine named in it
+            assert set(file) == {"web_search", "image_generation"}
+            assert set(file["web_search"]) == {"api_key"}
             assert _unsealed(app, file["web_search"]["api_key"]) == key
 
     def test_a_search_sends_the_key_saved_at_once(self, app: App) -> None:

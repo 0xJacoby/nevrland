@@ -46,12 +46,13 @@ class TestRegistry:
         for cls in ALL_INTEGRATIONS:
             assert re.fullmatch(r"[a-z]+(_[a-z]+)*", cls.id), cls.id
 
-    def test_only_web_search_is_configured_by_a_section(self) -> None:
-        assert {cls.id for cls in ALL_INTEGRATIONS if cls.configurable} == {"web_search"}
+    def test_web_search_and_image_generation_are_configured_by_a_section(self) -> None:
+        configured = {cls.id for cls in ALL_INTEGRATIONS if cls.configurable}
+        assert configured == {"web_search", "image_generation"}
         assert not Astronomy.configurable and not SupportDesk.configurable
 
     def test_a_default_section_has_no_key(self) -> None:
-        assert set(default_sections()) == {"web_search"}
+        assert set(default_sections()) == {"web_search", "image_generation"}
         assert all(not config.api_key for config in default_sections().values())
 
 

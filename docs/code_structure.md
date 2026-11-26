@@ -76,6 +76,8 @@ holds:
       pictures       a picture in, and back   language   the story's language
       reports        the tokens, the run,
                      the accounts
+      studio         the image studio's settings,
+                     its reference photos
 
     codex/
       cards          a character card, kept across stories
@@ -103,6 +105,7 @@ A module that serves more than one place, and no frontend, is its layer's machin
 its place says so — a module in a group beside the resource folders; in the web's door and the
 page's client, where every other module is named after a resource, the underscore in its name does:
 
+    backend.app.gallery             the image studio's files
     backend.app.paths               what one home folder holds
     backend.app.passwords           the web password's hash
     backend.app.runs                a forced extraction pass, as it runs
@@ -127,8 +130,8 @@ no transport.
 
 A frontend builds one `Api` over the app it is handed and holds it. The facade has a resource per
 top-level path — `app`, `settings`, `tools`, `prompts`, `shared_reminder`, `providers`, `cards`,
-`stories`, `imports`, `usage`, `info`, `balance`, `pictures`, `history`, `integrations`, `language`
-— and a sub-resource is an attribute of its parent, so a call spells its URL:
+`stories`, `imports`, `usage`, `info`, `balance`, `pictures`, `history`, `integrations`, `studio`,
+`language` — and a sub-resource is an attribute of its parent, so a call spells its URL:
 `api.stories.messages.create(5, line=…)` is `POST /api/stories/5/messages`.
 
 A resource class, `<Noun>Resource`, is a `Resource`: its base holds the app, and the class nothing

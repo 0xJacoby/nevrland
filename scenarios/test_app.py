@@ -1111,9 +1111,14 @@ class TestConfigMigration:
         paths.config_key_file.write_bytes(secrets.token_bytes(32))
         load_config(paths)
         # every configurable integration's section with no key: web
-        # search's, one key and no engine named
+        # search's, one key and no engine named, and image generation's,
+        # at its default url
         assert tomllib.loads(paths.integrations_file.read_text(encoding="utf-8")) == {
             "web_search": {"api_key": ""},
+            "image_generation": {
+                "url": "http://localhost:4000/openrouter/v1/images",
+                "api_key": "",
+            },
         }
 
     def test_a_missing_integration_section_is_founded_and_a_plain_key_sealed(

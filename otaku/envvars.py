@@ -17,5 +17,8 @@ TERMINAL_SERVE = "OTAKU_TERMINAL_SERVE"
 # The machine the local engines run on, where otaku runs apart from them —
 # in a container (the Dockerfile sets it).
 LOCAL_ENGINES_HOST = "OTAKU_LOCAL_ENGINES_HOST"
+# The image studio's key, where none is saved for it
+# (`backend.app.studio.services`).
+LITELLM_API_KEY = "LITELLM_API_KEY"
 # "1": the banner in colour where stdout is not a terminal.
 COLOR = "OTAKU_COLOR"

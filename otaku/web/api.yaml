@@ -169,6 +169,8 @@ tags:
     description: The providers, their models, and a model's own settings.
   - name: Integrations
     description: Web search's key, and a request to otaku's author.
+  - name: Studio
+    description: The image studio's settings and its reference photos.
   - name: Reports
     description: The tokens spent, what otaku knows, what the accounts have left.
   - name: Settings
@@ -1797,6 +1799,129 @@ paths:
           content:
             image/jpeg: {}
 
+  # ---------- Studio ----------
+
+  /api/studio:
+    get:
+      operationId: getStudio
+      tags: [Studio]
+      summary: The image studio's settings
+      description: The key's value never crosses; `key_source` says where it comes from.
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StudioSettings" }
+    patch:
+      operationId: updateStudio
+      tags: [Studio]
+      summary: Save the image studio's settings
+      description: The fields given, all checked before any is written. An empty `url` restores the default; an empty `api_key` forgets the saved key, which is sealed into its section.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resolution: { type: string }
+                aspect_ratio: { type: string }
+                scene_messages: { type: integer, minimum: 1, maximum: 100 }
+                with_last_image: { type: boolean }
+                with_avatars: { type: boolean }
+                art_style: { type: string, maxLength: 4000 }
+                positive: { type: string, maxLength: 4000 }
+                negative: { type: string, maxLength: 4000 }
+                url: { type: string, description: "An http or https URL ending in /images." }
+                api_key: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The settings as they now stand.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Changed"
+                  - properties: { value: { $ref: "#/components/schemas/StudioSettings" } }
+
+  /api/studio/references:
+    get:
+      operationId: listReferences
+      tags: [Studio]
+      summary: The reference photos, oldest first
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The reference photos.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Reference" }
+    post:
+      operationId: createReference
+      tags: [Studio]
+      summary: Add a reference photo
+      description: Read as every picture coming in is, and saved as PNG. A fifteenth is refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: object
+                  required: [data]
+                  properties:
+                    name: { type: string }
+                    data: { type: string, contentEncoding: base64 }
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "201":
+          description: The reference photo added.
+          headers:
+            Location: { $ref: "#/components/headers/Location" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Changed"
+                  - properties: { value: { $ref: "#/components/schemas/Reference" } }
+
+  /api/studio/references/{reference}:
+    parameters:
+      - $ref: "#/components/parameters/Reference"
+    get:
+      operationId: getReference
+      tags: [Studio]
+      summary: A reference photo
+      description: A file never changes once written, so a browser may keep it a year.
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: The picture.
+          content:
+            image/png: {}
+    delete:
+      operationId: deleteReference
+      tags: [Studio]
+      summary: Delete a reference photo
+      responses:
+        default: { $ref: "#/components/responses/Failed" }
+        "200":
+          description: Gone.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Changed" }
+
   # ---------- Providers ----------
 
   /api/providers:
@@ -2445,6 +2570,8 @@ components:
       { name: prompt, in: path, required: true, schema: { type: string }, description: "A prompt's prompts.toml key, as a story setting's `prompt_name` names it — one no tool owns: emulate_text_completion_prompt." }
     Card:
       { name: card, in: path, required: true, schema: { type: integer }, description: "A codex card's id." }
+    Reference:
+      { name: reference, in: path, required: true, schema: { type: integer }, description: "A reference photo's id." }
     Picture:
       { name: name, in: path, required: true, schema: { type: string }, description: "The picture's file name, as a message's attachments or a card's pictures carry it." }
     IfMatch:
@@ -3260,6 +3387,11 @@ components:
           items: { type: string }
           description: The answers to pick from; [] for a free-form one.
 
+    Reference:
+      type: object
+      properties:
+        id: { type: integer }
+
     Scene:
       type: object
       properties:
@@ -3414,6 +3546,24 @@ components:
         updated_at: { type: string, format: date-time }
         message_count: { type: integer }
         word_count: { type: integer }
+
+    StudioSettings:
+      type: object
+      properties:
+        resolution: { type: string }
+        aspect_ratio: { type: string }
+        scene_messages: { type: integer, description: "The story's last messages a scene is painted from." }
+        with_last_image: { type: boolean }
+        with_avatars: { type: boolean }
+        art_style: { type: string }
+        positive: { type: string }
+        negative: { type: string }
+        url: { type: string, description: "The images URL in force." }
+        key_source: { type: string, enum: ["saved", "environment", "env file", ""], description: 'Where the key comes from; "" with none. Never the key.' }
+        resolutions: { type: array, items: { type: string } }
+        aspect_ratios: { type: array, items: { type: string } }
+        image_model: { type: string }
+        prompt_model: { type: string }
 
     ThinkChoices:
       type: object

@@ -32,6 +32,7 @@ from otaku.backend.app.pictures.resources import PicturesResource
 from otaku.backend.app.providers.resources import ProvidersResource
 from otaku.backend.app.reports.resources import BalanceResource, InfoResource, UsageResource
 from otaku.backend.app.settings.resources import SettingsResource
+from otaku.backend.app.studio.resources import StudioResource
 from otaku.backend.base import UNCHANGED, Changed, Report, Resource, Schema, Unchanged
 from otaku.backend.codex.cards.resources import CardsResource
 from otaku.backend.errors import (
@@ -84,6 +85,7 @@ class Api:
         self.pictures = PicturesResource(app)
         self.history = HistoryResource(app)
         self.integrations = IntegrationsResource(app)
+        self.studio = StudioResource(app)
         self.language = LanguageResource(app)
 
 

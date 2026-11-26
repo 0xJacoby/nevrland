@@ -3,7 +3,8 @@ the composition root. Everything below backend takes plain Path values
 derived here; nothing else knows the tree.
 
 Layout: configs/ holds what the user edits and what the app remembers,
-database/ the story store, its backups and its files folder, logs/ the append-only logs.
+database/ the story store, its backups and its files folder, images/ the image studio's plain
+files (`backend.app.gallery`), logs/ the append-only logs.
 Where the home folder is, `Paths.resolve` decides.
 """
 
@@ -145,6 +146,14 @@ class Paths:
     @property
     def backups_dir(self) -> Path:
         return self.database_dir / "backups"
+
+    # images/ — the image studio's
+
+    @property
+    def images_dir(self) -> Path:
+        """The studio's reference photos and generated images, plain files.
+        Made by the first write into it."""
+        return self.root / "images"
 
     # logs/ — append-only
 
