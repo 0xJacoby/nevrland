@@ -703,7 +703,7 @@ class TestPage:
                 page.get(path)
             assert lines == []
             assert page.status(f"/api/stories/{story + 9}/images") == 404
-            page.get("/api/stories")
+            page.get("/api/app")
             page.patch("/api/settings", {"verbose": True})
         told = " | ".join(lines)
         assert len(lines) == 3, told

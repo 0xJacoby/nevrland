@@ -156,6 +156,7 @@ class TestTheTerminalsLines:
                 "/image-studio",
                 "/js/studio.js",
                 "/api/settings",
+                "/api/stories",
                 "/api/studio/queue",
                 f"/api/stories/{story}/images",
             ):

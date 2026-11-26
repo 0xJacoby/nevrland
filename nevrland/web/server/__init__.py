@@ -150,10 +150,11 @@ _HELD: dict[str, tuple[str, ...]] = {
 # document and the twenty files that came with it, and only the document,
 # either page's, is news — and neither is the page's own housekeeping,
 # which is a beat every few seconds and one stream that never ends. Nor
-# is what a page polls — the settings, the image queue, a story's images —
-# where the GET succeeds (`_POLLED`): a failed one, and a write, is news.
+# is what a page polls — the settings, the stories, the image queue, a
+# story's images — where the GET succeeds (`_POLLED`): a failed one, and a
+# write, is news.
 _QUIET = (set(ASSETS) | {"/custom.css", _STATUS, WATCH}) - {"/", "/image-studio"}
-_POLLED = re.compile(r"/api/(settings|studio/queue|stories/\d+/images)")
+_POLLED = re.compile(r"/api/(settings|stories(/\d+/images)?|studio/queue)")
 
 
 def bind(
